@@ -1,6 +1,6 @@
 # Guía de estilo y assets — Patria en Armas
 
-Todo asset nuevo o rediseñado sigue esta guía. Estado: **borrador, pendiente de aprobación**.
+Todo asset nuevo o rediseñado sigue esta guía. Estado: **aprobada**.
 
 Ilustración caricaturesca de tower defense: del género de *Kingdom Rush*, con identidad propia.
 **No se copia ni se calca** ningún personaje, arma, torre, ícono ni mapa ajeno.
@@ -43,6 +43,20 @@ Unidad de medida `u` = 1 unidad del mundo (1280×720), con `s = 1`.
 `cy()` y `muzzle()` deciden de dónde sale y adónde llega un proyectil: moverlos cambia el balance.
 El arte se acomoda a esos puntos. Si la barra de vida pisa un sombrero, se agrega un campo
 solo visual (`hBar`).
+
+### Cambios respecto del dibujo actual
+
+Se aplican al rehacer cada personaje. Son solo visuales.
+
+| Hoy | Al rehacerlo |
+|---|---|
+| Francés con `kepi` | shako |
+| Cirujano con `cross` (cruz roja) | delantal y maletín, sin cruz |
+| Coraza en pesados, veterano y guardia | correajes cruzados y más volumen (`armor` no cambia) |
+| Bandera celeste con sol en 1845 | azul oscuro y blanca, sol rojo, gorros frigios |
+| Morrión de granadero en el Acto I | Patricios: casaca azul, vivos rojos, copa alta con penacho |
+| Celeste y blanco en el Acto I (banderines, escudo, tiradores) | azul, rojo y blanco |
+| Bandera británica sin aspa roja | sumar el aspa roja |
 
 ### Contorno
 
@@ -164,7 +178,8 @@ Se conserva `steer()` (`js/entities.js`): `dirA` (ángulo que gira de a poco), `
                    frente (view 1)
 ```
 
-- Toda unidad móvil tiene las **3 vistas**, con el mismo origen y los mismos pivotes base.
+- Toda unidad móvil de tierra tiene las **3 vistas**, con el mismo origen y los mismos pivotes base.
+- **Excepción, los barcos:** solo perfil (espejado), porque sus caminos son casi horizontales.
 - Se mantiene la histéresis (entra a frente/espalda con |sen| > 0,8 y sale con < 0,64).
 - La media vuelta pasa por el frente.
 - Nadie camina de costado ni para atrás. El retroceso al recibir daño es un empujón, no caminata.
@@ -191,12 +206,12 @@ movimiento no cambian.
 | Frenado | anillo celeste | boleadoras enredadas en las piernas | mientras dure `slowT` |
 | Quemándose | llamas | gesto y tinte cálido | mientras dure `burnT` |
 | Morir | `J.fall` (cae, sombrero vuela), `J.sink` | rig en 3 vistas | 1,5 s (héroe 1,8) |
-| Aparecer / revivir | solo una nube al revivir | **propuesto:** `spawnT` | 0,35 s |
-| Habilidad especial | efectos, sin pose | **propuesto:** `castT` (héroes, jefes, élites) | 0,6 s |
-| Festejo | no existe | **propuesto:** `cheerT` (soldados y héroe, al superar oleada) | 1,2 s |
+| Aparecer / revivir | solo una nube al revivir | **nuevo:** `spawnT` | 0,35 s |
+| Habilidad especial | efectos, sin pose | **nuevo:** `castT` (héroes, jefes, élites) | 0,6 s |
+| Festejo | no existe | **nuevo:** `cheerT` (soldados y héroe, al superar oleada) | 1,2 s |
 
-Los tres estados **propuestos** son temporizadores solo visuales: no frenan, no cambian blancos ni
-daño. No se agregan sin OK.
+Los tres estados **nuevos** son temporizadores solo visuales: no frenan, no cambian blancos ni
+daño.
 
 **Sin patinar:** `fase += distancia_recorrida / zancada × 2π`. Así el frenado y la velocidad de la
 dificultad salen solos.
@@ -213,9 +228,9 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 | Idle | banderas, fuego | dotación mira alrededor |
 | Apuntar | `aimL`, `aim` | — |
 | Atacar | `recoil` | anticipación |
-| Habilidad activa | efectos | **propuesto:** pose de la dotación |
+| Habilidad activa | efectos | **nuevo:** pose de la dotación |
 | Deshabilitada | transparencia y humo | dotación agachada, daños |
-| Venta | desaparece | **propuesto:** efecto que no ocupa el solar |
+| Venta | desaparece | **nuevo:** efecto que no ocupa el solar |
 
 ---
 
@@ -267,55 +282,7 @@ root (pies)
 
 ---
 
-## 6. Rigor histórico
-
-Estado: ✅ dato con fuente · ⚠️ fuente parcial, secundaria o conocimiento general · ❓ sin verificar.
-**No se dibuja una unidad final con su ficha en ❓.**
-No había auditoría histórica en el repo.
-
-| Tema | Regla | Estado |
-|---|---|---|
-| Acto I, bandera | española (la cruz de Borgoña simplificada que ya dibuja `'es'`) | ⚠️ |
-| Acto I, milicias | Patricios; **no** Granaderos | ✅ |
-| Patricios 1806-07 | casaca azul, cuello y vivos rojos, pantalón blanco, copa alta con penacho | ⚠️ [1] |
-| Británicos 1806-07 | casaca roja y shako; el 95º de rifles va de verde. No dibujar kilt: las fuentes del 71º se contradicen | ⚠️ [3] |
-| Granaderos a Caballo | desde 1812; morrión y sable | ✅ fecha · ❓ detalle [4] |
-| Realistas 1812-1818 | bicornio o chacó según cuerpo | ❓ |
-| Banderas 1812-1817 | celeste y blanca sin sol (`'cb'`) | ⚠️ |
-| Bandera desde 1818 | con Sol de Mayo (`'arg'`) | ⚠️ |
-| Bandera 1845 | azul oscuro y blanca, sol rojo, gorros frigios | ⚠️ [2] |
-| Francés 1845 | **shako, no kepi**; casaca azul, pantalón gris azulado o blanco | ⚠️ [5] |
-| Desembarco en Obligado | tenue de marinos y fusileros | ❓ |
-| Federales 1845 | punzó, cintillo | ❓ |
-| Cirujano | **sin cruz roja** (símbolo posterior a 1863) | ⚠️ |
-| Unión británica | desde 1801 lleva también el aspa roja | ⚠️ |
-
-### Diferencias con el juego actual
-
-1. El francés usa `kepi`.
-2. El cirujano tiene `cross: true` (cruz roja en pecho y maletín).
-3. Las batallas de 1845 usan la bandera celeste con sol.
-4. En el Acto I el cuartel saca soldados con morrión de granadero.
-5. En el Acto I hay celeste y blanco (banderines, escudo, tiradores) antes de tiempo.
-6. La bandera británica no tiene el aspa roja.
-7. Infantería pesada, veterano y guardia llevan coraza: la infantería no la usaba. Propuesta:
-   correajes cruzados y más volumen, con la misma `armor` en la lógica.
-
-### Fuentes consultadas (secundarias)
-
-1. [Regiment of Patricians](https://en.wikipedia.com/wiki/Regiment_of_Patricians) ·
-   [Presidencia de la Nación](https://www.casarosada.gob.ar/international/latest-news/51069-219-years-since-the-creation-of-the-1st-patricios-infantry-regiment-an-emblematic-unit-in-our-national-history)
-2. [Billiken, bandera capturada en Obligado según el Museo Histórico Nacional](https://billiken.lat/mi-pais/confederacion-argentina-asi-era-la-bandera-antes-de-la-creacion-de-la-republica/)
-3. [95th Rifles en Buenos Aires](https://95thrifles.com/95th-rifles-buenos-aires) ·
-   [71º de línea](https://blundersonthedanube.blogspot.com/2014/11/british-71st-regiment-highland-light.html)
-4. [Granaderos a Caballo](https://www.wikipedia.org/wiki/Granaderos_a_caballo)
-5. [Troupes de marine](https://tdm.vo.qc.ca/histoire/hist003.htm)
-
-Pendiente de conseguir: Luqui Lagleyze y Manzano Lahoz, *Los Realistas (1810-1826)*.
-
----
-
-## 7. Chequeo obligatorio antes de decir «listo»
+## 6. Chequeo obligatorio antes de decir «listo»
 
 - [ ] `node scripts/build.js` sin errores.
 - [ ] Simuladores de `tools/balance` corren y el balance es igual al de antes (misma semilla).
@@ -326,6 +293,6 @@ Pendiente de conseguir: Luqui Lagleyze y Manzano Lahoz, *Los Realistas (1810-182
       la medición hecha **antes** del cambio.
 - [ ] Informe: qué se probó, qué no se pudo y qué probar a mano.
 
-## 8. Git
+## 7. Git
 
 Rama nueva, commit y push. **Sin pull request ni merge**: eso lo hace el autor del repo.
