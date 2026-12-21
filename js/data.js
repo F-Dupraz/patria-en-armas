@@ -291,7 +291,7 @@
       name: 'San Martín', title: 'Jefe del Ejército de los Andes',
       bio: 'Creador de los Granaderos a Caballo. Resistente y de sable firme: ideal para plantar en un cruce.',
       hp: 440, dmg: 24, rate: 0.9, spd: 85, armor: 0.2, type: 'perf', regen: 5,
-      look: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', plume: '#74acdf', weapon: 'sable', s: 1.35, epaulettes: true },
+      look: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', plume: '#74acdf', weapon: 'sable', s: 1.35, epaulettes: true, rig: 'sanmartin', hBar: 56 },
       // Presencia histórica por acto: 'yes' estuvo · 'part' estuvo en parte · 'no' no estuvo
       epochs: [
         { s: 'no',   t: 'En España, lejos del Río de la Plata' },
@@ -309,7 +309,7 @@
       name: 'Belgrano', title: 'Jefe del Ejército del Norte',
       bio: 'Abogado devenido general y creador de la bandera. Pelea menos, pero vuelve mejores a todos los demás.',
       hp: 340, dmg: 18, rate: 1.0, spd: 80, armor: 0.1, type: 'cont', regen: 4,
-      look: { kind: 'inf', coat: '#27457d', pants: '#f1ecdc', hat: 'bicorne', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'sable', s: 1.3, epaulettes: true, sash: '#74acdf' },
+      look: { kind: 'inf', coat: '#27457d', pants: '#f1ecdc', hat: 'bicorne', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'sable', s: 1.3, epaulettes: true, sash: '#74acdf', rig: 'belgrano', hBar: 64 },
       epochs: [
         { s: 'no',   t: 'No fue protagonista: se fue en 1806' },
         { s: 'part', t: 'Solo en Tucumán (1812)' },
@@ -326,7 +326,7 @@
       name: 'Güemes', title: 'Caudillo de los gauchos de Salta',
       bio: 'Defendió la frontera norte con sus gauchos. Veloz, a caballo: llega a todos lados y frena columnas enteras.',
       hp: 360, dmg: 20, rate: 0.65, spd: 130, armor: 0.1, type: 'perf', regen: 4,
-      look: { kind: 'cav', coat: '#9a1b22', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', trim: null, horse: '#4a2f1c', weapon: 'lanza', s: 1.25, poncho: '#b3142a' },
+      look: { kind: 'cav', coat: '#9a1b22', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', trim: null, horse: '#4a2f1c', weapon: 'lanza', s: 1.25, poncho: '#b3142a', rig: 'guemes', hBar: 68 },
       epochs: [
         { s: 'yes', t: 'Peleó en 1806 (toma del buque Justina)' },
         { s: 'no',  t: 'Peleaba en Salta, no en estas batallas' },

@@ -1,7 +1,8 @@
 /* ============================================================
  * draw.js — primitivas de Canvas 2D: texto, paneles, figuras,
  * jinetes, barcos, banderas, íconos y efectos.
- * Nada de imágenes: todo son rectángulos, arcos, paths y gradientes.
+ * Todo son rectángulos, arcos, paths y gradientes, sin imágenes. Los personajes
+ * ya ilustrados (look.rig) los dibuja rig.js; esto queda de respaldo.
  * ============================================================ */
 (function () {
   'use strict';
@@ -880,11 +881,13 @@
 
   // Dibuja una unidad según su "look" (infante o jinete)
   D.unit = function (ctx, x, y, o) {
+    if (o.rig && window.TD.Rig.draw(ctx, x, y, o)) return;
     if (o.kind === 'cav') D.rider(ctx, x, y, o); else D.figure(ctx, x, y, o);
   };
 
   // Sólo el sombrero, centrado en (x, y) y rotado (para cuando sale volando)
   D.hatAt = function (ctx, x, y, o, rot, s) {
+    if (o.rig && window.TD.Rig.hat(ctx, x, y, o, rot, s)) return;
     ctx.save();
     ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(s || 1, s || 1);
     ctx.translate(0, 33);

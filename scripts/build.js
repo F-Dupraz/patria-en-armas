@@ -13,7 +13,8 @@ const PUBLICAR = [
 'sw.js',
 'css',
 'js',
-'icons'
+'icons',
+'img'
 ];
 
 // 1) dist limpio

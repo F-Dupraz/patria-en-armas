@@ -196,6 +196,8 @@
     for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) c[k] = o[k];
     c.walk = false; c.atk = 0; c.alpha = 1; c.sq = 0;
     c.view = 0; c.fw = 1; c.ready = false; c.wind = 0; c.hurt = 0; c.aimUp = 0; c.reload = -1; c.pistol = 0; c.dizzy = false;
+    c.cast = -1; c.cheer = -1; c.spawn = -1; c.rs = null;
+    if (TD.Rig.ready(c)) { c.down = true; c.view = o.view || 0; }      // los ilustrados caen en su vista
     return c;
   }
 
@@ -203,11 +205,12 @@
   J.fall = function (g, u, o2) {
     o2 = o2 || {};
     var o = copyLook(u.o), dir = -(u.face || 1), cav = o.kind === 'cav', s = o.s || 1;
-    o.noHat = !!o.hat && !o2.keepHat;
-    g.addFx({ k: 'fall', ground: true, x: u.x, y: u.y, o: o, dir: dir, cav: cav, dur: o2.dur || 1.5, seed: u.anim || 0 });
+    o.noHat = !!o.hat && (!o2.keepHat || !!o.down);
+    // los jinetes ilustrados animan su propia caída (rig.js); el resto se voltea acá
+    g.addFx({ k: 'fall', ground: true, x: u.x, y: u.y, o: o, dir: dir, cav: cav, selfFall: !!(cav && o.down), dur: o2.dur || 1.5, seed: u.anim || 0 });
     g.addFx({ k: 'dust', x: u.x - dir * 14, y: u.y, r: 18, dur: 0.55, seed: u.anim || 0 });
     if (o.noHat) {
-      var hy = u.y - (cav ? 45 : 33) * s;
+      var hy = u.y - (o.down ? (cav ? 55 : 42) : cav ? 45 : 33) * s;
       J.part(g, { k: 'hat', x: u.x, y: hy, vx: dir * rnd(30, 70), vy: rnd(-200, -150), grav: 700, gy: u.y + rnd(2, 6), life: o2.dur || 1.5, r: 1, vr: dir * rnd(6, 11), bounce: 0.35, o: o, s: s });
     }
   };
@@ -344,7 +347,8 @@
         o.alpha = f.t < f.dur - 0.5 ? 1 : Math.max(0, (f.dur - f.t) / 0.5);
         ctx.save();
         ctx.translate(f.x, f.y - hop + (f.t > f.dur - 0.5 ? (f.t - f.dur + 0.5) * 6 : 0));
-        ctx.rotate(f.dir * ang);
+        if (f.selfFall) { o.fallT = f.t; ctx.translate(0, hop - (f.t > f.dur - 0.5 ? (f.t - f.dur + 0.5) * 6 : 0)); }
+        else ctx.rotate(f.dir * ang);
         D.unit(ctx, 0, 0, o);
         ctx.restore();
         return;

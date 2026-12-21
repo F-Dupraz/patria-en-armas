@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v2';
+var CACHE = 'patria-en-armas-v6';
 
 var ARCHIVOS = [
   './',
@@ -24,6 +24,9 @@ var ARCHIVOS = [
   'js/levels.js',
   'js/endless.js',
   'js/draw.js',
+  'js/rig-data.js',
+  'js/rig-chars.js',
+  'js/rig.js',
   'js/art.js',
   'js/juice.js',
   'js/logros.js',
@@ -33,6 +36,12 @@ var ARCHIVOS = [
   'js/game.js',
   'js/ui.js',
   'js/main.js',
+  'img/sanmartin.png',
+  'img/sanmartin-retrato.png',
+  'img/belgrano.png',
+  'img/belgrano-retrato.png',
+  'img/guemes.png',
+  'img/guemes-retrato.png',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
