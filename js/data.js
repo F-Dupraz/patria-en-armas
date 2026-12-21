@@ -309,7 +309,7 @@
       name: 'Belgrano', title: 'Jefe del Ejército del Norte',
       bio: 'Abogado devenido general y creador de la bandera. Pelea menos, pero vuelve mejores a todos los demás.',
       hp: 340, dmg: 18, rate: 1.0, spd: 80, armor: 0.1, type: 'cont', regen: 4,
-      look: { kind: 'inf', coat: '#27457d', pants: '#f1ecdc', hat: 'bicorne', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'sable', s: 1.3, epaulettes: true, sash: '#74acdf' },
+      look: { kind: 'inf', coat: '#27457d', pants: '#f1ecdc', hat: 'bicorne', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'sable', s: 1.3, epaulettes: true, sash: '#74acdf', rig: 'belgrano', hBar: 64 },
       epochs: [
         { s: 'no',   t: 'No fue protagonista: se fue en 1806' },
         { s: 'part', t: 'Solo en Tucumán (1812)' },

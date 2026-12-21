@@ -124,20 +124,21 @@
   /* ---------------- pose de la parte de arriba ----------------
    * Puño del sable (fx,fy), dirección de la hoja (fa, grados: 0 adelante, -90 arriba) y puño
    * libre (bx,by). Se escribe para el lado del arma = +x; la vista de frente la espeja. */
-  var P = { fx: 0, fy: 0, fa: 0, bx: 0, by: 0, lean: 0, dx: 0, dy: 0, head: 0, step: 0, trail: 0, eyes: '', shout: false, crouch: 0 };
-  function mix(k, fx, fy, fa, bx, by) {
+  var P = { fx: 0, fy: 0, fa: 0, bx: 0, by: 0, ba: -90, lean: 0, dx: 0, dy: 0, head: 0, step: 0, trail: 0, eyes: '', shout: false, crouch: 0 };
+  function mix(k, fx, fy, fa, bx, by, ba) {
     if (k <= 0) return;
+    P.ba = lerp(P.ba, ba == null ? -90 : ba, k);
     P.fx = lerp(P.fx, fx, k); P.fy = lerp(P.fy, fy, k); P.fa = lerp(P.fa, fa, k);
     P.bx = lerp(P.bx, bx, k); P.by = lerp(P.by, by, k);
   }
   var K;                                 // puntos clave de la vista en curso
-  function key(k, name) { var q = K[name]; mix(k, q[0], q[1], q[2], q[3], q[4]); }
+  function key(k, name) { var q = K[name]; mix(k, q[0], q[1], q[2], q[3], q[4], q[5]); }
 
   function solve(o, m, side) {
     var t = o.t || 0, br = Math.sin(t * TAU / 2.7), idle = (1 - m.walk) * (1 - m.ready), q, k;
     var wind = o.wind || 0, atk = o.atk || 0, hurt = o.hurt || 0;
     K = side ? CH.keys.side : CH.keys.front;
-    P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2;
+    P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2; P.ba = K.idle[5] == null ? -90 : K.idle[5];
     P.lean = 0; P.dx = 0; P.dy = br * 0.22 * idle; P.head = 0; P.step = 0; P.trail = 0; P.eyes = ''; P.shout = false; P.crouch = 0;
 
     // caminar: el brazo libre va con la pierna contraria
@@ -145,8 +146,10 @@
       var sw = Math.sin((m.cyc + 0.04) * TAU);
       key(m.walk, 'walk');
       P.fa += sw * 4 * m.walk; P.fy += Math.cos(m.cyc * 2 * TAU) * 0.5 * m.walk;
-      if (side) { P.bx += sw * 5.4 * m.walk; P.by -= Math.abs(sw) * 1.2 * m.walk; }
-      else P.by += sw * 1.7 * m.walk;
+      // con algo en la mano libre el brazo casi no se mece
+      var free = CH.off ? 0.22 : 1;
+      if (side) { P.bx += sw * 5.4 * free * m.walk; P.by -= Math.abs(sw) * 1.2 * free * m.walk; }
+      else P.by += sw * 1.7 * free * m.walk;
       P.dy += (0.85 + Math.cos((m.cyc - STANCE / 2) * 2 * TAU) * 0.85) * m.walk;
       P.lean += 0.12 * m.walk; P.head -= 0.05 * m.walk;
     }
@@ -176,7 +179,7 @@
     // festejo: dos saltitos con el sable en alto
     if (m.cheer > 0) {
       q = o.cheer >= 0 ? o.cheer : 1;
-      mix(m.cheer, K.up[0], K.up[1], K.up[2] + Math.sin(t * 14) * 9, K.cheerB[0], K.cheerB[1]);
+      mix(m.cheer, K.up[0], K.up[1], K.up[2] + Math.sin(t * 14) * 9, K.cheerB[0], K.cheerB[1], K.cheerB[2]);
       P.dy -= Math.abs(Math.sin(q * TAU)) * 5 * m.cheer; P.head -= 0.08 * m.cheer; P.shout = true;
     }
     // habilidad: sable al cielo y orden de carga
@@ -209,6 +212,36 @@
     piece(CH.weapon.piece, x, y, dir * DEG - HALF);
     VW = v;
   }
+  /* Lo que lleva en la mano libre (CH.off): el asta es una pieza y el paño se dibuja acá para
+   * que flamee. (x, y) = puño, ang en grados, dir = hacia qué lado vuela el paño. */
+  function banner(x, y, ang, dir, o, m) {
+    var f = CH.off, v = VW; VW = R.cur.side;
+    piece(f.piece, x, y, ang * DEG - HALF);
+    VW = v;
+    var ux = Math.cos(ang * DEG), uy = Math.sin(ang * DEG), ox = -uy * dir, oy = ux * dir;
+    var tx = x + ux * f.top, ty = y + uy * f.top, w = f.cloth[0], h = f.cloth[1], t = o.t || 0, w8 = m.walk;
+    var amp = 1.1 + w8 * 1.3, drape = o.down ? 0 : lerp(4.5, 1.2, w8), i, j;
+    // punto del paño: u a lo largo (0 asta), v hacia abajo (0 borde de arriba, en u del mundo)
+    function pt(u, v2, first) {
+      var k = Math.sin(t * (4 + w8 * 5) - u * 4.2) * amp * u, d = v2 + k + u * u * drape;
+      var px2 = tx + ox * u * w - ux * d, py2 = ty + oy * u * w - uy * d;
+      if (first) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    function band(v0, v1, color) {
+      ctx.fillStyle = color; ctx.beginPath();
+      for (i = 0; i <= 8; i++) pt(i / 8, v0, !i);
+      for (j = 8; j >= 0; j--) pt(j / 8, v1);
+      ctx.closePath(); ctx.fill();
+    }
+    band(0, h / 3, f.colors[0]); band(h / 3, h * 2 / 3, f.colors[1]); band(h * 2 / 3, h, f.colors[2]);
+    band(h - 1.6, h, 'rgba(42,26,16,0.18)');
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (i = 0; i <= 8; i++) pt(i / 8, 0, !i);
+    for (j = 8; j >= 0; j--) pt(j / 8, h);
+    ctx.closePath(); ctx.stroke();
+  }
+
   // Estela del tajo: una medialuna detrás de la hoja
   function trail(x, y, dir, k) {
     if (k <= 0) return;
@@ -255,6 +288,7 @@
     function upper() { ctx.translate(dx, hipY - hip0); ctx.translate(0, waist); ctx.rotate(P.lean); ctx.translate(0, -waist); }
     function armAt(suf, x, y) { arm(suf, px('brazo-' + suf), py('brazo-' + suf), x, y, 1); }
 
+    if (CH.off) { ctx.save(); upper(); banner(P.bx, P.by, P.ba, -1, o, m); ctx.restore(); }
     leg('b', 0.5);
     ctx.save(); upper();
     rest('vaina', fl * 0.35);
@@ -306,6 +340,8 @@
       rest('charretera-a', P.fy < -24 ? -ws * 0.35 : 0); rest('charretera-b', P.by < -24 ? ws * 0.35 : 0);
     }
     var sway = Math.sin(m.cyc * TAU) * 0.09 * w;
+    // la bandera va detrás de todo, del lado opuesto al arma
+    if (CH.off) { ctx.save(); upper(); ctx.scale(-ws, 1); banner(P.bx, P.by, P.ba, 1, o, m); ctx.restore(); }
     if (v > 0) {
       ctx.save(); upper(); rest('faldon', sway); rest('vaina', sway - 0.1 * w); ctx.restore();
       legs();

@@ -1,0 +1,449 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 176 80" width="1056" height="480">
+<!-- Belgrano. Fuente de img/belgrano*.png y js/rig-data.js: node scripts/export-art.js
+     · 1 unidad = 1 u de la guía (docs/ESTILO.md). Origen de cada vista: entre los pies.
+     · Un grupo por vista (view-*) y, adentro, uno por pieza: <vista>-<pieza>.
+     · Pose de reposo: brazos, piernas y sable apuntan hacia ABAJO (ángulo 0 del motor).
+     · Sufijos: -a brazo del sable / pierna de adelante · -b el de la bandera (el paño lo dibuja rig.js).
+     · Las piezas .alt son gestos: no se ven acá, pero se exportan. -->
+<style>
+.alt{display:none}
+.pivot{display:none}
+.o{stroke:#2a1a10;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+/* brazos, piernas y manos: hacen a la vez de silueta y de separación */
+.p{stroke:#2a1a10;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+.m{stroke:#2a1a10;stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
+.l{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.az1{fill:#3d63a8}.az2{fill:#27457d}.az3{fill:#1a305a}
+.bl1{fill:#f6f2e4}.bl2{fill:#f1ecdc}.bl3{fill:#cfc6ad}
+.pe1{fill:#a9743d}.pe2{fill:#8a5a2b}.spe{stroke:#5f3d1d}
+.cu1{fill:#4a3626}.cu2{fill:#2a1c12}.cu3{fill:#1a1008}
+.pi1{fill:#f2cba4}.pi2{fill:#e2b388}.pi3{fill:#b98862}
+.or1{fill:#f7dc8a}.or2{fill:#e0ae32}.or3{fill:#8a6412}
+.ac1{fill:#f2f2f6}.ac2{fill:#d9d9de}.ac3{fill:#9a9a9e}
+.ro1{fill:#e85a4f}.ro2{fill:#cf2b2b}.ro3{fill:#991c22}
+.ce1{fill:#9cc6ea}.ce2{fill:#74acdf}.ce3{fill:#5285b8}
+.so{stroke:#e0ae32}.so3{stroke:#8a6412}.sl{stroke:#f7dc8a}.saz{stroke:#1a305a}.sbl{stroke:#f1ecdc}.scu{stroke:#2a1c12}.spi{stroke:#b98862}.sc1{stroke:#4a3626}
+</style>
+
+<!-- ============================ PERFIL ============================ -->
+<g id="view-side" transform="translate(30,66)">
+  <g id="side-vaina">
+    <circle id="pivot-side-vaina" class="pivot" cx="-1" cy="-13" r=".6"/>
+    <path class="p ac3" d="M-1.4,-14.4 Q-8.4,-12.6 -13.6,-5.6 L-11.6,-4 Q-6.8,-9.8 -.4,-11.6 Z"/>
+    <path class="ac2" d="M-2,-13.5 Q-8.2,-11.9 -12.7,-6 L-12,-5.4 Q-7.4,-11 -1.8,-12.7 Z"/>
+    <path class="m or2" d="M-13.9,-6.6 L-11.2,-4.6 L-12.6,-2.9 Q-15,-3.6 -13.9,-6.6 Z"/>
+    <path class="m or2" d="M-6.9,-12.9 L-5.2,-9.9 L-3.8,-10.6 L-5.2,-13.6 Z"/>
+  </g>
+  <g id="side-muslo-b">
+    <circle id="pivot-side-muslo-b" class="pivot" cx="1.4" cy="-11.6" r=".6"/>
+    <path class="p bl3" d="M-1.3,-13 Q1.4,-15 4.1,-13 L3.7,-5.4 Q1.4,-3.8 -.9,-5.4 Z"/>
+  </g>
+  <g id="side-pantorrilla-b">
+    <circle id="pivot-side-pantorrilla-b" class="pivot" cx="1.4" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M-1.2,-5.2 Q1.4,-6.2 4,-5.2 L3.5,-1.6 L-.7,-1.6 Z"/>
+  </g>
+  <g id="side-bota-b">
+    <circle id="pivot-side-bota-b" class="pivot" cx="1.4" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M-1,-3.6 L3.4,-3.6 Q7.4,-3.2 7.2,-.3 L-1.2,-.3 Q-1.7,-2 -1,-3.6 Z"/>
+  </g>
+  <g id="side-brazo-b">
+    <circle id="pivot-side-brazo-b" class="pivot" cx="2.6" cy="-21.6" r=".6"/>
+    <path class="p az3" d="M.4,-21.6 Q.4,-24 2.6,-24 Q4.8,-24 4.8,-21.6 L4.6,-16.4 Q2.6,-14.6 .6,-16.4 Z"/>
+  </g>
+  <g id="side-antebrazo-b">
+    <circle id="pivot-side-antebrazo-b" class="pivot" cx="2.6" cy="-16.8" r=".6"/>
+    <path class="az3" d="M.6,-17 Q2.6,-19 4.6,-17 L4.7,-12 L.5,-12 Z"/>
+    <path class="ro3" d="M.4,-14.4 L4.8,-14.4 L4.9,-12 L.3,-12 Z"/>
+    <path class="p l" d="M.6,-16.6 L.3,-12 L4.9,-12 L4.6,-16.6"/>
+    <path class="l so" stroke-width=".7" d="M.7,-14.5 L4.5,-14.5"/>
+  </g>
+  <g id="side-mano-b">
+    <circle id="pivot-side-mano-b" class="pivot" cx="2.6" cy="-12.2" r=".6"/>
+    <path class="p pi2" d="M.4,-12.2 Q.2,-7.8 2.7,-7.7 Q5.2,-7.8 4.9,-12.2 Q2.6,-13.2 .4,-12.2 Z"/>
+  </g>
+  <g id="side-faldon">
+    <circle id="pivot-side-faldon" class="pivot" cx="-2.4" cy="-13" r=".6"/>
+    <path class="p az2" d="M-5.4,-14.6 L.8,-14.6 L-1.4,-5.2 L-8.4,-4.2 Q-6.6,-9 -5.4,-14.6 Z"/>
+    <path class="az3" d="M-4,-9 L-.8,-9 L-1.9,-5.9 L-7.2,-5.1 Q-6.3,-7 -5.8,-8.8 Z"/>
+    <path class="ro2" d="M.1,-13.4 L-1.9,-5.8 L-4.6,-5.4 Q-2.6,-8.8 -1.9,-13.4 Z"/>
+    <path class="l so" stroke-width=".7" d="M-2.1,-12.6 Q-2.8,-8.6 -4.7,-5.4"/>
+  </g>
+  <g id="side-muslo-a">
+    <circle id="pivot-side-muslo-a" class="pivot" cx="-1" cy="-11.6" r=".6"/>
+    <path class="p bl2" d="M-3.9,-13 Q-1,-15 1.9,-13 L1.4,-5.4 Q-1,-3.8 -3.4,-5.4 Z"/>
+    <path class="bl3" d="M-3,-8 L1,-8 L.8,-6.6 Q-1,-5.2 -2.9,-6.6 Z"/>
+  </g>
+  <g id="side-pantorrilla-a">
+    <circle id="pivot-side-pantorrilla-a" class="pivot" cx="-1" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M-3.7,-5 Q-1,-6.2 1.8,-5.6 L1.4,-1.6 L-3.2,-1.6 Z"/>
+    <path class="cu1" d="M-3,-4.5 Q-1,-5.5 1.1,-4.9 L1,-3.4 L-2.8,-3.4 Z"/>
+  </g>
+  <g id="side-bota-a">
+    <circle id="pivot-side-bota-a" class="pivot" cx="-1" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M-3.5,-3.7 L1.2,-3.7 Q5.4,-3.3 5.2,-.3 L-3.8,-.3 Q-4.3,-2 -3.5,-3.7 Z"/>
+    <path class="cu1" d="M-2.8,-3.4 L1.1,-3.2 Q3.7,-2.9 4.3,-1.7 L-3,-1.9 Z"/>
+  </g>
+  <g id="side-torso">
+    <circle id="pivot-side-torso" class="pivot" cx="0" cy="-12" r=".6"/>
+    <path class="o az2" d="M-3.4,-25.4 C-6.6,-24 -6.4,-18 -5.3,-11.4 Q0,-9.6 5.2,-11.4 C7,-17.4 6.8,-23.6 3.4,-25.4 Z"/>
+    <path class="az1" d="M-3.4,-24.7 C-5.5,-23.6 -5.7,-21.4 -5.5,-19.4 Q0,-21.4 5.9,-19.4 C6.1,-22 5.4,-24 3.4,-24.7 Z"/>
+    <path class="az3" d="M-5.1,-14 L5.2,-14 L4.7,-11.9 Q0,-10.4 -4.7,-11.9 Z"/>
+    <path class="l sbl" stroke-width=".8" d="M3,-22.4 Q4.2,-18.4 3.4,-14.4"/>
+    <circle class="or1" cx="4.7" cy="-20.4" r=".75"/><circle class="or1" cx="4.9" cy="-18" r=".75"/><circle class="or1" cx="4.7" cy="-15.7" r=".75"/>
+    <path class="m ce2" d="M-5.4,-15.6 Q0,-14.2 5.6,-15.6 L5.4,-12.1 Q0,-10.6 -5.2,-12.1 Z"/>
+    <path class="m ro2" d="M-3.2,-25.6 L4,-25.6 L4.4,-22.4 Q.4,-21.2 -3.7,-22.6 Z"/>
+    <path class="l sbl" stroke-width=".8" d="M-3.1,-23.3 Q.4,-22.1 3.8,-23.2"/>
+    <path class="m ce2" d="M-3.4,-13 L-1.2,-12.6 L-2,-7.6 L-4.6,-8 Z"/><path class="l sbl" stroke-width=".8" d="M-4.2,-9 L-2.3,-8.7"/>
+  </g>
+  <g id="side-cabeza">
+    <circle id="pivot-side-cabeza" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="o pi2" d="M-7,-33 C-7,-39.6 -3.6,-41 .8,-41 C5.4,-41 7.7,-38 7.7,-33.4 C7.8,-27.4 5.6,-24.2 1.4,-24.2 C-4,-24.2 -7,-27.6 -7,-33 Z"/>
+    <path class="pi1" d="M-1,-40 L6.6,-37.6 Q7.2,-34 6.9,-31 Q3,-33 -1,-31 Z"/>
+    <path class="pi3" d="M6.4,-28.2 Q5.2,-25 1.4,-25 Q-1.6,-25 -3.4,-26.2 Q2.6,-26 6.4,-28.2 Z"/>
+    <path class="pe2" d="M-7,-33 C-7,-39.6 -3.6,-41 .8,-41 C4.8,-41 7,-39 7.5,-36 Q5.6,-35.4 4.6,-37 Q3,-35.6 1.6,-36.6 Q-.2,-35.8 -.4,-33.6 L.6,-27 Q-.8,-25.8 -2,-27.4 L-2.8,-29.4 L-4.6,-26 Q-7,-28.6 -7,-33 Z"/>
+    <path class="pe1" d="M-5.9,-34.6 Q-5.4,-37.6 -3,-38.4 Q-4.2,-35.6 -4.4,-31.6 Q-5.6,-32.4 -5.9,-34.6 Z"/>
+    <path class="m pi2" d="M-3.9,-32.2 Q-3.6,-34.2 -1.8,-33.8 Q-.2,-33 -1,-30.8 Q-1.8,-29.2 -3,-29.6 Q-3.9,-30.4 -3.9,-32.2 Z"/>
+  </g>
+  <g id="side-cara">
+    <circle id="pivot-side-cara" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="m pi1" d="M7.4,-32 Q9,-30.8 8.6,-30 Q7.8,-29.4 6.8,-29.7"/>
+    <path class="pi1" d="M5.6,-32.6 L7.6,-32.6 L7.8,-29.8 L5.8,-29.6 Z"/>
+    <path class="l spe" stroke-width="1.15" d="M1.3,-34.9 Q2.8,-35.7 4.3,-34.9 M6,-34.9 Q7,-35.6 8,-35"/>
+  </g>
+  <g id="side-ojos">
+    <circle id="pivot-side-ojos" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <ellipse class="cu2" cx="3" cy="-31.7" rx="1.2" ry="1.85"/><ellipse class="cu2" cx="6.7" cy="-31.7" rx=".95" ry="1.75"/>
+    <circle class="bl1" cx="3.4" cy="-32.5" r=".5"/><circle class="bl1" cx="7" cy="-32.5" r=".42"/>
+  </g>
+  <g id="side-ojos-cerrados" class="alt">
+    <circle id="pivot-side-ojos-cerrados" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".95" d="M1.7,-31.5 Q3,-30.6 4.2,-31.5 M5.8,-31.5 Q6.7,-30.7 7.6,-31.5"/>
+  </g>
+  <g id="side-ojos-dolor" class="alt">
+    <circle id="pivot-side-ojos-dolor" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width="1.05" d="M1.6,-33 L4,-31.7 L1.6,-30.5 M8,-33 L6,-31.7 L8,-30.5"/>
+  </g>
+  <g id="side-ojos-mareo" class="alt">
+    <circle id="pivot-side-ojos-mareo" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".95" d="M1.8,-33 L4.2,-30.5 M4.2,-33 L1.8,-30.5 M5.8,-32.8 L7.7,-30.6 M7.7,-32.8 L5.8,-30.6"/>
+  </g>
+  <g id="side-boca">
+    <circle id="pivot-side-boca" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".9" d="M3.8,-27.6 Q5.3,-26.4 6.8,-27.6"/>
+  </g>
+  <g id="side-boca-grito" class="alt">
+    <circle id="pivot-side-boca-grito" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="ro3" stroke="#2a1c12" stroke-width=".8" d="M3.4,-28.3 Q5.6,-28.9 7.2,-28.4 Q7,-25.4 5,-25.4 Q3.6,-25.8 3.4,-28.3 Z"/>
+    <path class="bl1" d="M4,-28.1 Q5.6,-28.4 6.7,-28.1 L6.5,-27.3 L4.2,-27.3 Z"/>
+  </g>
+  <g id="side-sombrero">
+    <circle id="pivot-side-sombrero" class="pivot" cx="0" cy="-37.5" r=".6"/>
+    <path class="o bl2" d="M2,-46.5 Q1,-55 -6,-54 Q-12,-52.4 -12.6,-45.6 Q-9,-48.6 -6.6,-47.6 Q-3.6,-46.4 -2,-45.6 Z"/>
+    <path class="bl1" d="M.6,-48 Q-1,-53.4 -6,-52.8 Q-9.4,-51.8 -10.8,-49 Q-6,-50.4 -2.4,-47.6 Z"/>
+    <path class="o cu2" d="M-13.6,-36.4 Q-8.6,-38.6 -6.4,-43.4 Q-3.6,-48.2 .6,-48.2 Q4.8,-48.2 7.4,-43.4 Q9.8,-38.8 14.4,-36.6 Q15,-34.6 13,-34.4 Q.4,-39 -12.2,-34.2 Q-14.2,-34.6 -13.6,-36.4 Z"/>
+    <path class="cu1" d="M-5.4,-42.8 Q-3.2,-47.2 .6,-47.2 Q4.4,-47.2 6.6,-42.8 Q.6,-45.4 -5.4,-42.8 Z"/>
+    <path class="l sbl" stroke-width="1.1" d="M-12.4,-35.6 Q-7.6,-38.2 -5.6,-42.6 M13.2,-35.8 Q8.8,-38.2 6.7,-42.6"/>
+    <path class="l sbl" stroke-width="1" d="M4.4,-45.6 L4.4,-41.4"/>
+    <circle class="m ce2" cx="4.2" cy="-41.6" r="2.5"/><circle class="bl1" cx="4.2" cy="-41.6" r="1.35"/><circle class="ce2" cx="4.2" cy="-41.6" r=".55"/>
+  </g>
+  <g id="side-sable">
+    <circle id="pivot-side-sable" class="pivot" cx="-1" cy="-10.2" r=".6"/>
+    <path class="o ac2" d="M-2.5,-6.6 C-4.6,1.4 -3.4,8.4 2.2,13.6 C1,7.4 .2,1.6 .7,-6.6 Z"/>
+    <path class="ac1" d="M-2.1,-6 C-3.8,1.4 -2.8,7 .4,11 C-1.4,6.4 -2,.8 -1.2,-6 Z"/>
+    <path class="m cu1" d="M-2.1,-12.8 L.3,-12.8 L.3,-7 L-2.1,-7 Z"/>
+    <path class="l" stroke="#2a1a10" stroke-width="2.5" d="M-4.4,-6.9 L2.6,-6.9 M-4,-7 Q-5.8,-11.4 -1.4,-13.4"/>
+    <path class="l so" stroke-width="1.25" d="M-4.4,-6.9 L2.6,-6.9 M-4,-7 Q-5.8,-11.4 -1.4,-13.4"/>
+    <circle class="m or2" cx="-.9" cy="-13.4" r="1.2"/>
+  </g>
+  <g id="side-asta">
+    <circle id="pivot-side-asta" class="pivot" cx="-1" cy="-10" r=".6"/>
+    <path class="l" stroke="#2a1a10" stroke-width="3.6" d="M-1,-20 L-1,36"/>
+    <path class="l" stroke="#6b4a2b" stroke-width="1.9" d="M-1,-20 L-1,36"/>
+    <path class="m or2" d="M-3.4,36 Q-3.6,39.4 -1,43 Q1.6,39.4 1.4,36 Q-1,34.8 -3.4,36 Z"/>
+    <circle class="m or2" cx="-1" cy="-20" r="1.5"/>
+  </g>
+  <g id="side-brazo-a">
+    <circle id="pivot-side-brazo-a" class="pivot" cx="-1" cy="-21.4" r=".6"/>
+    <path class="p az2" d="M-3.5,-21.4 Q-3.5,-24 -1,-24 Q1.5,-24 1.5,-21.4 L1.3,-16 Q-1,-14 -3.3,-16 Z"/>
+    <path class="az1" d="M-2.7,-21.4 Q-2.7,-23.2 -1,-23.2 Q.7,-23.2 .7,-21.4 L.6,-18.6 L-2.6,-18.6 Z"/>
+  </g>
+  <g id="side-antebrazo-a">
+    <circle id="pivot-side-antebrazo-a" class="pivot" cx="-1" cy="-16.4" r=".6"/>
+    <path class="az2" d="M-3.3,-16.6 Q-1,-18.8 1.3,-16.6 L1.5,-11.6 L-3.5,-11.6 Z"/>
+    <path class="ro2" d="M-3.5,-14.2 L1.5,-14.2 L1.7,-11.6 L-3.7,-11.6 Z"/>
+    <path class="p l" d="M-3.3,-16.2 L-3.7,-11.6 L1.7,-11.6 L1.3,-16.2"/>
+    <path class="l so" stroke-width=".9" d="M-3.1,-14.3 L1.1,-14.3"/>
+  </g>
+  <g id="side-mano-a">
+    <circle id="pivot-side-mano-a" class="pivot" cx="-1" cy="-11.6" r=".6"/>
+    <path class="p pi2" d="M-3.4,-11.6 Q-3.8,-7.4 -1,-7.2 Q1.8,-7.4 1.4,-11.6 Q-1,-12.8 -3.4,-11.6 Z"/>
+    <path class="pi1" d="M-2.6,-11.2 Q-2.8,-9.2 -1.6,-8.6 Q0,-9.4 .7,-11.2 Q-1,-11.8 -2.6,-11.2 Z"/>
+  </g>
+  <g id="side-charretera">
+    <circle id="pivot-side-charretera" class="pivot" cx="-1" cy="-23" r=".6"/>
+    <path class="m or3" d="M-4.9,-22.6 L-5.3,-19.8 Q-1,-18.4 3.3,-19.8 L2.9,-22.6 Z"/>
+    <path class="l so" stroke-width=".9" d="M-4,-21.6 L-4.2,-19.8 M-2,-21.4 L-2.1,-19.3 M0,-21.4 L.1,-19.3 M2,-21.6 L2.2,-19.8"/>
+    <path class="m or2" d="M-5.3,-22.4 Q-4.6,-25.6 -1,-25.6 Q2.6,-25.6 3.3,-22.4 Q-1,-20.6 -5.3,-22.4 Z"/>
+    <path class="or1" d="M-4.1,-23.2 Q-3.4,-24.9 -1,-24.9 Q1.4,-24.9 2.1,-23.2 Q-1,-24.2 -4.1,-23.2 Z"/>
+  </g>
+</g>
+
+<!-- ============================ FRENTE ============================ -->
+<g id="view-front" transform="translate(88,66)">
+  <g id="front-vaina">
+    <circle id="pivot-front-vaina" class="pivot" cx="5" cy="-13" r=".6"/>
+    <path class="p ac3" d="M4,-13.6 Q9.6,-9.4 10.6,-1.8 L8.2,-1.4 Q7,-8 2.8,-11.4 Z"/>
+    <path class="ac2" d="M4.6,-12.6 Q8.4,-9 9.5,-3.4 L8.8,-3.2 Q7.6,-8.4 4,-12 Z"/>
+    <path class="m or2" d="M10.8,-3.2 L7.8,-2.8 L8.4,-.6 Q10.4,.4 10.8,-3.2 Z"/>
+  </g>
+  <g id="front-faldon">
+    <circle id="pivot-front-faldon" class="pivot" cx="0" cy="-13" r=".6"/>
+    <path class="p az3" d="M-5.4,-14 L5.4,-14 L6.8,-5.4 L2,-6 L0,-9 L-2,-6 L-6.8,-5.4 Z"/>
+    <path class="ro3" d="M-3.4,-12 L-2.6,-6.8 L-5.4,-6.4 Z M3.4,-12 L2.6,-6.8 L5.4,-6.4 Z"/>
+  </g>
+  <g id="front-muslo-a">
+    <circle id="pivot-front-muslo-a" class="pivot" cx="-2.8" cy="-11.6" r=".6"/>
+    <path class="p bl2" d="M-5.6,-13 Q-2.8,-14.6 0,-13 L-.5,-5.4 Q-2.8,-3.8 -5.1,-5.4 Z"/>
+    <path class="bl3" d="M-1.6,-12 L-.6,-12 L-1.1,-6.7 Q-2.8,-5.6 -4.5,-6.7 Q-2,-7.4 -1.6,-12 Z"/>
+  </g>
+  <g id="front-pantorrilla-a">
+    <circle id="pivot-front-pantorrilla-a" class="pivot" cx="-2.8" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M-5.3,-4.9 Q-2.8,-6.6 -.3,-4.9 L-.6,-1.6 L-5,-1.6 Z"/>
+    <path class="cu1" d="M-4.6,-4.5 Q-3.8,-5.2 -2.8,-5.4 L-2.8,-2.6 L-4.4,-2.6 Z"/>
+  </g>
+  <g id="front-bota-a">
+    <circle id="pivot-front-bota-a" class="pivot" cx="-2.8" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M-5.2,-3.4 Q-2.8,-4.6 -.6,-3.4 Q.2,.5 -2.9,.6 Q-6.6,.5 -5.2,-3.4 Z"/>
+    <path class="cu1" d="M-4.6,-2.6 Q-3.2,-3.6 -2,-3 Q-2.6,-1.2 -4.4,-1 Q-4.9,-1.6 -4.6,-2.6 Z"/>
+  </g>
+  <g id="front-muslo-b">
+    <circle id="pivot-front-muslo-b" class="pivot" cx="2.8" cy="-11.6" r=".6"/>
+    <path class="p bl2" d="M0,-13 Q2.8,-14.6 5.6,-13 L5.1,-5.4 Q2.8,-3.8 .5,-5.4 Z"/>
+    <path class="bl3" d="M3.6,-12 L5,-12 L4.5,-6.7 Q2.8,-5.6 1.1,-6.7 Q3.4,-7.4 3.6,-12 Z"/>
+  </g>
+  <g id="front-pantorrilla-b">
+    <circle id="pivot-front-pantorrilla-b" class="pivot" cx="2.8" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M.3,-4.9 Q2.8,-6.6 5.3,-4.9 L5,-1.6 L.6,-1.6 Z"/>
+    <path class="cu1" d="M1,-4.5 Q1.8,-5.2 2.8,-5.4 L2.8,-2.6 L1.2,-2.6 Z"/>
+  </g>
+  <g id="front-bota-b">
+    <circle id="pivot-front-bota-b" class="pivot" cx="2.8" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M.6,-3.4 Q2.8,-4.6 5.2,-3.4 Q6.6,.5 2.9,.6 Q-.2,.5 .6,-3.4 Z"/>
+    <path class="cu1" d="M1.2,-2.6 Q2.6,-3.6 3.8,-3 Q3.2,-1.2 1.4,-1 Q.9,-1.6 1.2,-2.6 Z"/>
+  </g>
+  <g id="front-torso">
+    <circle id="pivot-front-torso" class="pivot" cx="0" cy="-12" r=".6"/>
+    <path class="o az2" d="M-3.6,-25.4 C-7.4,-24.4 -7,-18 -5.4,-11.4 Q0,-9.8 5.4,-11.4 C7,-18 7.4,-24.4 3.6,-25.4 Z"/>
+    <path class="az1" d="M-3.6,-24.6 C-6.4,-23.8 -6.2,-19 -5.1,-14.4 L-3.4,-14.4 Q-4.8,-20 -1.6,-24.6 Z"/>
+    <path class="az3" d="M4.6,-24.4 C6.4,-23 5.9,-18 4.8,-12 L1.8,-11.4 Q5.2,-17 4.6,-24.4 Z"/>
+    <path class="l sbl" stroke-width=".85" d="M-3.4,-22.6 Q-2,-18 -2.2,-14.2 M3.4,-22.6 Q2,-18 2.2,-14.2"/>
+    <circle class="or1" cx="-1" cy="-20" r=".7"/><circle class="or1" cx="1" cy="-20" r=".7"/><circle class="or1" cx="-.9" cy="-17.8" r=".7"/><circle class="or1" cx=".9" cy="-17.8" r=".7"/><circle class="or1" cx="-.9" cy="-15.7" r=".7"/><circle class="or1" cx=".9" cy="-15.7" r=".7"/>
+    <path class="m ce2" d="M-5.7,-15.6 Q0,-14.2 5.7,-15.6 L5.4,-12.1 Q0,-10.8 -5.4,-12.1 Z"/>
+    <path class="m ro2" d="M-3.8,-25.6 L3.8,-25.6 L4.2,-23.2 L.7,-21.4 L0,-22.6 L-.7,-21.4 L-4.2,-23.2 Z"/>
+    <path class="l sbl" stroke-width=".8" d="M-3.6,-23.6 L-.8,-22.2 M3.6,-23.6 L.8,-22.2"/>
+    <path class="m ce2" d="M2.2,-13.2 L4.8,-13.6 L5.8,-7.8 L3.2,-7.4 Z"/><path class="l sbl" stroke-width=".8" d="M3.2,-8.8 L5.4,-9.1"/><path class="m ce1" d="M2.2,-15 L5,-15.4 L5,-12.4 L2.4,-12 Z"/>
+  </g>
+  <g id="front-cabeza">
+    <circle id="pivot-front-cabeza" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="m pi2" d="M-7,-33.4 Q-9,-33.6 -8.6,-31 Q-8,-29.4 -6.6,-29.8 Z M7,-33.4 Q9,-33.6 8.6,-31 Q8,-29.4 6.6,-29.8 Z"/>
+    <path class="o pi2" d="M-7.4,-33 C-7.4,-39.6 -4.4,-41 0,-41 C4.4,-41 7.4,-39.6 7.4,-33 C7.4,-27.4 4.6,-24.2 0,-24.2 C-4.6,-24.2 -7.4,-27.4 -7.4,-33 Z"/>
+    <path class="pi1" d="M-5.6,-38 L3,-38 Q3.4,-31 -1,-28.6 Q-4.6,-28.4 -5.6,-31 Z"/>
+    <path class="pi3" d="M5.8,-29.6 Q4.2,-25 0,-25 Q-2.4,-25 -3.8,-26 Q2.4,-26 5.8,-29.6 Z"/>
+    <path class="pe2" d="M-7.4,-33 C-7.4,-39.6 -4.4,-41 0,-41 C4.4,-41 7.4,-39.6 7.4,-33 Q7,-29.6 5.8,-27.6 Q4.6,-28 4.8,-30 L5.4,-34.4 Q5,-37.4 0,-37.2 Q-5,-37.4 -5.4,-34.4 L-4.8,-30 Q-4.6,-28 -5.8,-27.6 Q-7,-29.6 -7.4,-33 Z"/>
+  </g>
+  <g id="front-cara">
+    <circle id="pivot-front-cara" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l spi" stroke-width="1" d="M.2,-32 Q1.6,-29.8 .9,-29.2 Q0,-28.7 -.9,-29.2"/>
+    <path class="l spe" stroke-width="1.15" d="M-4.4,-34.8 Q-2.9,-35.8 -1.4,-34.9 M4.4,-34.8 Q2.9,-35.8 1.4,-34.9"/>
+  </g>
+  <g id="front-ojos">
+    <circle id="pivot-front-ojos" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <ellipse class="cu2" cx="-2.8" cy="-31.7" rx="1.2" ry="1.85"/><ellipse class="cu2" cx="2.8" cy="-31.7" rx="1.2" ry="1.85"/>
+    <circle class="bl1" cx="-3.1" cy="-32.5" r=".5"/><circle class="bl1" cx="2.5" cy="-32.5" r=".5"/>
+  </g>
+  <g id="front-ojos-cerrados" class="alt">
+    <circle id="pivot-front-ojos-cerrados" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".95" d="M-4,-31.5 Q-2.8,-30.6 -1.6,-31.5 M1.6,-31.5 Q2.8,-30.6 4,-31.5"/>
+  </g>
+  <g id="front-ojos-dolor" class="alt">
+    <circle id="pivot-front-ojos-dolor" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width="1.05" d="M-4.1,-33 L-1.7,-31.7 L-4.1,-30.5 M4.1,-33 L1.7,-31.7 L4.1,-30.5"/>
+  </g>
+  <g id="front-ojos-mareo" class="alt">
+    <circle id="pivot-front-ojos-mareo" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".95" d="M-4,-33 L-1.6,-30.5 M-1.6,-33 L-4,-30.5 M1.6,-33 L4,-30.5 M4,-33 L1.6,-30.5"/>
+  </g>
+  <g id="front-boca">
+    <circle id="pivot-front-boca" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="l scu" stroke-width=".9" d="M-1.8,-27.5 Q0,-25.9 1.8,-27.5"/>
+  </g>
+  <g id="front-boca-grito" class="alt">
+    <circle id="pivot-front-boca-grito" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="ro3" stroke="#2a1c12" stroke-width=".8" d="M-2.1,-28 Q0,-28.6 2.1,-28 Q1.8,-25.2 0,-25.2 Q-1.8,-25.2 -2.1,-28 Z"/>
+    <path class="bl1" d="M-1.5,-27.8 Q0,-28.1 1.5,-27.8 L1.3,-27.1 L-1.3,-27.1 Z"/>
+  </g>
+  <g id="front-sombrero">
+    <circle id="pivot-front-sombrero" class="pivot" cx="0" cy="-37.5" r=".6"/>
+    <path class="o bl2" d="M-2.2,-46 Q-6,-49 -4.6,-52.6 Q-2.6,-55.6 1,-54.6 Q6,-53 5.4,-47.6 Q3.6,-50 2,-49 Q2.6,-47.4 2.2,-46 Z"/>
+    <path class="bl1" d="M-1.8,-47.6 Q-3.8,-50 -3,-52.2 Q-1.4,-54.2 1,-53.6 Q-1.2,-52 -.6,-47.8 Z"/>
+    <path class="o cu2" d="M-12.4,-36.2 Q-8,-38.4 -6.6,-43.2 Q-4,-48.2 0,-48.2 Q4,-48.2 6.6,-43.2 Q8,-38.4 12.4,-36.2 Q13,-34.4 11,-34.2 Q0,-38.4 -11,-34.2 Q-13,-34.4 -12.4,-36.2 Z"/>
+    <path class="cu1" d="M-5.6,-42.4 Q-3.6,-47.2 0,-47.2 Q1.6,-47.2 2.8,-46.2 Q-2.6,-45 -4,-39.4 Q-6,-39 -7.4,-38.2 Q-6.2,-40 -5.6,-42.4 Z"/>
+    <path class="l sbl" stroke-width="1.1" d="M-11.4,-35.4 Q-7,-37.6 -5.7,-42.2 M11.4,-35.4 Q7,-37.6 5.7,-42.2"/>
+    <path class="l sbl" stroke-width="1" d="M2.2,-46 L2.2,-41.4"/>
+    <circle class="m ce2" cx="2.2" cy="-41.4" r="2.5"/><circle class="bl1" cx="2.2" cy="-41.4" r="1.35"/><circle class="ce2" cx="2.2" cy="-41.4" r=".55"/>
+  </g>
+  <g id="front-brazo-a">
+    <circle id="pivot-front-brazo-a" class="pivot" cx="-6.2" cy="-21.4" r=".6"/>
+    <path class="p az2" d="M-8.5,-21.4 Q-8.5,-23.8 -6.2,-23.8 Q-3.9,-23.8 -3.9,-21.4 L-4.1,-16.2 Q-6.2,-14.2 -8.3,-16.2 Z"/>
+    <path class="az1" d="M-7.8,-21.4 Q-7.8,-23 -6.4,-23 L-6.2,-17 L-7.6,-17 Z"/>
+  </g>
+  <g id="front-antebrazo-a">
+    <circle id="pivot-front-antebrazo-a" class="pivot" cx="-6.2" cy="-16.4" r=".6"/>
+    <path class="az2" d="M-8.3,-16.6 Q-6.2,-18.8 -4.1,-16.6 L-3.9,-11.6 L-8.5,-11.6 Z"/>
+    <path class="ro2" d="M-8.5,-14.2 L-3.9,-14.2 L-3.7,-11.6 L-8.7,-11.6 Z"/>
+    <path class="p l" d="M-8.3,-16.2 L-8.7,-11.6 L-3.7,-11.6 L-4.1,-16.2"/>
+    <path class="l so" stroke-width=".9" d="M-8.1,-14.3 L-4.3,-14.3"/>
+  </g>
+  <g id="front-mano-a">
+    <circle id="pivot-front-mano-a" class="pivot" cx="-6.2" cy="-11.6" r=".6"/>
+    <path class="p pi2" d="M-8.5,-11.6 Q-8.9,-7.4 -6.2,-7.2 Q-3.5,-7.4 -3.9,-11.6 Q-6.2,-12.8 -8.5,-11.6 Z"/>
+    <path class="pi1" d="M-7.8,-11.2 Q-8,-9 -6.8,-8.4 Q-5.6,-9.4 -5.2,-11.4 Q-6.6,-11.7 -7.8,-11.2 Z"/>
+  </g>
+  <g id="front-brazo-b">
+    <circle id="pivot-front-brazo-b" class="pivot" cx="6.2" cy="-21.4" r=".6"/>
+    <path class="p az2" d="M3.9,-21.4 Q3.9,-23.8 6.2,-23.8 Q8.5,-23.8 8.5,-21.4 L8.3,-16.2 Q6.2,-14.2 4.1,-16.2 Z"/>
+    <path class="az3" d="M6.8,-22.8 Q7.7,-22.6 7.7,-21.4 L7.5,-16.6 L6.2,-15.8 Z"/>
+  </g>
+  <g id="front-antebrazo-b">
+    <circle id="pivot-front-antebrazo-b" class="pivot" cx="6.2" cy="-16.4" r=".6"/>
+    <path class="az2" d="M4.1,-16.6 Q6.2,-18.8 8.3,-16.6 L8.5,-11.6 L3.9,-11.6 Z"/>
+    <path class="ro2" d="M3.9,-14.2 L8.5,-14.2 L8.7,-11.6 L3.7,-11.6 Z"/>
+    <path class="p l" d="M4.1,-16.2 L3.7,-11.6 L8.7,-11.6 L8.3,-16.2"/>
+    <path class="l so" stroke-width=".9" d="M4.3,-14.3 L8.1,-14.3"/>
+  </g>
+  <g id="front-mano-b">
+    <circle id="pivot-front-mano-b" class="pivot" cx="6.2" cy="-11.6" r=".6"/>
+    <path class="p pi2" d="M3.9,-11.6 Q3.5,-7.4 6.2,-7.2 Q8.9,-7.4 8.5,-11.6 Q6.2,-12.8 3.9,-11.6 Z"/>
+    <path class="pi1" d="M4.6,-11.2 Q4.4,-9 5.6,-8.4 Q6.8,-9.4 7.2,-11.4 Q5.8,-11.7 4.6,-11.2 Z"/>
+  </g>
+  <g id="front-charretera-a">
+    <circle id="pivot-front-charretera-a" class="pivot" cx="-6" cy="-23" r=".6"/>
+    <path class="m or3" d="M-9.6,-22.4 L-10,-19.8 Q-6.6,-18.4 -3.4,-19.8 L-3.4,-22.4 Z"/>
+    <path class="l so" stroke-width=".9" d="M-8.7,-21.4 L-9,-19.8 M-7,-21.2 L-7.1,-19.3 M-5.2,-21.2 L-5.1,-19.3"/>
+    <path class="m or2" d="M-10,-22.2 Q-9.4,-25.2 -5.8,-25.2 L-2.8,-24.4 L-3.2,-21.8 Q-6.4,-20.6 -10,-22.2 Z"/>
+    <path class="or1" d="M-8.9,-22.8 Q-8.2,-24.5 -5.8,-24.5 L-4,-24 Q-6.8,-23.8 -8.9,-22.8 Z"/>
+  </g>
+  <g id="front-charretera-b">
+    <circle id="pivot-front-charretera-b" class="pivot" cx="6" cy="-23" r=".6"/>
+    <path class="m or3" d="M9.6,-22.4 L10,-19.8 Q6.6,-18.4 3.4,-19.8 L3.4,-22.4 Z"/>
+    <path class="l so" stroke-width=".9" d="M8.7,-21.4 L9,-19.8 M7,-21.2 L7.1,-19.3 M5.2,-21.2 L5.1,-19.3"/>
+    <path class="m or2" d="M10,-22.2 Q9.4,-25.2 5.8,-25.2 L2.8,-24.4 L3.2,-21.8 Q6.4,-20.6 10,-22.2 Z"/>
+    <path class="or1" d="M4,-24 L5.8,-24.5 Q7,-24.5 7.8,-24 Q5.8,-23.6 3.8,-22.8 Z"/>
+  </g>
+</g>
+
+<!-- ============================ ESPALDA ============================ -->
+<g id="view-back" transform="translate(146,66)">
+  <g id="back-muslo-a">
+    <circle id="pivot-back-muslo-a" class="pivot" cx="2.8" cy="-11.6" r=".6"/>
+    <use xlink:href="#front-muslo-b"/>
+  </g>
+  <g id="back-pantorrilla-a">
+    <circle id="pivot-back-pantorrilla-a" class="pivot" cx="2.8" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M.3,-5.2 Q2.8,-6 5.3,-5.2 L5,-1.6 L.6,-1.6 Z"/>
+    <path class="cu1" d="M1,-4.6 Q1.8,-4.9 2.8,-5 L2.8,-2.6 L1.2,-2.6 Z"/>
+  </g>
+  <g id="back-bota-a">
+    <circle id="pivot-back-bota-a" class="pivot" cx="2.8" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M.7,-3.4 Q2.8,-4.4 5,-3.4 L5.2,-.2 Q2.8,.5 .5,-.2 Z"/>
+    <path class="l sc1" stroke-width=".8" d="M1.5,-1.6 L4.2,-1.6"/>
+  </g>
+  <g id="back-muslo-b">
+    <circle id="pivot-back-muslo-b" class="pivot" cx="-2.8" cy="-11.6" r=".6"/>
+    <use xlink:href="#front-muslo-a"/>
+  </g>
+  <g id="back-pantorrilla-b">
+    <circle id="pivot-back-pantorrilla-b" class="pivot" cx="-2.8" cy="-6.6" r=".6"/>
+    <path class="p cu2" d="M-5.3,-5.2 Q-2.8,-6 -.3,-5.2 L-.6,-1.6 L-5,-1.6 Z"/>
+    <path class="cu1" d="M-4.6,-4.6 Q-3.8,-4.9 -2.8,-5 L-2.8,-2.6 L-4.4,-2.6 Z"/>
+  </g>
+  <g id="back-bota-b">
+    <circle id="pivot-back-bota-b" class="pivot" cx="-2.8" cy="-2.4" r=".6"/>
+    <path class="p cu2" d="M-5,-3.4 Q-2.8,-4.4 -.7,-3.4 L-.5,-.2 Q-2.8,.5 -5.2,-.2 Z"/>
+    <path class="l sc1" stroke-width=".8" d="M-4.2,-1.6 L-1.5,-1.6"/>
+  </g>
+  <g id="back-vaina">
+    <circle id="pivot-back-vaina" class="pivot" cx="-5" cy="-13" r=".6"/>
+    <path class="p ac3" d="M-4,-13.6 Q-9.6,-9.4 -10.6,-1.8 L-8.2,-1.4 Q-7,-8 -2.8,-11.4 Z"/>
+    <path class="ac2" d="M-4.6,-12.8 Q-8.8,-9.2 -9.8,-3.4 L-9.1,-3.2 Q-8,-8.4 -4,-12.2 Z"/>
+    <path class="m or2" d="M-10.8,-3.2 L-7.8,-2.8 L-8.4,-.6 Q-10.4,.4 -10.8,-3.2 Z"/>
+  </g>
+  <g id="back-torso">
+    <circle id="pivot-back-torso" class="pivot" cx="0" cy="-12" r=".6"/>
+    <path class="o az2" d="M-3.6,-25.4 C-7.4,-24.4 -7,-18 -5.4,-11.4 Q0,-9.8 5.4,-11.4 C7,-18 7.4,-24.4 3.6,-25.4 Z"/>
+    <path class="az1" d="M-3.6,-24.6 C-6.4,-23.8 -6.2,-19 -5.1,-14.4 L-2.6,-14.4 Q-4.2,-20 -.6,-24.6 Z"/>
+    <path class="az3" d="M4.6,-24.4 C6.4,-23 5.9,-18 4.8,-12 L1.8,-11.4 Q5.2,-17 4.6,-24.4 Z"/>
+    <path class="l saz" stroke-width=".7" d="M0,-22 L0,-14.4 M-3.6,-20.6 Q-1.8,-18 -1.8,-14.4 M3.6,-20.6 Q1.8,-18 1.8,-14.4"/>
+    <path class="m ce2" d="M-5.7,-15.6 Q0,-14.2 5.7,-15.6 L5.4,-12.1 Q0,-10.8 -5.4,-12.1 Z"/>
+    <path class="m ro2" d="M-3.8,-25.6 L3.8,-25.6 L4.2,-23 Q0,-21.6 -4.2,-23 Z"/>
+    <path class="l so" stroke-width=".8" d="M-3.6,-23.4 Q0,-22.3 3.6,-23.4"/>
+    
+  </g>
+  <g id="back-faldon">
+    <circle id="pivot-back-faldon" class="pivot" cx="0" cy="-12" r=".6"/>
+    <path class="p az2" d="M-5.2,-12.6 Q0,-11.4 5.2,-12.6 L6.6,-3.8 L1.2,-3.4 L0,-7 L-1.2,-3.4 L-6.6,-3.8 Z"/>
+    <path class="az1" d="M-4.6,-11.7 L-2.8,-11.4 L-4,-4.7 L-5.7,-4.8 Z"/>
+    <path class="az3" d="M4.6,-11.7 L5.7,-4.8 L3.6,-4.6 L3.4,-11.4 Z"/>
+    <path class="ro2" d="M-.2,-9.6 L-1.8,-4.3 L-3.6,-4.4 Z M.2,-9.6 L1.8,-4.3 L3.6,-4.4 Z"/>
+    <path class="l so" stroke-width=".75" d="M-.4,-10 L-3.7,-4.5 M.4,-10 L3.7,-4.5"/>
+    <circle class="pr1" cx="-1.8" cy="-11" r=".8"/><circle class="pr1" cx="1.8" cy="-11" r=".8"/>
+  </g>
+  <g id="back-brazo-a">
+    <circle id="pivot-back-brazo-a" class="pivot" cx="6.2" cy="-21.4" r=".6"/>
+    <use xlink:href="#front-brazo-b"/>
+  </g>
+  <g id="back-antebrazo-a">
+    <circle id="pivot-back-antebrazo-a" class="pivot" cx="6.2" cy="-16.4" r=".6"/>
+    <use xlink:href="#front-antebrazo-b"/>
+  </g>
+  <g id="back-mano-a">
+    <circle id="pivot-back-mano-a" class="pivot" cx="6.2" cy="-11.6" r=".6"/>
+    <use xlink:href="#front-mano-b"/>
+  </g>
+  <g id="back-brazo-b">
+    <circle id="pivot-back-brazo-b" class="pivot" cx="-6.2" cy="-21.4" r=".6"/>
+    <use xlink:href="#front-brazo-a"/>
+  </g>
+  <g id="back-antebrazo-b">
+    <circle id="pivot-back-antebrazo-b" class="pivot" cx="-6.2" cy="-16.4" r=".6"/>
+    <use xlink:href="#front-antebrazo-a"/>
+  </g>
+  <g id="back-mano-b">
+    <circle id="pivot-back-mano-b" class="pivot" cx="-6.2" cy="-11.6" r=".6"/>
+    <use xlink:href="#front-mano-a"/>
+  </g>
+  <g id="back-charretera-a">
+    <circle id="pivot-back-charretera-a" class="pivot" cx="6" cy="-23" r=".6"/>
+    <use xlink:href="#front-charretera-b"/>
+  </g>
+  <g id="back-charretera-b">
+    <circle id="pivot-back-charretera-b" class="pivot" cx="-6" cy="-23" r=".6"/>
+    <use xlink:href="#front-charretera-a"/>
+  </g>
+  <g id="back-cabeza">
+    <circle id="pivot-back-cabeza" class="pivot" cx="0" cy="-24.4" r=".6"/>
+    <path class="o pi2" d="M-7,-33.4 Q-9,-33.6 -8.6,-31 Q-8,-29.4 -6.6,-29.8 Z M7,-33.4 Q9,-33.6 8.6,-31 Q8,-29.4 6.6,-29.8 Z"/>
+    <path class="o pi2" d="M-7.4,-33 C-7.4,-39.6 -4.4,-41 0,-41 C4.4,-41 7.4,-39.6 7.4,-33 C7.4,-27.4 4.6,-24.2 0,-24.2 C-4.6,-24.2 -7.4,-27.4 -7.4,-33 Z"/>
+    <path class="pe2" d="M-7.4,-33 C-7.4,-39.6 -4.4,-41 0,-41 C4.4,-41 7.4,-39.6 7.4,-33 Q7,-29.4 5,-26.8 L3.4,-27.6 L1.8,-26 L0,-27.2 L-1.8,-26 L-3.4,-27.6 L-5,-26.8 Q-7,-29.4 -7.4,-33 Z"/>
+    <path class="pe1" d="M-6,-33.4 Q-5.6,-35.4 -3.4,-35.6 Q-4.4,-32 -3.8,-29 Q-5.8,-30.4 -6,-33.4 Z"/>
+  </g>
+  <g id="back-sombrero">
+    <circle id="pivot-back-sombrero" class="pivot" cx="0" cy="-37.5" r=".6"/>
+    <path class="o bl2" d="M-2.2,-46 Q-6,-49 -4.6,-52.6 Q-2.6,-55.6 1,-54.6 Q6,-53 5.4,-47.6 Q3.6,-50 2,-49 Q2.6,-47.4 2.2,-46 Z"/>
+    <path class="bl1" d="M-1.8,-47.6 Q-3.8,-50 -3,-52.2 Q-1.4,-54.2 1,-53.6 Q-1.2,-52 -.6,-47.8 Z"/>
+    <path class="o cu2" d="M-12.4,-36.2 Q-8,-38.4 -6.6,-43.2 Q-4,-48.2 0,-48.2 Q4,-48.2 6.6,-43.2 Q8,-38.4 12.4,-36.2 Q13,-34.4 11,-34.2 Q0,-36 -11,-34.2 Q-13,-34.4 -12.4,-36.2 Z"/>
+    <path class="cu1" d="M-5.6,-42.4 Q-3.6,-47.2 0,-47.2 Q1.6,-47.2 2.8,-46.2 Q-2.6,-45 -4,-39.4 Q-6,-39 -7.4,-38.2 Q-6.2,-40 -5.6,-42.4 Z"/>
+    <path class="l sbl" stroke-width="1.1" d="M-11.4,-35.4 Q-7,-37.6 -5.7,-42.2 M11.4,-35.4 Q7,-37.6 5.7,-42.2"/>
+  </g>
+</g>
+</svg>

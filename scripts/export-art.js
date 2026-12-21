@@ -23,7 +23,8 @@ const FUENTES = path.join(RAIZ, 'art-src'), IMG = path.join(RAIZ, 'img');
 
 // Píxeles por unidad de cada hoja (3 × la escala `s` del personaje; el retrato, 6).
 const PERSONAJES = {
-  sanmartin: { ppu: 4.05, retrato: 6 }
+  sanmartin: { ppu: 4.05, retrato: 6 },
+  belgrano: { ppu: 3.9, retrato: 6 }
 };
 const VISTAS = ['side', 'front', 'back'];
 const ANCHO = 104;        // ancho de la hoja, en u
@@ -66,11 +67,12 @@ function exportar(nombre, cfg) {
   const defs = '<defs>' + ps.map(p => p.g.replace(/id="(?!pivot-)([\w-]+)"/, 'id="d-$1"').replace(/<circle id="pivot-[^>]*>/g, '')).join('') + '</defs>';
   ps.forEach(p => {
     p.g = p.g.replace(/xlink:href="#/g, 'xlink:href="#d-');
-    const solo = '<svg ' + NS + ' viewBox="-60 -80 120 120" width="1200" height="1200">' + estilo + defs + p.g + '</svg>';
+    const solo = '<svg ' + NS + ' viewBox="-60 -80 120 140" width="1200" height="1400">' + estilo + defs + p.g + '</svg>';
     const im = new Resvg(solo).render(), px = im.pixels, w = im.width, h = im.height;
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) throw new Error(nombre + ': pieza vacía ' + p.v + '-' + p.k);
+    if (!x0 || !y0 || x1 === w - 1 || y1 === h - 1) throw new Error(nombre + ': la pieza ' + p.v + '-' + p.k + ' no entra en el lienzo de medición');
     p.x = x0 / 10 - 60 - AIRE; p.y = y0 / 10 - 80 - AIRE;
     p.w = (x1 - x0 + 1) / 10 + AIRE * 2; p.h = (y1 - y0 + 1) / 10 + AIRE * 2;
   });

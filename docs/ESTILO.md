@@ -286,7 +286,7 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
-- **Personajes ya migrados:** San Martín.
+- **Personajes ya migrados:** San Martín y Belgrano.
 
 ### Lámina de referencia: San Martín
 
@@ -295,6 +295,12 @@ Cada columna es una animación en un instante; cada fila, una vista. En movimien
 dibujo, hay que volver a sacarla.
 
 ![San Martín: vistas y animaciones](img/sanmartin.png)
+
+### Lámina de referencia: Belgrano
+
+`tools/preview.html?rig=belgrano&zoom=1.5&t=0.82`
+
+![Belgrano: vistas y animaciones](img/belgrano.png)
 
 ### Qué va en cada archivo
 
@@ -320,6 +326,7 @@ Los largos de brazos y piernas salen de la distancia entre pivotes del perfil.
 | Cara | `cara`, `ojos`, `boca`, `boca-grito`, `ojos-cerrados`, `ojos-dolor`, `ojos-mareo` | perfil y frente |
 | Arma | la que diga `weapon.piece` | perfil (sirve para las 3) |
 | Opcionales | `faldon`, `vaina`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
+| Mano libre | la que diga `off.piece` (el asta) | perfil (sirve para las 3) |
 
 ### Poses (`keys`)
 
@@ -341,6 +348,23 @@ hacia arriba desde los pies; ángulo 0 adelante, -90 arriba, 90 abajo.
 | `limp` | aturdido |
 | `down` | caído |
 
+### Algo en la mano libre (`off`)
+
+Para banderas y estandartes. El asta es una pieza del SVG, con el pivote en el puño y dibujada
+hacia abajo, como las armas. El paño **no** se dibuja en el SVG: `rig.js` lo arma por código para
+que flamee (más al caminar, y cuelga un poco al estar quieto).
+
+| Campo | Qué es |
+|---|---|
+| `piece` | nombre de la pieza del asta |
+| `top` | u desde el puño hasta donde empieza el paño |
+| `cloth` | `[ancho, alto]` del paño, en u |
+| `colors` | tres franjas, de arriba hacia abajo, de la paleta |
+
+Con `off`, cada pose suma un 6.º valor (el ángulo del asta; -90 es vertical), el brazo casi no
+se mece al caminar y la bandera se dibuja detrás del cuerpo. La de Belgrano es celeste y blanca
+sin sol en todos los actos: es la de 1812.
+
 ### Sumar un personaje
 
 1. `art-src/<personaje>.svg`: copiar `sanmartin.svg` y redibujar, respetando los nombres.
@@ -350,8 +374,7 @@ hacia arriba desde los pies; ángulo 0 adelante, -90 arriba, 90 abajo.
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, una bandera o
-segundo objeto en la mano libre, ponchos y capas sueltas, jinetes y barcos. El primer
+**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, ponchos y capas sueltas, jinetes y barcos. El primer
 personaje que necesite alguno de esos tiene que sumarlo al motor.
 
 ---

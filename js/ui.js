@@ -367,7 +367,8 @@
     for (k in HERO_FIG) if (Object.prototype.hasOwnProperty.call(HERO_FIG, k)) delete HERO_FIG[k];
     for (k in look) if (Object.prototype.hasOwnProperty.call(look, k)) HERO_FIG[k] = look[k];
     HERO_FIG.s = s; HERO_FIG.t = t; HERO_FIG.face = 1; HERO_FIG.walk = false; HERO_FIG.atk = 0;
-    if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * 0.8;       // los ilustrados son más altos: ocupan lo mismo
+    // los ilustrados son más altos: se achican según su hBar (la bandera cuenta) para ocupar lo mismo
+    if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * 0.8 * Math.min(1, 56 / (look.hBar || 56));
     return HERO_FIG;
   }
 
