@@ -1,6 +1,7 @@
 /* ============================================================
  * rig.js — personajes con piezas ilustradas (docs/ESTILO.md, sección 5).
- * Arma cada pose con las piezas de img/ y los pivotes de rig-data.js.
+ * Arma cada pose con las piezas de img/, los pivotes de rig-data.js (generado) y las
+ * poses y el arma de cada personaje de rig-chars.js. Acá va solo lo común a todos.
  *
  * Recibe el mismo objeto `o` que D.figure, más:
  *   rig    nombre del personaje en TD.RIG
@@ -58,7 +59,7 @@
   }
 
   /* ---------------- piezas ---------------- */
-  var ctx, SH, VW;                       // lienzo, hoja y vista en curso
+  var ctx, SH, VW, CH;                   // lienzo, hoja, vista y personaje en curso
   function piece(k, x, y, ang, sx, sy) {
     var p = VW[k];
     if (!p) return;
@@ -86,8 +87,18 @@
     IK.a2 = Math.atan2(-(IK.hx - IK.ex), IK.hy - IK.ey);
   }
 
-  var ARM1 = 5, ARM2 = 7, WRIST = 4.8;   // hombro-codo, codo-puño, codo-muñeca
-  var LEG1 = 5, LEG2 = 4.2;              // cadera-rodilla, rodilla-tobillo
+  var ARM1, ARM2, WRIST;                 // hombro-codo, codo-puño, codo-muñeca
+  var LEG1, LEG2;                        // cadera-rodilla, rodilla-tobillo
+  // Largos de los miembros: la distancia vertical entre los pivotes del perfil
+  function measure() {
+    var s = R.cur.side;
+    function len(a, b) { return s[b][7] - s[a][7]; }
+    ARM1 = len('brazo-a', 'antebrazo-a'); WRIST = len('antebrazo-a', 'mano-a'); ARM2 = WRIST + CH.grip;
+    LEG1 = len('muslo-a', 'pantorrilla-a'); LEG2 = len('pantorrilla-a', 'bota-a');
+  }
+  // Pivote de una pieza de la vista en curso
+  function px(k) { return VW[k][6]; }
+  function py(k) { return VW[k][7]; }
   // Brazo: (hx,hy) = centro del puño
   function arm(suf, sx, sy, hx, hy, bend) {
     ik(sx, sy, hx, hy, ARM1, ARM2, bend);
@@ -119,28 +130,13 @@
     P.fx = lerp(P.fx, fx, k); P.fy = lerp(P.fy, fy, k); P.fa = lerp(P.fa, fa, k);
     P.bx = lerp(P.bx, bx, k); P.by = lerp(P.by, by, k);
   }
-  // Puntos clave por vista: [puño x, y, hoja°, puño libre x, y]
-  var KEYS = {
-    side: {
-      idle: [8, -14.2, -56, 2.2, -10.4], walk: [7.6, -14.8, -50, 3, -11.5], guard: [8.4, -16.6, -42, -5.5, -14.5],
-      raise: [-3.6, -32.6, -152, 9, -16.5], hit: [10.2, -18, 6, -5.5, -17], follow: [8.4, -12.6, 40, -7, -15],
-      up: [-5, -32.6, -88, 6.5, -15], point: [10.8, -21.5, -4, -6, -15.5], cheerB: [8.5, -29.5], limp: [3.2, -10.6, 22, 4.6, -10.8],
-      down: [-5.5, -32, -150, 11, -28]
-    },
-    front: {
-      idle: [9.2, -13, -58, 7.6, -10.4], walk: [9.2, -13.8, -56, 7.8, -11.2], guard: [10, -15.8, -50, 11.2, -14],
-      raise: [8.6, -32.6, -112, 11, -13], hit: [11, -13.4, 28, 12, -16.5], follow: [4.4, -11.2, 98, 12.4, -17],
-      up: [9.4, -32.8, -84, 11.4, -14.5], point: [12.4, -30, -62, 12, -15], cheerB: [10.6, -31.6], limp: [7.4, -9.8, 38, 7.2, -9.8],
-      down: [14, -28, -20, 14, -27]
-    }
-  };
+  var K;                                 // puntos clave de la vista en curso
   function key(k, name) { var q = K[name]; mix(k, q[0], q[1], q[2], q[3], q[4]); }
-  var K = KEYS.side;
 
   function solve(o, m, side) {
     var t = o.t || 0, br = Math.sin(t * TAU / 2.7), idle = (1 - m.walk) * (1 - m.ready), q, k;
     var wind = o.wind || 0, atk = o.atk || 0, hurt = o.hurt || 0;
-    K = side ? KEYS.side : KEYS.front;
+    K = side ? CH.keys.side : CH.keys.front;
     P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2;
     P.lean = 0; P.dx = 0; P.dy = br * 0.22 * idle; P.head = 0; P.step = 0; P.trail = 0; P.eyes = ''; P.shout = false; P.crouch = 0;
 
@@ -207,30 +203,31 @@
   }
 
   /* ---------------- dibujo ---------------- */
-  function sabre(x, y, dir) {
-    // la hoja en reposo apunta hacia abajo
+  function weaponAt(x, y, dir) {
+    // en reposo el arma apunta hacia abajo
     var v = VW; VW = R.cur.side;
-    piece('sable', x, y, dir * DEG - HALF);
+    piece(CH.weapon.piece, x, y, dir * DEG - HALF);
     VW = v;
   }
   // Estela del tajo: una medialuna detrás de la hoja
   function trail(x, y, dir, k) {
     if (k <= 0) return;
     if (k > 1) k = 1;
-    var a1 = dir * DEG, a0 = a1 - 1.9 * k;
+    var a1 = dir * DEG, a0 = a1 - 1.9 * k, r1 = CH.weapon.trail[0], r2 = CH.weapon.trail[1];
     ctx.save();
     ctx.globalAlpha *= 0.6 * k;
     ctx.fillStyle = '#f6f2e4';
     ctx.beginPath();
-    ctx.arc(x, y, 23, a0, a1);
-    ctx.arc(x + Math.cos(a1) * 4, y + Math.sin(a1) * 4, 14, a1, a0, true);
+    ctx.arc(x, y, r1, a0, a1);
+    ctx.arc(x + Math.cos(a1) * 4, y + Math.sin(a1) * 4, r2, a1, a0, true);
     ctx.closePath(); ctx.fill();
     ctx.restore();
   }
   function headPieces(o, side) {
     var lk = P.look, fx = side ? (lk > 0 ? lk * 0.4 : lk * 1.3) : lk * 1.5, hatUp = -(o.hurt || 0) * 2;
     ctx.save();
-    ctx.translate(0, -24.4); ctx.rotate(P.head + (side ? 0 : lk * 0.05)); ctx.translate(0, 24.4);
+    var neck = py('cabeza');
+    ctx.translate(0, neck); ctx.rotate(P.head + (side ? 0 : lk * 0.05)); ctx.translate(0, -neck);
     rest('cabeza');
     if (VW.cara) {
       rest('ojos' + P.eyes, 0, fx); rest('cara', 0, fx, P.eyes === '-dolor' ? 0.5 : 0); rest(P.shout ? 'boca-grito' : 'boca', 0, fx);
@@ -240,51 +237,52 @@
   }
 
   function drawSide(o, m) {
-    var i, w = m.walk, still = 1 - w, hipY = -11.6 + P.dy + P.crouch * 1.5 + w * 0.6, dx = P.dx;
+    var w = m.walk, still = 1 - w, hip0 = py('muslo-a'), waist = py('torso'), hipY = hip0 + P.dy + P.crouch * 1.5 + w * 0.6, dx = P.dx;
     var fl = 0.1 + w * (0.34 + Math.sin(m.cyc * 2 * TAU) * 0.12) + P.lean * 0.5;
-    function leg(suf, hx, off) {
-      var a = suf === 'a', tx, ty, ta;
+    function leg(suf, off) {
+      var a = suf === 'a', hx = px('muslo-' + suf), ankle = py('bota-' + suf), tx, ty, ta;
       foot(m.cyc + off);
       // quieto: pies apenas separados; en guardia: piernas abiertas y la de adelante avanza en el golpe
       var sx = hx + P.step * (a ? -4.2 : 3.4 + Math.max(0, dx) * 0.8);
       tx = lerp(sx, FT.x, w); ty = lerp(0, FT.y, w); ta = FT.a * w;
       if (P.dy < -1 && w < 0.5) { ty += P.dy + 1; ta += 0.35; }              // en el aire
-      var px = hx + dx * 0.55;
-      ik(px, hipY, tx, -2.4 + ty, LEG1, LEG2, -1);
-      piece('muslo-' + suf, px, hipY, IK.a1);
+      var hipX = hx + dx * 0.55;
+      ik(hipX, hipY, tx, ankle + ty, LEG1, LEG2, -1);
+      piece('muslo-' + suf, hipX, hipY, IK.a1);
       piece('bota-' + suf, IK.hx, IK.hy, ta + IK.a2 * 0.25 * still);
       piece('pantorrilla-' + suf, IK.ex, IK.ey, IK.a2);
     }
-    function upper() { ctx.translate(dx, hipY + 11.6); ctx.translate(0, -12); ctx.rotate(P.lean); ctx.translate(0, 12); }
+    function upper() { ctx.translate(dx, hipY - hip0); ctx.translate(0, waist); ctx.rotate(P.lean); ctx.translate(0, -waist); }
+    function armAt(suf, x, y) { arm(suf, px('brazo-' + suf), py('brazo-' + suf), x, y, 1); }
 
-    leg('b', 1.4, 0.5);
+    leg('b', 0.5);
     ctx.save(); upper();
     rest('vaina', fl * 0.35);
-    arm('b', 2.6, -21.6, P.bx, P.by, 1);
+    armAt('b', P.bx, P.by);
     rest('faldon', fl);
     ctx.restore();
-    leg('a', -1, 0);
+    leg('a', 0);
     ctx.save(); upper();
     rest('torso');
     headPieces(o, true);
     trail(P.fx, P.fy, P.fa, P.trail);
-    sabre(P.fx, P.fy, P.fa);
-    arm('a', -1, -21.4, P.fx, P.fy, 1);
+    weaponAt(P.fx, P.fy, P.fa);
+    armAt('a', P.fx, P.fy);
     rest('charretera', P.fy < -24 ? -0.3 : 0);
     ctx.restore();
   }
 
   function drawFront(o, m, v) {
-    var w = m.walk, ws = v > 0 ? -1 : 1, hipY = -11.6 + P.dy + P.crouch * 1.2, dx = 0;
+    var w = m.walk, ws = v > 0 ? -1 : 1, hip0 = py('muslo-a'), waist = py('torso'), hipY = hip0 + P.dy + P.crouch * 1.2, dx = 0;
     // de frente el envión se ve hacia la cámara (abajo) y de espaldas hacia el fondo
     var push = P.dx * 0.45 * v, tilt = -P.lean * 0.25 * ws;
     if (o.down) tilt = 0;
     function leg(suf, off) {
-      var sg = (suf === 'a' ? 1 : -1) * ws, hx = sg * 2.8, tx = hx + sg * P.step * 1.6, ty;
+      var hx = px('muslo-' + suf), sg = hx < 0 ? -1 : 1, tx = hx + sg * P.step * 1.6, ty;
       foot(m.cyc + off);
       ty = (FT.x * v - 1) * w + FT.y * w + P.step * (suf === 'a' ? 1 : -1) * v * 0.9;
       if (P.dy < -1 && w < 0.5) ty += P.dy + 1;
-      var ax = tx, ay = -2.4 + ty, d = Math.sqrt((ax - hx) * (ax - hx) + (ay - hipY) * (ay - hipY)), k = d / (LEG1 + LEG2), a = Math.atan2(-(ax - hx), ay - hipY);
+      var ax = tx, ay = py('bota-' + suf) + ty, d = Math.sqrt((ax - hx) * (ax - hx) + (ay - hipY) * (ay - hipY)), k = d / (LEG1 + LEG2), a = Math.atan2(-(ax - hx), ay - hipY);
       k = Math.max(0.35, k);
       piece('muslo-' + suf, hx, hipY, a, 1, k);
       if (v < 0) piece('bota-' + suf, ax, ay, 0);
@@ -296,15 +294,15 @@
       foot(m.cyc);
       if (FT.x * v > 0) { leg('b', 0.5); leg('a', 0); } else { leg('a', 0); leg('b', 0.5); }
     }
-    function upper() { ctx.translate(dx, hipY + 11.6 + push); ctx.translate(0, -12); ctx.rotate(tilt); ctx.translate(0, 12); }
+    function upper() { ctx.translate(dx, hipY - hip0 + push); ctx.translate(0, waist); ctx.rotate(tilt); ctx.translate(0, -waist); }
     function weapon() {
       ctx.save(); ctx.scale(ws, 1);
-      trail(P.fx, P.fy, P.fa, P.trail); sabre(P.fx, P.fy, P.fa);
+      trail(P.fx, P.fy, P.fa, P.trail); weaponAt(P.fx, P.fy, P.fa);
       ctx.restore();
     }
     function arms() {
-      arm('b', -ws * 6.2, -21.4, -ws * P.bx, P.by, P.by < -24 ? -ws : ws);
-      arm('a', ws * 6.2, -21.4, ws * P.fx, P.fy, P.fy < -24 ? ws : -ws);
+      arm('b', px('brazo-b'), py('brazo-b'), -ws * P.bx, P.by, P.by < -24 ? -ws : ws);
+      arm('a', px('brazo-a'), py('brazo-a'), ws * P.fx, P.fy, P.fy < -24 ? ws : -ws);
       rest('charretera-a', P.fy < -24 ? -ws * 0.35 : 0); rest('charretera-b', P.by < -24 ? ws * 0.35 : 0);
     }
     var sway = Math.sin(m.cyc * TAU) * 0.09 * w;
@@ -342,7 +340,8 @@
 
   function begin(c, o, s) {
     var m = c.getTransform ? c.getTransform() : null, q = m ? Math.sqrt(m.a * m.a + m.b * m.b) : 1;
-    ctx = c; R.cur = TD.RIG[o.rig]; SH = sheetFor(o.rig, q * s);
+    ctx = c; R.cur = TD.RIG[o.rig]; CH = TD.RIG_CHARS[o.rig]; SH = sheetFor(o.rig, q * s);
+    measure();
   }
 
   // Dibuja la unidad con los pies en (x, y). Devuelve false si todavía no hay imagen.

@@ -242,6 +242,8 @@ art-src/<personaje>.svg ──► scripts/export-art.js (resvg) ──► img/<p
    (piezas y pivotes)                                    └──► js/rig-data.js (TD.RIG)
                                                                     │
                                          js/rig.js (pose y dibujo) ◄┘
+                                              ▲
+                              js/rig-chars.js (arma y poses, a mano)
 ```
 
 - **SVG:** un grupo por vista (`view-side`, `view-front`, `view-back`) y dentro un grupo por pieza.
@@ -249,8 +251,7 @@ art-src/<personaje>.svg ──► scripts/export-art.js (resvg) ──► img/<p
   círculo `pivot-<vista>-<pieza>` que no se renderiza. Los gestos (ojos, boca) llevan la clase
   `alt`: no se ven en el SVG pero se exportan. Brazos, piernas y arma se dibujan hacia abajo.
 - **Exportar:** `npm install --no-save @resvg/resvg-js@2.6.2 && node scripts/export-art.js`.
-- **Activar un personaje:** sumarlo a `PERSONAJES` en `scripts/export-art.js` y poner
-  `rig: '<personaje>'` y `hBar` en su `look` (`js/data.js`).
+- **Activar un personaje:** ver «Sumar un personaje», más abajo.
 - **Jerarquía:**
 
 ```
@@ -286,6 +287,72 @@ root (pies)
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
 - **Personajes ya migrados:** San Martín.
+
+### Lámina de referencia: San Martín
+
+Cada columna es una animación en un instante; cada fila, una vista. En movimiento se ven en
+`tools/preview.html`. La imagen es una captura de esa página (`?zoom=1.5&t=0.82`): si cambia el
+dibujo, hay que volver a sacarla.
+
+![San Martín: vistas y animaciones](img/sanmartin.png)
+
+### Qué va en cada archivo
+
+| Archivo | Contiene | ¿Se edita? |
+|---|---|---|
+| `art-src/<personaje>.svg` | dibujo de las piezas y pivotes | a mano |
+| `js/rig-chars.js` | arma, agarre y puntos clave de las poses | a mano |
+| `js/rig.js` | caminata, golpe, gestos y orden de dibujo, comunes a todos | solo para cambiar todos |
+| `js/rig-data.js`, `img/*.png` | recortes, pivotes y hojas | no, se generan |
+
+Las animaciones no son cuadros dibujados: `rig.js` mueve las piezas alrededor de sus pivotes.
+Los largos de brazos y piernas salen de la distancia entre pivotes del perfil.
+
+### Piezas
+
+`-a` es el brazo del arma y la pierna de adelante; `-b`, el otro lado.
+
+| Grupo | Piezas | Vistas |
+|---|---|---|
+| Piernas | `muslo-`, `pantorrilla-`, `bota-` (`a` y `b`) | las 3 |
+| Brazos | `brazo-`, `antebrazo-`, `mano-` (`a` y `b`) | las 3 |
+| Cuerpo | `torso`, `cabeza`, `sombrero` | las 3 |
+| Cara | `cara`, `ojos`, `boca`, `boca-grito`, `ojos-cerrados`, `ojos-dolor`, `ojos-mareo` | perfil y frente |
+| Arma | la que diga `weapon.piece` | perfil (sirve para las 3) |
+| Opcionales | `faldon`, `vaina`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
+
+### Poses (`keys`)
+
+Cada punto es `[puño x, puño y, ángulo del arma, puño libre x, y]`, para perfil (`side`) y para
+frente y espalda (`front`). `x` positivo va hacia adelante (o el lado del arma), `y` negativo
+hacia arriba desde los pies; ángulo 0 adelante, -90 arriba, 90 abajo.
+
+| Pose | Cuándo se usa |
+|---|---|
+| `idle` | quieto |
+| `walk` | caminando |
+| `guard` | en guardia |
+| `raise` | anticipación del golpe |
+| `hit` | cuadro del daño |
+| `follow` | recuperación |
+| `up` | habilidad y festejo, arma en alto |
+| `point` | segunda parte de la habilidad, señalando |
+| `cheerB` | puño libre en el festejo (solo `[x, y]`) |
+| `limp` | aturdido |
+| `down` | caído |
+
+### Sumar un personaje
+
+1. `art-src/<personaje>.svg`: copiar `sanmartin.svg` y redibujar, respetando los nombres.
+2. `scripts/export-art.js`: sumarlo a `PERSONAJES` y correrlo.
+3. `js/rig-chars.js`: sumar su entrada (`weapon`, `grip`, `keys`).
+4. `js/data.js`: `rig: '<personaje>'` y `hBar` en su `look`.
+5. `sw.js`: listar sus PNG y subir la versión del caché.
+6. `tools/preview.html`: revisar todo, y después la sección 6.
+
+**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, una bandera o
+segundo objeto en la mano libre, ponchos y capas sueltas, jinetes y barcos. El primer
+personaje que necesite alguno de esos tiene que sumarlo al motor.
 
 ---
 
