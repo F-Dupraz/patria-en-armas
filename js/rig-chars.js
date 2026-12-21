@@ -7,6 +7,8 @@
  *   off    opcional, lo que lleva la mano libre: piece (asta, vista side), top (u del puño a la
  *          punta), cloth [ancho, alto] y colors (3 franjas). Las poses suman un 6.º valor:
  *          el ángulo del asta
+ *   horse  solo jinetes: stride (u por ciclo de galope), seat (altura de la montura, negativa)
+ *          y rider (escala del jinete). weapon.flag = banderola, como `off`; sin trail, estocada
  *   grip   u desde la muñeca (pivote de la mano) hasta el centro del puño
  *   keys   puntos clave de las poses: [puño x, puño y, ángulo del arma, puño libre x, y]
  *          x + hacia adelante (o el lado del arma), y negativa hacia arriba, desde los pies.
@@ -15,6 +17,25 @@
 (function () {
   'use strict';
   window.TD.RIG_CHARS = {
+    guemes: {
+      weapon: { piece: 'lanza', trail: null, flag: { top: 29, cloth: [15, 9], colors: ['#f6f2e4', '#d43a4a', '#b3142a'], point: true } },
+      horse: { stride: 34, seat: -27, rider: 0.9 },
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [7.5, -16, -76, 8, -14], walk: [8.5, -16.5, -58, 8.5, -14], guard: [8, -16.5, -16, 8, -14],
+          raise: [-4, -20, -9, 8.5, -15], hit: [11, -19, 2, 8, -14], follow: [10, -17.5, 7, 8, -14],
+          up: [3, -32.5, -84, 8, -14], point: [11, -22, -12, 8, -14], cheerB: [8, -15], limp: [5, -12.5, 24, 6, -12],
+          down: [9, -27, -40, 9, -25]
+        },
+        front: {
+          idle: [11.5, -16, -87, 5, -13], walk: [11.5, -16.5, -80, 5, -13], guard: [12, -17, -64, 5, -13],
+          raise: [11, -24, -72, 5, -13], hit: [12, -14, 55, 5, -13], follow: [12, -13, 62, 5, -13],
+          up: [10, -33, -88, 5, -13], point: [12, -28, -58, 5, -13], cheerB: [5, -14], limp: [9.5, -11, 40, 5, -12],
+          down: [13, -27, -40, 13, -25]
+        }
+      }
+    },
     belgrano: {
       weapon: { piece: 'sable', trail: [23, 14] },
       off: { piece: 'asta', top: 47, cloth: [20, 14], colors: ['#74acdf', '#f6f2e4', '#74acdf'] },

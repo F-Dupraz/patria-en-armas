@@ -24,7 +24,8 @@ const FUENTES = path.join(RAIZ, 'art-src'), IMG = path.join(RAIZ, 'img');
 // Píxeles por unidad de cada hoja (3 × la escala `s` del personaje; el retrato, 6).
 const PERSONAJES = {
   sanmartin: { ppu: 4.05, retrato: 6 },
-  belgrano: { ppu: 3.9, retrato: 6 }
+  belgrano: { ppu: 3.9, retrato: 6 },
+  guemes: { ppu: 3.75, retrato: 6 }
 };
 const VISTAS = ['side', 'front', 'back'];
 const ANCHO = 104;        // ancho de la hoja, en u

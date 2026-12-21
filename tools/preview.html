@@ -45,7 +45,7 @@ canvas{display:block}
     ['habilidad', 1.4, function (o, c) { o.cast = c < 0.6 ? c / 0.6 : -1; }],
     ['festejo', 1.8, function (o, c) { o.cheer = c < 1.2 ? c / 1.2 : -1; }],
     ['aparecer', 1, function (o, c) { o.spawn = c < 0.35 ? c / 0.35 : -1; }],
-    ['morir', 1.8, function (o, c) { o.down = true; o.noHat = true; o.fallK = Math.min(1, c / 0.34); }]
+    ['morir', 1.8, function (o, c) { o.down = true; o.noHat = true; o.fallT = c; o.fallK = Math.min(1, c / 0.34); }]
   ];
   var TIRA = q.get('an') ? AN.filter(function (a) { return a[0] === q.get('an'); })[0] : null, NT = +(q.get('n') || 10), DUR = +(q.get('dur') || (TIRA ? TIRA[1] : 0)), T0 = +(q.get('desde') || 0);
   if (TIRA) AN = Array.apply(null, Array(NT)).map(function (_, i) { var c = T0 + DUR * i / NT; return [c.toFixed(2) + ' s', 1, function (o) { TIRA[2](o, c); o.t = 1 + c; }]; });
@@ -62,7 +62,7 @@ canvas{display:block}
     var dt = Math.min(0.05, (ts - last) / 1000) || 0; last = ts;
     t = q.get('t') != null ? +q.get('t') : t + dt * ($('slow').checked ? 0.2 : 1);
     var z = +$('zoom').value, dpr = window.devicePixelRatio || 1, look = looks[$('rig').value], s = look.s || 1;
-    var cw = 100 * s, ch = 96 * s, W = 70 / z + cw * AN.length, H = 24 / z + ch * VI.length;
+    var cw = (look.kind === 'cav' ? 140 : 100) * s, ch = 96 * s, W = 70 / z + cw * AN.length, H = 24 / z + ch * VI.length;
     $('zv').value = z.toFixed(2) + ' px/u';
     var pw = Math.ceil(W * z * dpr), ph = Math.ceil(H * z * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = tmp.width = pw; cv.height = tmp.height = ph; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px'; }
@@ -78,9 +78,9 @@ canvas{display:block}
         o.rs = q.get('t') != null || TIRA ? null : rs; o.t = t + i * 0.7; o.view = v[1]; o.face = v[2]; o.fw = 1;
         a[2](o, t % a[1]);
         if ($('old').checked) o.rig = null;
-        D.shadow(ctx, x, y + 1, 9 * s, 3.5 * s);
+        D.shadow(ctx, x, y + 1, (o.kind === 'cav' ? 14 : 9) * s, (o.kind === 'cav' ? 5 : 3.5) * s);
         c.save(); c.translate(x, y);
-        if (o.fallK) c.rotate(-v[2] * 1.45 * o.fallK * o.fallK);
+        if (o.fallK && !(o.kind === 'cav' && !$('old').checked)) c.rotate(-v[2] * 1.45 * o.fallK * o.fallK);
         D.unit(c, 0, 0, o);
         c.restore();
         if (o.noHat && !$('old').checked) D.hatAt(c, x + 16 * s, y - 4 * s, o, 0, s);

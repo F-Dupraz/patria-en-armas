@@ -565,13 +565,13 @@
     o.cheer = this.cheerT > 0 ? 1 - this.cheerT / CHEER : -1;
     var fl = this.hitFlash > 0 ? this.hitFlash / 0.08 : 0;
     o.sq = fl * 0.08;
-    var rig = TD.Rig.ready(o), hb = this.topH();
-    D.shadow(ctx, this.x, this.y + 1, this.isHero ? 13 : 8, this.isHero ? 5 : 3.5);
+    var rig = TD.Rig.ready(o), hb = this.topH(), big = rig && o.kind === 'cav';       // el caballo ilustrado ocupa más
+    D.shadow(ctx, this.x, this.y + 1, big ? 19 : this.isHero ? 13 : 8, big ? 7 : this.isHero ? 5 : 3.5);
     if (this.isHero) {
       ctx.strokeStyle = 'rgba(224,174,50,' + (0.65 + Math.sin(this.anim * 4) * 0.2) + ')'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.ellipse(this.x, this.y, 17, 7, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(this.x, this.y, big ? 24 : 17, big ? 9 : 7, 0, 0, TAU); ctx.stroke();
     }
-    J.drawFlashed(ctx, this.x, this.y, rig ? 62 : 42, hb + (rig ? 12 : 26), rig ? 12 : 6, fl * 0.6, drawUnit, this);
+    J.drawFlashed(ctx, this.x, this.y, big ? 82 : rig ? 62 : 42, hb + (rig ? 24 : 26), rig ? 12 : 6, fl * 0.6, drawUnit, this);
     if (this.stunT > 0) {
       for (i = 0; i < 3; i++) {
         var a = this.anim * 6 + i * TAU / 3;

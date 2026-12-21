@@ -368,7 +368,7 @@
     for (k in look) if (Object.prototype.hasOwnProperty.call(look, k)) HERO_FIG[k] = look[k];
     HERO_FIG.s = s; HERO_FIG.t = t; HERO_FIG.face = 1; HERO_FIG.walk = false; HERO_FIG.atk = 0;
     // los ilustrados son más altos: se achican según su hBar (la bandera cuenta) para ocupar lo mismo
-    if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * 0.8 * Math.min(1, 56 / (look.hBar || 56));
+    if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * (look.kind === 'cav' ? 0.95 : 0.8) * Math.min(1, 56 / (look.hBar || 56));
     return HERO_FIG;
   }
 
@@ -1119,7 +1119,7 @@
     var ho = heroFig(h.key, UI.t, (gu ? 1.25 : 1.7) * k);
     if (h.dead) ctx.globalAlpha = 0.35;
     var foot = gu ? 26 : 36;
-    if (TD.Rig.ready(ho)) { ho.s = 1.35 * k; foot = 50; }            // busto: cara y sombrero enteros
+    if (TD.Rig.ready(ho)) { ho.s = 1.3 * k; foot = gu ? 68 : 50; }            // busto: cara y sombrero enteros
     D.unit(ctx, cx - (gu ? 4 * k : 0), cy + foot * k, ho);
     ctx.restore();
     if (h.dead) D.textO(ctx, h.reviveT > 0 ? String(Math.ceil(h.reviveT)) : 'oro', cx, cy + 8 * k, 22 * k, '#ffd76a');

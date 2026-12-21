@@ -286,7 +286,7 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
-- **Personajes ya migrados:** San Martín y Belgrano.
+- **Personajes ya migrados:** San Martín, Belgrano y Güemes.
 
 ### Lámina de referencia: San Martín
 
@@ -301,6 +301,12 @@ dibujo, hay que volver a sacarla.
 `tools/preview.html?rig=belgrano&zoom=1.5&t=0.82`
 
 ![Belgrano: vistas y animaciones](img/belgrano.png)
+
+### Lámina de referencia: Güemes (jinete)
+
+`tools/preview.html?rig=guemes&zoom=1.5&t=0.82`
+
+![Güemes: vistas y animaciones](img/guemes.png)
 
 ### Qué va en cada archivo
 
@@ -365,6 +371,32 @@ Con `off`, cada pose suma un 6.º valor (el ángulo del asta; -90 es vertical), 
 se mece al caminar y la bandera se dibuja detrás del cuerpo. La de Belgrano es celeste y blanca
 sin sol en todos los actos: es la de 1812.
 
+### Jinetes (`horse`)
+
+El jinete usa las mismas piezas y poses que un soldado de a pie, achicado y sentado en la montura.
+El caballo son piezas aparte en el mismo SVG, con el prefijo `h-` y el origen en el suelo, debajo
+de su centro:
+
+| Vista | Piezas del caballo |
+|---|---|
+| perfil | `h-cuerpo`, `h-cuello`, `h-cabeza`, `h-cola`, `h-montura`, `h-pata-` y `h-cana-` (`del`, `tras`, y sus `-b` del lado lejano) |
+| frente y espalda | `h-cuerpo`, `h-cabeza`, `h-montura`, `h-pata`, `h-pata-b` (y `h-cola` de espaldas) |
+
+Además: `poncho` (y `poncho-vuelo` de perfil, que se levanta al galopar).
+
+| Campo de `horse` | Qué es |
+|---|---|
+| `stride` | u que avanza en un ciclo de galope (así las patas no patinan) |
+| `seat` | altura de la montura (negativa) |
+| `rider` | escala del jinete |
+
+- La habilidad y el festejo encabritan el caballo; no hace falta nada en `keys`.
+- Al caer, el jinete va al piso y el caballo se va al trote. `juice.js` le pasa `fallT`.
+- `weapon.flag` pone una banderola en la lanza (mismos campos que `off`, más `point`).
+- Un arma con `trail: null` pincha: dibuja rayas de estocada en vez de medialuna.
+- Güemes es un solo rig. Sumar granaderos o la caballería realista es otro SVG con las mismas
+  piezas.
+
 ### Sumar un personaje
 
 1. `art-src/<personaje>.svg`: copiar `sanmartin.svg` y redibujar, respetando los nombres.
@@ -374,7 +406,7 @@ sin sol en todos los actos: es la de 1812.
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, ponchos y capas sueltas, jinetes y barcos. El primer
+**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, capas sueltas (el poncho solo está en los jinetes) y barcos. El primer
 personaje que necesite alguno de esos tiene que sumarlo al motor.
 
 ---

@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v5';
+var CACHE = 'patria-en-armas-v6';
 
 var ARCHIVOS = [
   './',
@@ -40,6 +40,8 @@ var ARCHIVOS = [
   'img/sanmartin-retrato.png',
   'img/belgrano.png',
   'img/belgrano-retrato.png',
+  'img/guemes.png',
+  'img/guemes-retrato.png',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

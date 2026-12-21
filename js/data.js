@@ -326,7 +326,7 @@
       name: 'Güemes', title: 'Caudillo de los gauchos de Salta',
       bio: 'Defendió la frontera norte con sus gauchos. Veloz, a caballo: llega a todos lados y frena columnas enteras.',
       hp: 360, dmg: 20, rate: 0.65, spd: 130, armor: 0.1, type: 'perf', regen: 4,
-      look: { kind: 'cav', coat: '#9a1b22', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', trim: null, horse: '#4a2f1c', weapon: 'lanza', s: 1.25, poncho: '#b3142a' },
+      look: { kind: 'cav', coat: '#9a1b22', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', trim: null, horse: '#4a2f1c', weapon: 'lanza', s: 1.25, poncho: '#b3142a', rig: 'guemes', hBar: 68 },
       epochs: [
         { s: 'yes', t: 'Peleó en 1806 (toma del buque Justina)' },
         { s: 'no',  t: 'Peleaba en Salta, no en estas batallas' },

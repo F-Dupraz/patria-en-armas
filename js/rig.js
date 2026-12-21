@@ -9,6 +9,8 @@
  *   cast   0→1 grito de la habilidad · cheer 0→1 festejo · spawn 0→1 aparición (<0 = no)
  *   down   caído
  * Todo es visual: nada de acá toca tiempos, daño ni posiciones.
+ * Los jinetes (CH.horse en rig-chars.js) suman las piezas h-* del caballo y `fallT`, los
+ * segundos desde que cayeron.
  * Mientras la imagen no cargó (o si falla) dibuja la versión por código de draw.js.
  * ============================================================ */
 (function () {
@@ -147,7 +149,7 @@
       key(m.walk, 'walk');
       P.fa += sw * 4 * m.walk; P.fy += Math.cos(m.cyc * 2 * TAU) * 0.5 * m.walk;
       // con algo en la mano libre el brazo casi no se mece
-      var free = CH.off ? 0.22 : 1;
+      var free = CH.horse ? 0 : CH.off ? 0.22 : 1;            // a caballo esa mano tiene las riendas
       if (side) { P.bx += sw * 5.4 * free * m.walk; P.by -= Math.abs(sw) * 1.2 * free * m.walk; }
       else P.by += sw * 1.7 * free * m.walk;
       P.dy += (0.85 + Math.cos((m.cyc - STANCE / 2) * 2 * TAU) * 0.85) * m.walk;
@@ -218,12 +220,17 @@
     var f = CH.off, v = VW; VW = R.cur.side;
     piece(f.piece, x, y, ang * DEG - HALF);
     VW = v;
+    cloth(x, y, ang, dir, f, o, m);
+  }
+  // Paño que flamea desde un asta. spec: {top, cloth, colors, point (banderola en punta)}
+  function cloth(x, y, ang, dir, spec, o, m) {
+    var f = spec.flag || spec;
     var ux = Math.cos(ang * DEG), uy = Math.sin(ang * DEG), ox = -uy * dir, oy = ux * dir;
     var tx = x + ux * f.top, ty = y + uy * f.top, w = f.cloth[0], h = f.cloth[1], t = o.t || 0, w8 = m.walk;
     var amp = 1.1 + w8 * 1.3, drape = o.down ? 0 : lerp(4.5, 1.2, w8), i, j;
     // punto del paño: u a lo largo (0 asta), v hacia abajo (0 borde de arriba, en u del mundo)
     function pt(u, v2, first) {
-      var k = Math.sin(t * (4 + w8 * 5) - u * 4.2) * amp * u, d = v2 + k + u * u * drape;
+      var k = Math.sin(t * (4 + w8 * 5) - u * 4.2) * amp * u, d = (f.point ? v2 * (1 - u * 0.85) + u * h * 0.42 : v2) + k + u * u * drape;
       var px2 = tx + ox * u * w - ux * d, py2 = ty + oy * u * w - uy * d;
       if (first) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
     }
@@ -246,7 +253,17 @@
   function trail(x, y, dir, k) {
     if (k <= 0) return;
     if (k > 1) k = 1;
-    var a1 = dir * DEG, a0 = a1 - 1.9 * k, r1 = CH.weapon.trail[0], r2 = CH.weapon.trail[1];
+    var a1 = dir * DEG, c1 = Math.cos(a1), s1 = Math.sin(a1);
+    if (!CH.weapon.trail) {          // arma de punta: rayas de estocada en vez de medialuna
+      ctx.save(); ctx.globalAlpha *= 0.65 * k; ctx.strokeStyle = '#f6f2e4'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (var i = -1; i <= 1; i++) {
+        var ox = -s1 * i * 4.5, oy = c1 * i * 4.5;
+        ctx.beginPath(); ctx.moveTo(x + c1 * 34 + ox, y + s1 * 34 + oy); ctx.lineTo(x + c1 * (34 - 17 * k) + ox, y + s1 * (34 - 17 * k) + oy); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    var a0 = a1 - 1.9 * k, r1 = CH.weapon.trail[0], r2 = CH.weapon.trail[1];
     ctx.save();
     ctx.globalAlpha *= 0.6 * k;
     ctx.fillStyle = '#f6f2e4';
@@ -360,6 +377,176 @@
     }
   }
 
+  /* ---------------- jinetes (CH.horse) ----------------
+   * El caballo son las piezas h-*. El jinete usa las mismas piezas y poses que un soldado de a
+   * pie, achicado (horse.rider) y con la cadera apoyada en la montura (horse.seat). */
+  var GSTANCE = 0.35, HF = { x: 0, y: 0 };
+  // Pata en el galope: igual que foot(), apoya sin patinar y en el aire se recoge
+  function hoof(c, amp) {
+    c -= Math.floor(c);
+    if (c < GSTANCE) { HF.x = amp * (1 - 2 * c / GSTANCE); HF.y = 0; return; }
+    var q = (c - GSTANCE) / (1 - GSTANCE);
+    HF.x = -amp + 2 * amp * ease(q); HF.y = -Math.sin(q * Math.PI) * 6.5;
+  }
+  // Encabritada: en la habilidad y en el festejo
+  function rearing(o, m) {
+    var a = o.cast >= 0 ? m.cast * Math.sin(Math.min(1, o.cast / 0.85) * Math.PI) : 0;
+    var b = o.cheer >= 0 ? m.cheer * Math.sin(Math.min(1, o.cheer / 0.75) * Math.PI) : 0;
+    return Math.max(a, b);
+  }
+  // Coloca el sistema de coordenadas del jinete: su cadera en (x, y), girado `ang`
+  function seat(x, y, ang) {
+    var k = CH.horse.rider;
+    ctx.translate(x, y); ctx.rotate(ang); ctx.scale(k, k); ctx.translate(0, -py('muslo-a'));
+  }
+  function ridingLeg(suf, tx, ty) {
+    var hx = 0, hy = py('muslo-a');
+    ik(hx, hy, tx, ty, LEG1, LEG2, -1);
+    piece('muslo-' + suf, hx, hy, IK.a1);
+    piece('bota-' + suf, IK.hx, IK.hy, 0);
+    piece('pantorrilla-' + suf, IK.ex, IK.ey, IK.a2);
+  }
+  function poncho(k) {
+    var p = VW.poncho;
+    if (p) piece('poncho', p[6], p[7], 0, 1 + k * 0.04, 1);
+  }
+  function lanceAndArm(o, m, x, y, ang, dir) {
+    trail(x, y, ang, P.trail);
+    weaponAt(x, y, ang);
+    if (CH.weapon.flag) cloth(x, y, ang, dir, CH.weapon, o, m);
+  }
+
+  // Jinete de perfil, ya en sus coordenadas. `mounted` es falso cuando cayó.
+  function riderSide(o, m, mounted) {
+    var w = m.walk, hip = py('muslo-a'), k = CH.horse.rider, fl = w * (0.42 + Math.sin(m.cyc * TAU) * 0.16) + Math.sin((o.t || 0) * 2) * 0.03;
+    rest('poncho-vuelo', fl);
+    arm('b', px('brazo-b'), py('brazo-b'), P.bx, P.by, 1);
+    if (!mounted) { rest('muslo-b', -0.25); rest('pantorrilla-b', -0.25); rest('bota-b'); rest('muslo-a'); rest('pantorrilla-a'); rest('bota-a'); }
+    rest('torso');
+    poncho(w);
+    if (mounted) {
+      ridingLeg('a', 5, hip + 9.6);       // la pierna va por delante del poncho y del caballo        // riendas, hasta el freno del caballo
+      ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(P.bx, P.by); ctx.quadraticCurveTo(P.bx + 9, P.by + 1, 32 / k, (-29 - CH.horse.seat) / k + hip); ctx.stroke();
+    }
+    headPieces(o, true);
+    lanceAndArm(o, m, P.fx, P.fy, P.fa, -1);
+    arm('a', px('brazo-a'), py('brazo-a'), P.fx, P.fy, 1);
+  }
+
+  function mountSide(o, m) {
+    var H = CH.horse, w = m.walk, t = o.t || 0, hurt = o.hurt || 0, rr = rearing(o, m), ph = m.cyc * TAU;
+    var bob = -Math.abs(Math.sin(ph)) * 2.4 * w + Math.sin(t * TAU / 2.7) * 0.3 * (1 - w);
+    var pitch = Math.sin(ph + 0.5) * 0.065 * w - rr * 0.55, amp = H.stride * GSTANCE / 2;
+    var fallK = 0, away = 0;
+    if (o.down) {
+      var ft = o.fallT != null ? o.fallT : 1;
+      fallK = Math.min(1, ft / 0.34); fallK *= fallK;
+      away = Math.max(0, ft - 0.25);                  // el caballo sigue solo, al trote
+      if (away > 0) { w = 1; m.cyc = away * 2.6; ph = m.cyc * TAU; bob = -Math.abs(Math.sin(ph)) * 2.4; pitch = Math.sin(ph + 0.5) * 0.065; }
+    }
+    var cos = Math.cos(pitch), sin = Math.sin(pitch), ox = -10, oy = -16;    // gira sobre las ancas
+    function body() { ctx.translate(ox, oy + bob); ctx.rotate(pitch); ctx.translate(-ox, -oy); }
+    function leg(k, off, fore) {
+      var p = VW['h-pata-' + k], c = VW['h-cana-' + k];
+      if (!p || !c) return;
+      var dx = p[6] - ox, dy = p[7] - oy, hx = ox + dx * cos - dy * sin, hy = oy + bob + dx * sin + dy * cos;
+      hoof(m.cyc + off, amp);
+      var tx = p[6] + HF.x * w, ty = HF.y * w;
+      if (!fore) ty = Math.min(ty, 0);
+      else if (rr > 0) { tx = lerp(tx, hx + 6 + Math.sin(t * 14 + off * 9) * 2, rr); ty = lerp(ty, hy + 9, rr); }
+      ik(hx, hy, tx, ty, c[7] - p[7], -c[7], fore ? -1 : 1);
+      piece('h-pata-' + k, hx, hy, IK.a1);
+      piece('h-cana-' + k, IK.ex, IK.ey, IK.a2);
+    }
+    function horse() {
+      leg('tras-b', 0, false); leg('del-b', 0.45, true);
+      ctx.save(); body();
+      rest('h-cola', w * (0.75 + Math.sin(ph) * 0.15) + Math.sin(t * 2.1) * 0.1);
+      var nod = Math.sin(ph - 0.6) * 0.1 * w + Math.sin(t * 1.3) * 0.035 * (1 - w) - hurt * 0.22 + m.dizzy * 0.3 + rr * 0.25;
+      var n = VW['h-cuello'];
+      ctx.save();
+      ctx.translate(n[6] + 2.5, n[7] + 2); ctx.rotate(nod); ctx.translate(-n[6], -n[7]);     // adelantado: no tapar la cara
+      rest('h-cuello'); rest('h-cabeza', nod * 0.4);
+      ctx.restore();
+      rest('h-cuerpo');
+      ctx.restore();
+      leg('tras', 0.12, false); leg('del', 0.57, true);
+      ctx.save(); body(); rest('h-montura'); ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(away * 42 - P.dx * 0.15, 0);
+    horse();
+    ctx.restore();
+    ctx.save();
+    if (o.down) seat(lerp(-1, -9, fallK), lerp(H.seat, -6, fallK), -1.45 * fallK);
+    else {
+      var dx = -4 - ox, dy = H.seat - oy;
+      seat(ox + dx * cos - dy * sin + P.dx * 0.5, oy + bob + dx * sin + dy * cos, P.lean + w * 0.1 + pitch * 0.35);
+    }
+    riderSide(o, m, !o.down);
+    ctx.restore();
+  }
+
+  function mountFront(o, m, v) {
+    var H = CH.horse, w = m.walk, t = o.t || 0, ws = v > 0 ? -1 : 1, rr = rearing(o, m), ph = m.cyc * TAU;
+    var bob = -Math.abs(Math.sin(ph)) * 2.4 * w + Math.sin(t * TAU / 2.7) * 0.3 * (1 - w);
+    var fallK = 0, away = 0;
+    if (o.down) {
+      var ft = o.fallT != null ? o.fallT : 1;
+      fallK = Math.min(1, ft / 0.34); fallK *= fallK;
+      away = Math.max(0, ft - 0.25);
+      if (away > 0) { w = 1; m.cyc = away * 2.6; ph = m.cyc * TAU; bob = -Math.abs(Math.sin(ph)) * 2.4; }
+    }
+    function legs(k, off, up) {
+      for (var sg = -1; sg <= 1; sg += 2) {
+        hoof(m.cyc + off + (sg > 0 ? 0.12 : 0), 1);
+        ctx.save(); ctx.scale(sg, 1);
+        piece(k, VW[k][6], VW[k][7] + bob * 0.4 + HF.y * 0.7 * w - up * (sg > 0 ? 9 : 7), 0, 1, 1 - up * 0.2);
+        ctx.restore();
+      }
+    }
+    function horseHead() {
+      var nod = Math.sin(ph - 0.6) * 1.4 * w + Math.sin(t * 1.3) * 0.5 * (1 - w) + m.dizzy * 3;
+      rest('h-cabeza', m.dizzy * Math.sin(t * 5) * 0.12, 0, bob + nod + (v > 0 ? 7 : 0) - rr * 7);   // de frente va baja
+    }
+    function horseBody() { rest('h-cuerpo', 0, 0, bob - rr * 3); rest('h-montura', 0, 0, bob - rr * 3); }
+    function riderFront() {
+      var hip = py('muslo-a'), i;
+      if (!o.down) for (i = 0; i < 2; i++) {
+        var suf = i ? 'b' : 'a', hx = px('muslo-' + suf), sg = hx < 0 ? -1 : 1;
+        var x0 = sg * 4, ax = sg * 12.5, ay = hip + 8, dx = ax - x0, dy = ay - hip, k = Math.sqrt(dx * dx + dy * dy) / (LEG1 + LEG2), a = Math.atan2(-dx, dy), f = LEG1 / (LEG1 + LEG2);
+        piece('muslo-' + suf, x0, hip, a, 1, k);
+        piece('pantorrilla-' + suf, x0 + dx * f, hip + dy * f, a, 1, k);
+        piece('bota-' + suf, ax, ay, 0);
+      }
+      else { rest('muslo-a'); rest('pantorrilla-a'); rest('bota-a'); rest('muslo-b'); rest('pantorrilla-b'); rest('bota-b'); }
+      function weapon() {
+        ctx.save(); ctx.scale(ws, 1);
+        // de espaldas el lanzazo va hacia el fondo, no hacia la cámara
+        lanceAndArm(o, m, P.fx, P.fy, v < 0 && P.fa > 0 ? -P.fa : P.fa, -1);
+        ctx.restore();
+      }
+      if (v < 0) weapon();
+      rest('torso'); poncho(w);
+      if (v > 0) { headPieces(o, false); weapon(); }
+      arm('b', px('brazo-b'), py('brazo-b'), -ws * P.bx, P.by, P.by < -24 ? -ws : ws);
+      arm('a', px('brazo-a'), py('brazo-a'), ws * P.fx, P.fy, P.fy < -24 ? ws : -ws);
+      if (v < 0) headPieces(o, false);
+    }
+    ctx.save();
+    ctx.translate(0, away * 30 * v);
+    if (v < 0) { horseHead(); legs('h-pata-b', 0.45, rr); horseBody(); legs('h-pata', 0, 0); rest('h-cola', Math.sin(t * (w ? 9 : 2.4)) * (0.1 + w * 0.15), 0, bob - rr * 3); }
+    else { legs('h-pata-b', 0, 0); horseBody(); legs('h-pata', 0.45, rr); }
+    ctx.restore();
+    ctx.save();
+    if (o.down) seat(ws * 13 * fallK, lerp(H.seat, -7, fallK), ws * 1.4 * fallK);
+    else seat(0, H.seat + bob - rr * 6, -P.lean * 0.2 * ws);
+    riderFront();
+    ctx.restore();
+    if (v > 0) { ctx.save(); ctx.translate(0, away * 30); horseHead(); ctx.restore(); }
+  }
+
   // Pesos que suavizan el paso de una pose a otra. Viven en el `o` de cada unidad.
   function memo(o) {
     var t = o.t || 0, tw = o.walk ? 1 : 0, tr = o.ready ? 1 : 0, tc = o.cast >= 0 ? 1 : 0, th = o.cheer >= 0 && !o.ready && !o.walk ? 1 : 0, td = o.dizzy ? 1 : 0;
@@ -369,7 +556,7 @@
     m.t = t;
     m.walk = near(m.walk, tw, k); m.ready = near(m.ready, tr, k); m.cheer = near(m.cheer, th, k); m.dizzy = near(m.dizzy, td, k);
     m.cast = near(m.cast, tc, tc ? kc : k);
-    m.cyc = (o.dist != null ? o.dist : t * 60 * (o.s || 1)) / (R.STRIDE * (o.s || 1));
+    m.cyc = (o.dist != null ? o.dist : t * 60 * (o.s || 1)) / ((CH.horse ? CH.horse.stride : R.STRIDE) * (o.s || 1));
     return m;
   }
   function near(a, b, k) { a += (b - a) * k; return Math.abs(a - b) < 0.01 ? b : a; }
@@ -383,8 +570,9 @@
   // Dibuja la unidad con los pies en (x, y). Devuelve false si todavía no hay imagen.
   R.draw = function (c, x, y, o) {
     if (!R.ready(o)) return false;
-    var s = o.s || 1, v = o.view || 0, f = o.face < 0 ? -1 : 1, sq = o.sq || 0, fw = o.fw == null ? 1 : o.fw, m = memo(o);
+    var s = o.s || 1, v = o.view || 0, f = o.face < 0 ? -1 : 1, sq = o.sq || 0, fw = o.fw == null ? 1 : o.fw;
     begin(c, o, s);
+    var m = memo(o);
     VW = v ? (v > 0 ? R.cur.front : R.cur.back) : R.cur.side;
     solve(o, m, !v);
     c.save();
@@ -397,7 +585,8 @@
       kx *= lerp(g, 1, 0.5) * (2 - g); ky *= g;
     }
     c.scale((v ? 1 : f) * s * fw * kx, s * ky);
-    if (v) drawFront(o, m, v); else drawSide(o, m);
+    if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
+    else if (v) drawFront(o, m, v); else drawSide(o, m);
     c.restore();
     return true;
   };
@@ -409,7 +598,7 @@
     VW = R.cur.side;
     c.save();
     c.translate(x, y); c.rotate(rot || 0); c.scale(s || 1, s || 1);
-    piece('sombrero', 0, 5, 0);
+    piece('sombrero', 0, 5, 0);                          // 5 = centro de la copa respecto del pivote
     c.restore();
     return true;
   };
