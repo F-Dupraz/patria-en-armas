@@ -367,7 +367,16 @@
     for (k in HERO_FIG) if (Object.prototype.hasOwnProperty.call(HERO_FIG, k)) delete HERO_FIG[k];
     for (k in look) if (Object.prototype.hasOwnProperty.call(look, k)) HERO_FIG[k] = look[k];
     HERO_FIG.s = s; HERO_FIG.t = t; HERO_FIG.face = 1; HERO_FIG.walk = false; HERO_FIG.atk = 0;
+    if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * 0.8;       // los ilustrados son más altos: ocupan lo mismo
     return HERO_FIG;
+  }
+
+  // Muestra el sablazo en los menús
+  function heroDemo(o, on, t) {
+    if (!TD.Rig.ready(o)) { o.atk = on ? (t * 1.2) % 1 : 0; return; }
+    var c = t % 1.3;
+    o.ready = on; o.wind = on && c < 0.9 ? TD.clamp(1 - (0.9 - c) / 0.3, 0, 1) : 0;
+    o.atk = on && c >= 0.9 ? Math.max(0, 1 - (c - 0.9) * 3.5) : 0;
   }
 
   // Presencia histórica de cada héroe en cada acto (ver epochs en data.js)
@@ -390,7 +399,7 @@
       ctx.beginPath(); ctx.arc(x + w / 2, y + 88, 76, 0, TAU); ctx.fill();
       ctx.strokeStyle = D.INK2; ctx.lineWidth = 2; ctx.stroke();
       var o = heroFig(key, t, key === 'guemes' ? 2.4 : 3.0);
-      o.atk = UI.hover(x, y, w, h) ? (t * 1.2) % 1 : 0;
+      heroDemo(o, UI.hover(x, y, w, h), t);
       D.shadow(ctx, x + w / 2, y + 150, 42, 9);
       D.unit(ctx, x + w / 2 - (key === 'guemes' ? 8 : 0), y + 148, o);
       D.text(ctx, def.name, x + w / 2, y + 196, 30, D.INK, 'center', true);
@@ -1108,7 +1117,9 @@
     ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, TAU); ctx.clip();
     var ho = heroFig(h.key, UI.t, (gu ? 1.25 : 1.7) * k);
     if (h.dead) ctx.globalAlpha = 0.35;
-    D.unit(ctx, cx - (gu ? 4 * k : 0), cy + (gu ? 26 : 36) * k, ho);
+    var foot = gu ? 26 : 36;
+    if (TD.Rig.ready(ho)) { ho.s = 1.35 * k; foot = 50; }            // busto: cara y sombrero enteros
+    D.unit(ctx, cx - (gu ? 4 * k : 0), cy + foot * k, ho);
     ctx.restore();
     if (h.dead) D.textO(ctx, h.reviveT > 0 ? String(Math.ceil(h.reviveT)) : 'oro', cx, cy + 8 * k, 22 * k, '#ffd76a');
     UI.zone(cx - r - 2, cy - r - 2, r * 2 + 6, r * 2 + 4, function () {
@@ -1811,7 +1822,7 @@
       ctx.beginPath(); ctx.arc(x + 54, y + 58, 42, 0, TAU); ctx.fill();
       ctx.strokeStyle = D.INK2; ctx.lineWidth = 1.5; ctx.stroke();
       var o = heroFig(key, t, gu ? 1.45 : 1.8);
-      o.atk = on ? (t * 1.2) % 1 : 0;
+      heroDemo(o, on, t);
       D.shadow(ctx, x + 54, y + 96, 26, 6);
       D.unit(ctx, x + 54 - (gu ? 5 : 0), y + 95, o);
       fit(ctx, def.name, x + 104, y + 56, w - 112, 17, D.INK, 'left', true);

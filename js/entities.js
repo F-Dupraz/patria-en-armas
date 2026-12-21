@@ -31,6 +31,9 @@
   }
   TD.steer = steer;
 
+  // Duración de las poses de aparecer, habilidad y festejo (s)
+  var SPAWN = 0.35, CAST = 0.6, CHEER = 1.2;
+
   /* =========================== ENEMIGO =========================== */
   function Enemy(g, type, pi, wi, d0) {
     var def = TD.ENEMIES[type], k;
@@ -398,6 +401,8 @@
     this.r = 8; this.isHero = false; this.gone = false; this.hitFlash = 0;
     this.dirA = 0; this.view = 0; this.fw = 1; this.hurtT = 0; this.wind = 0; this.ready = false;
     this.mvA = 0; this.idleA = null; this.eTgt = null; this.eSide = 1;
+    // solo visuales (ver docs/ESTILO.md, sección 4): distancia caminada, aparición, habilidad y festejo
+    this.walkD = 0; this.spawnT = SPAWN; this.castT = 0; this.cheerT = 0;
     this.o = {};
     for (k in look) if (Object.prototype.hasOwnProperty.call(look, k)) this.o[k] = look[k];
     this.h = (this.o.kind === 'cav' ? 44 : 38) * (this.o.s || 1);
@@ -435,6 +440,7 @@
     var step = this.spd * dt;
     if (step >= d) { this.x = tx; this.y = ty; this.moving = false; return true; }
     this.x += dx / d * step; this.y += dy / d * step;
+    this.walkD += step;
     this.mvA = Math.atan2(dy, dx);
     this.moving = true;
     return false;
@@ -459,7 +465,13 @@
 
   Soldier.prototype.revive = function (x, y) {
     this.dead = false; this.hp = this.maxHp; this.x = x; this.y = y; this.target = null; this.stunT = 0; this.idleT = 0;
+    this.spawnT = SPAWN; this.castT = 0; this.cheerT = 0;
   };
+
+  // Alto visual: el de los ilustrados (hBar) incluye el sombrero, así la barra y los carteles no lo pisan
+  Soldier.prototype.topH = function () { return this.o.hBar && TD.Rig.ready(this.o) ? this.o.hBar * (this.o.s || 1) : this.h; };
+
+  Soldier.prototype.cheer = function () { if (!this.dead) this.cheerT = CHEER; };
 
   // Hacia dónde mira cuando está quieto: al enemigo más cercano o hacia donde vienen.
   Soldier.prototype.idleLook = function () {
@@ -482,6 +494,9 @@
     if (this.hitFlash > 0) this.hitFlash -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.atkAnim > 0) this.atkAnim = Math.max(0, this.atkAnim - dt * 3.5);
+    if (this.spawnT > 0) this.spawnT -= dt;
+    if (this.castT > 0) this.castT -= dt;
+    if (this.cheerT > 0) this.cheerT -= dt;
     this.wind = 0; this.ready = false;
     if (this.temp) {
       this.life -= dt;
@@ -544,21 +559,26 @@
     o.hurt = this.hurtT > 0 ? this.hurtT / 0.18 : 0;
     o.spd = 0.6 + this.spd / 140;
     o.dizzy = this.stunT > 0;
+    o.dist = this.walkD;
+    o.spawn = this.spawnT > 0 ? 1 - this.spawnT / SPAWN : -1;
+    o.cast = this.castT > 0 ? 1 - this.castT / CAST : -1;
+    o.cheer = this.cheerT > 0 ? 1 - this.cheerT / CHEER : -1;
     var fl = this.hitFlash > 0 ? this.hitFlash / 0.08 : 0;
     o.sq = fl * 0.08;
+    var rig = TD.Rig.ready(o), hb = this.topH();
     D.shadow(ctx, this.x, this.y + 1, this.isHero ? 13 : 8, this.isHero ? 5 : 3.5);
     if (this.isHero) {
       ctx.strokeStyle = 'rgba(224,174,50,' + (0.65 + Math.sin(this.anim * 4) * 0.2) + ')'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(this.x, this.y, 17, 7, 0, 0, TAU); ctx.stroke();
     }
-    J.drawFlashed(ctx, this.x, this.y, 42, this.h + 26, 6, fl * 0.6, drawUnit, this);
+    J.drawFlashed(ctx, this.x, this.y, rig ? 62 : 42, hb + (rig ? 12 : 26), rig ? 12 : 6, fl * 0.6, drawUnit, this);
     if (this.stunT > 0) {
       for (i = 0; i < 3; i++) {
         var a = this.anim * 6 + i * TAU / 3;
-        D.star(ctx, this.x + Math.cos(a) * 8, this.y - this.h - 2 + Math.sin(a) * 3, 3, true);
+        D.star(ctx, this.x + Math.cos(a) * 8, this.y - hb - 2 + Math.sin(a) * 3, 3, true);
       }
     }
-    if (this.hp < this.maxHp || this.isHero) D.hpBar(ctx, this.x, this.y - this.h - 5, this.isHero ? 30 : 18, this.hp / this.maxHp, this.isHero ? '#74acdf' : '#5cb24a');
+    if (this.hp < this.maxHp || this.isHero) D.hpBar(ctx, this.x, this.y - hb - 5, this.isHero ? 30 : 18, this.hp / this.maxHp, this.isHero ? '#74acdf' : '#5cb24a');
   };
 
   TD.Soldier = Soldier;
@@ -604,7 +624,7 @@
       this.maxHp = Math.round(this.maxHp * 1.08);
       this.st.dmg *= 1.06;
       this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.3);
-      this.g.addText(this.x, this.y - this.h - 16, '¡Nivel ' + this.level + '!', '#ffd76a', 16);
+      this.g.addText(this.x, this.y - this.topH() - 16, '¡Nivel ' + this.level + '!', '#ffd76a', 16);
       this.g.addFx({ k: 'ring', x: this.x, y: this.y, r: 46, color: D.GOLD, dur: 0.6, w: 3 });
       for (var sp = 0; sp < 6; sp++) J.part(this.g, { k: 'sparkle', x: this.x + TD.rand(-16, 16), y: this.y - TD.rand(10, 40), vx: 0, vy: -TD.rand(20, 45), life: TD.rand(0.6, 1), r: TD.rand(2.5, 4) });
       TD.Audio.play('levelup');
@@ -633,7 +653,7 @@
         this.revive(this.hx, this.hy);
         g.addFx({ k: 'ring', x: this.x, y: this.y, r: 50, color: D.CELESTE, dur: 0.6 });
         this.hitFlash = 0.08;
-        g.addText(this.x, this.y - 50, '¡' + this.def.name + ' vuelve al combate!', '#ffffff', 14);
+        g.addText(this.x, this.y - Math.max(50, this.topH() + 14), '¡' + this.def.name + ' vuelve al combate!', '#ffffff', 14);
       }
       return;
     }
@@ -653,7 +673,7 @@
       g.addFx({ k: 'charge', x: x, y: y, face: this.face, dur: 0.9 });
       g.addFx({ k: 'dust', x: x, y: y, r: 90, dur: 0.9, seed: 2 });
       g.kick(0.35); g.hitStop(0.06);
-      g.addText(x, y - 60, '¡Carga de granaderos!', '#ffffff', 16);
+      g.addText(x, y - Math.max(60, this.topH() + 14), '¡Carga de granaderos!', '#ffffff', 16);
     } else if (this.key === 'belgrano') {
       for (i = 0; i < g.towers.length; i++) {
         if (TD.dist(x, y, g.towers[i].x, g.towers[i].y) < 260) g.towers[i].buffT = 8 * pow;
@@ -675,6 +695,7 @@
       g.addFx({ k: 'ring', x: x, y: y, r: 175, color: '#e9c64a', dur: 0.8, w: 3 });
       g.addText(x, y - 60, '¡Guerra gaucha!', '#ffffff', 16);
     }
+    this.castT = CAST;
     this.abCd = this.abilityCd();
     TD.Logros.ability(this.g);
     TD.Audio.play('ability');

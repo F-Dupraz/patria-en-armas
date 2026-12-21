@@ -63,6 +63,7 @@ Se aplican al rehacer cada personaje. Son solo visuales.
 | Línea | Color | Grosor (u, a `s = 1`) |
 |---|---|---|
 | Silueta | `#2a1a10` | 1,6 |
+| Brazos, piernas y manos (silueta y separación a la vez) | `#2a1a10` | 1,25 |
 | Separación entre piezas | `#2a1a10` | 1,0 |
 | Detalle (correajes, botones, cara) | tono de sombra de la pieza | 0,6 |
 
@@ -244,7 +245,12 @@ art-src/<personaje>.svg ──► scripts/export-art.js (resvg) ──► img/<p
 ```
 
 - **SVG:** un grupo por vista (`view-side`, `view-front`, `view-back`) y dentro un grupo por pieza.
-  Cada pieza declara su pivote con un círculo `pivot-<pieza>` que no se renderiza.
+  Cada pieza se llama `<vista>-<pieza>` (`side-`, `front-`, `back-`) y declara su pivote con un
+  círculo `pivot-<vista>-<pieza>` que no se renderiza. Los gestos (ojos, boca) llevan la clase
+  `alt`: no se ven en el SVG pero se exportan. Brazos, piernas y arma se dibujan hacia abajo.
+- **Exportar:** `npm install --no-save @resvg/resvg-js@2.6.2 && node scripts/export-art.js`.
+- **Activar un personaje:** sumarlo a `PERSONAJES` en `scripts/export-art.js` y poner
+  `rig: '<personaje>'` y `hBar` en su `look` (`js/data.js`).
 - **Jerarquía:**
 
 ```
@@ -279,6 +285,7 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
+- **Personajes ya migrados:** San Martín.
 
 ---
 

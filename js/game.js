@@ -245,6 +245,7 @@
       TD.Logros.bump('gold', bonus);
       if (this.state === 'running') {
         this.setBanner('Oleada ' + (wi + 1) + ' superada: +' + bonus + ' de oro');
+        for (var si = 0; si < this.soldiers.length; si++) this.soldiers[si].cheer();
         if (wi + 1 < this.lvl.waves.length) TD.Audio.play('waveclear');
       }
       if (this.endless && this.state === 'running') this.endlessCleared();

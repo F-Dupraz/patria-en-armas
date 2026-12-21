@@ -291,7 +291,7 @@
       name: 'San Martín', title: 'Jefe del Ejército de los Andes',
       bio: 'Creador de los Granaderos a Caballo. Resistente y de sable firme: ideal para plantar en un cruce.',
       hp: 440, dmg: 24, rate: 0.9, spd: 85, armor: 0.2, type: 'perf', regen: 5,
-      look: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', plume: '#74acdf', weapon: 'sable', s: 1.35, epaulettes: true },
+      look: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', plume: '#74acdf', weapon: 'sable', s: 1.35, epaulettes: true, rig: 'sanmartin', hBar: 56 },
       // Presencia histórica por acto: 'yes' estuvo · 'part' estuvo en parte · 'no' no estuvo
       epochs: [
         { s: 'no',   t: 'En España, lejos del Río de la Plata' },
