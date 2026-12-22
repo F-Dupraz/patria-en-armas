@@ -345,12 +345,14 @@
   // Aspecto de los soldados propios
   /* Tamaño de las figuras ilustradas EN EL MAPA (look.k). Solo afecta el dibujo: `s`, `h`, rangos y
    * demás quedan igual. Los menús y retratos no lo usan. Ver docs/ESTILO.md, sección 1. */
-  TD.ESCALA = { tropa: 0.8, heroe: 0.85, torre: 0.82 };   // torre: la dotación; tiene que coincidir con muzzle()
+  // barco: los agranda para que la tripulación quede del tamaño de la tropa
+  TD.ESCALA = { tropa: 0.8, heroe: 0.85, torre: 0.82, barco: 1.5 };   // torre: la dotación; tiene que coincidir con muzzle()
 
   // La tropa enemiga (no los jefes, que todavía son dibujo por código): misma escala y en caché
   Object.keys(E).forEach(function (id) {
     var look = E[id].look;
     if (look.rig) { look.k = TD.ESCALA.tropa; look.lote = true; }
+    if (look.kind === 'ship') look.k = TD.ESCALA.barco;           // todos, jefes navales incluidos
   });
 
   TD.LOOKS = {

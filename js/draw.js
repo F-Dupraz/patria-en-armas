@@ -1059,7 +1059,7 @@
   }
 
   function barco(ctx, x, y, o) {
-    var tipo = o.ship, t = o.t || 0, f = o.face < 0 ? -1 : 1, s = o.s || 1, B = BARCOS[tipo];
+    var tipo = o.ship, t = o.t || 0, f = o.face < 0 ? -1 : 1, s = (o.s || 1) * (o.k || 1), B = BARCOS[tipo];
     var tiro = o.atk || 0, nac = NACION[o.flag] || NACION.uk, i;
     var proa = tipo === 'lancha' ? 27 : tipo === 'bergantin' ? 40 : 46, popa = tipo === 'lancha' ? 24 : tipo === 'bergantin' ? 36 : 43;
     ctx.save();
@@ -1071,7 +1071,7 @@
       ctx.beginPath();
       for (i = 0; i < 3; i++) {
         var wx = -f * (popa + 6 + i * 10 + (t * 14) % 10) * s;
-        ctx.moveTo(wx, 5 + i * 1.5); ctx.lineTo(wx - f * 6, 6 + i * 1.5);
+        ctx.moveTo(wx, (5 + i * 1.5) * s); ctx.lineTo(wx - f * 6 * s, (6 + i * 1.5) * s);
       }
       ctx.stroke();
     }
@@ -1103,7 +1103,7 @@
   // Buque insignia (jefes navales), todavía con el dibujo anterior
   D.ship = function (ctx, x, y, o) {
     if (BARCOS[o.ship]) return barco(ctx, x, y, o);
-    var t = o.t || 0, f = o.face < 0 ? -1 : 1, s = o.s || 1;
+    var t = o.t || 0, f = o.face < 0 ? -1 : 1, s = (o.s || 1) * (o.k || 1);
     var L = 56, H = 52, masts = [-34, -4, 34];
     var i;
     // estela
@@ -1113,8 +1113,8 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (i = 0; i < 3; i++) {
-        var wx = -f * (L + 6 + i * 10 + (t * 14) % 10);
-        ctx.moveTo(wx, 5 + i * 1.5); ctx.lineTo(wx - f * 6, 6 + i * 1.5);
+        var wx = -f * (L + 6 + i * 10 + (t * 14) % 10) * s;
+        ctx.moveTo(wx, (5 + i * 1.5) * s); ctx.lineTo(wx - f * 6 * s, (6 + i * 1.5) * s);
       }
       ctx.stroke();
     }

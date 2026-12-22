@@ -1888,7 +1888,7 @@
     for (k in ENC_FIG) if (Object.prototype.hasOwnProperty.call(ENC_FIG, k)) delete ENC_FIG[k];
     for (k in def.look) if (Object.prototype.hasOwnProperty.call(def.look, k)) ENC_FIG[k] = def.look[k];
     ENC_FIG.t = UI.t; ENC_FIG.face = 1; ENC_FIG.walk = false; ENC_FIG.atk = 0;
-    if (def.naval) { ENC_FIG.s = 0.55; ENC_FIG.noWake = true; D.ship(ctx, ex + 34, ey + 44, ENC_FIG); }
+    if (def.naval) { ENC_FIG.s = 0.55; ENC_FIG.k = 1; ENC_FIG.noWake = true; D.ship(ctx, ex + 34, ey + 44, ENC_FIG); }
     else {
       var rig = ENC_FIG.rig && TD.Rig.ready(ENC_FIG);
       // retrato a tamaño completo (sin el `k` del mapa); la raíz achica la diferencia para que entren

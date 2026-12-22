@@ -344,6 +344,7 @@
   // Alto visual: el de los ilustrados (hBar) incluye el sombrero, así la barra y los carteles no lo pisan
   Enemy.prototype.topH = function () {
     var o = this.o;
+    if (this.def.naval) return this.h * (o.k || 1);                 // `h` es de la lógica: no se toca
     return o.hBar && TD.Rig.ready(o) ? o.hBar * (o.s || 1) * (o.k || 1) : this.h;
   };
 
@@ -405,7 +406,8 @@
       ctx.beginPath(); ctx.ellipse(x, y, 30, 12, 0, 0, TAU); ctx.stroke();
     }
     if (def.naval) {
-      J.drawFlashed(ctx, x, y, 80, 90, 16, fl * 0.55, drawShip, this);
+      var zb = o.k || 1;
+      J.drawFlashed(ctx, x, y, 80 * zb, 90 * zb, 16 * zb, fl * 0.55, drawShip, this);
     } else {
       D.shadow(ctx, x, y + 1, this.r * 1.05, this.r * 0.42);
       if (this.slowT > 0) {

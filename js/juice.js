@@ -218,7 +218,7 @@
   J.sink = function (g, e) {
     var o = copyLook(e.o), i;
     o.noWake = true;
-    g.addFx({ k: 'sink', ground: true, x: e.x, y: e.y, o: o, h: e.h, dir: e.face || 1, dur: 2.2 });
+    g.addFx({ k: 'sink', ground: true, x: e.x, y: e.y, o: o, h: e.h * (o.k || 1), dir: e.face || 1, dur: 2.2 });
     for (i = 0; i < 8; i++) {
       J.part(g, { k: 'clod', x: e.x + rnd(-e.r, e.r), y: e.y - 14, vx: rnd(-80, 80), vy: rnd(-200, -90), grav: 480, gy: e.y + rnd(2, 8), life: 1.1, r: rnd(1.6, 3), c: i % 2 ? '#5a3b22' : '#3d2a1c', vr: rnd(-12, 12) });
     }
@@ -358,7 +358,8 @@
         o.alpha = p < 0.75 ? 1 : (1 - p) / 0.25;
         o.t = (o.t || 0) + 0.016;
         ctx.save();
-        ctx.beginPath(); ctx.rect(f.x - 120, f.y - 160, 240, 163); ctx.clip();
+        var zs = o.k || 1;
+        ctx.beginPath(); ctx.rect(f.x - 120 * zs, f.y - 160 * zs, 240 * zs, 160 * zs + 3 * zs); ctx.clip();
         ctx.translate(f.x, f.y + q * (f.h + 10));
         ctx.rotate(f.dir * q * 0.45);
         D.ship(ctx, 0, 0, o);
@@ -368,7 +369,7 @@
         ctx.globalAlpha = (1 - p) * 0.7;
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
         a = (f.t * 1.6) % 1;
-        ctx.beginPath(); ctx.ellipse(f.x, f.y + 3, 20 + a * 40, (20 + a * 40) * 0.3, 0, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(f.x, f.y + 3 * zs, (20 + a * 40) * zs, (20 + a * 40) * 0.3 * zs, 0, 0, TAU); ctx.stroke();
         ctx.restore();
         return;
       case 'scorch':

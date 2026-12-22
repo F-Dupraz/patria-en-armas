@@ -48,8 +48,12 @@ Las figuras se dibujan con las proporciones de arriba y en el mapa se achican co
 |---|---|---|---|
 | Tropa (propia y enemiga) | **0,80** | ~47 (infante con sombrero) | ~25 px |
 | Héroes | **0,85** | ~64 | ~33 px |
+| Barcos | **1,5** | 48 a 86 (lancha a insignia) | ~25 a 45 px |
 
-- Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo.
+- Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo (la Enciclopedia dibuja
+  los barcos con `k` 1).
+- Los barcos se **agrandan** para que la tripulación quede del tamaño de la tropa. El punto de donde
+  sale su bala es lógica (`enemyShootTower`) y no se escala: cambiaría el tiempo de vuelo.
 - Todo rig nuevo que camine por el mapa **tiene que llevar `k`** (también los enemigos).
 - No bajar de 0,80 en tropa: en celular, que es donde más se juega, se pierde la lectura.
 
@@ -606,7 +610,8 @@ remos, la rueda y el cañón (que retrocede y hace cabecear el casco al tirar).
 | Bergantín | dos palos con velas cuadradas, foque, casco a cuadros | nación |
 | Vapor de guerra | chimenea, rueda de paletas con tambor, velas aferradas | nación |
 
-La nación sale de la bandera del `look` (`uk` roja, `fr` azul). El buque insignia (jefes navales
+En el mapa van a `TD.ESCALA.barco`; la barra de vida, el humo, el destello y el hundimiento usan el
+mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul). El buque insignia (jefes navales
 11 y 12) conserva el dibujo anterior.
 
 ![Barcos](img/barcos.png)
