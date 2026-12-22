@@ -1586,7 +1586,7 @@
   // Botón de sí / no, con su lucecita
   function toggle(ctx, x, y, w, h, label, on, cb, size) {
     var hov = UI.button(ctx, x, y, w, h, '', cb);
-    K.label(ctx, label + (on ? ': sí' : ': no'), x + w / 2 + 9, y + h / 2 + size * 0.34 - 1.5 - (hov ? 1 : 0), w - 38, size, D.INK);
+    K.label(ctx, label + (on ? ': sí' : ': no'), x + w / 2 + 11, y + h / 2 + size * 0.34 - 1.5 - (hov ? 1 : 0), w - 44, size, D.INK);
     K.medallion(ctx, x + 18, y + h / 2 - 2 - (hov ? 1 : 0), 6, on ? K.T.verde : K.T.punzo);
   }
 
