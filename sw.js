@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v19';
+var CACHE = 'patria-en-armas-v25';
 
 var ARCHIVOS = [
   './',
@@ -35,6 +35,10 @@ var ARCHIVOS = [
   'js/logros.js',
   'js/entities.js',
   'js/towers.js',
+  'js/escenario.js',
+  'js/escenario-acto2.js',
+  'js/escenario-acto3.js',
+  'js/escenario-resistencia.js',
   'js/clima.js',
   'js/game.js',
   'js/ui.js',

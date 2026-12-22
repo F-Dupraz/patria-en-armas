@@ -96,7 +96,9 @@
     this.hero = new TD.Hero(this, heroKey || 'sanmartin', hp.x, hp.y);
     this.soldiers.push(this.hero);
 
-    this.bg = D.background(this);
+    this.escenario = TD.Escenario ? TD.Escenario.crear(this) : null;   // escena ilustrada del nivel
+    this.bg = this.escenario ? null : D.background(this);
+    TD.solarIlustrado = !!this.escenario;                       // el solar nuevo va con las escenas
     this.clima = TD.Clima ? TD.Clima.create(this) : null;     // temática del nivel (niebla, …)
   }
 
@@ -645,16 +647,8 @@
     ctx.save();
     J.shakeOffset(this, SHK);
     if (SHK.x || SHK.y) ctx.translate(SHK.x, SHK.y);
-    ctx.drawImage(this.bg, 0, 0);
-
-    // brillo del agua
-    if (this.waterY != null) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-      for (i = 0; i < 14; i++) {
-        var wx = ((i * 97 + t * (12 + i % 4 * 4)) % (TD.W + 60)) - 30, wy = this.waterY + 20 + (i * 53) % 200;
-        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 9, wy - 3, wx + 20, wy); ctx.stroke();
-      }
-    }
+    if (this.escenario) this.escenario.draw(ctx, t);
+    else ctx.drawImage(this.bg, 0, 0);
 
     // salida a defender
     for (i = 0; i < this.exits.length; i++) {

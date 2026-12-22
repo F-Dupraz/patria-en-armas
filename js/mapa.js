@@ -200,6 +200,8 @@
     c.restore();
   }
 
+  M.velero = velero;                              // también navega en los escenarios (escenario.js)
+
   function rosa(c) {
     var R = M.ROSA, i;
     c.save(); c.translate(R.x, R.y);

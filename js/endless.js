@@ -38,7 +38,7 @@
 
   /* ---------- el nivel ---------- */
   E.LEVEL = {
-    act: 1, endless: true, name: 'Resistencia', year: 'Oleadas sin fin', place: 'Fortín de la frontera', theme: 'campo',
+    act: 1, endless: true, name: 'Resistencia', year: 'Oleadas sin fin', place: 'Fortín de la frontera', theme: 'campo', escena: 'fortin',
     gold: 400, lives: 20, hpMul: 1, mapPos: [414, 612],
     // Dos carriles que se juntan recién al final: los solares del medio alcanzan a los dos
     slots: [[250, 352], [500, 348], [760, 352]],

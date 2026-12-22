@@ -32,7 +32,7 @@
   TD.LEVELS = [
     /* =================== ACTO I =================== */
     {
-      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad', escena: 'reconquista', clima: 'sudestada',
       gold: 250, lives: 20, hpMul: 1, tutorial: true, mapPos: [668, 588],
       paths: [
         { straight: true, pts: [[-40, 190], [300, 190], [300, 430], [660, 430], [660, 210], [980, 210], [980, 500], [1320, 500]] }
@@ -55,7 +55,10 @@
       ]
     },
     {
-      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad', escena: 'miserere', clima: 'anochecer',
+      // fogones que se encienden al caer la tarde y ventanas que se iluminan [x, y, radio]
+      fogones: [[520, 300], [662, 300], [446, 478], [936, 478], [912, 108]],
+      luces: [[597, 532, 62], [689, 115, 48], [1234, 232, 70], [1232, 360, 76]],
       gold: 280, lives: 20, hpMul: 1.25, mapPos: [704, 628],
       paths: [
         { straight: true, pts: [[-40, 150], [380, 150], [380, 380], [800, 380], [800, 560], [1320, 560]] },
@@ -81,7 +84,9 @@
       ]
     },
     {
-      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad', escena: 'defensa', clima: 'azoteas',
+      // azoteas junto a la calle desde donde los vecinos tiran piedras y agua hirviendo
+      azoteas: [[192, 294], [508, 268], [692, 98], [660, 530], [964, 298], [1092, 410]],
       gold: 300, lives: 20, hpMul: 1.45, mapPos: [602, 632],
       paths: [
         { straight: true, pts: [[-40, 140], [260, 140], [260, 330], [600, 330], [600, 160], [900, 160], [900, 360], [1320, 360]] },
@@ -100,7 +105,7 @@
       ],
       stars: [{ t: 'lives', n: 15 }, { t: 'heroAlive' }, { t: 'maxTowers', n: 9 }],
       speaker: 'Sargento de milicias',
-      talk: 'Hoy pelea toda la ciudad. Ojo con los cirujanos enemigos: curan a su tropa, bajalos primero.',
+      talk: 'Hoy pelea toda la ciudad, ¡hasta desde las azoteas! Ojo con los cirujanos enemigos: curan a su tropa, bajalos primero.',
       info: [
         'El 5 de julio de 1807 las columnas británicas entraron por las calles de Buenos Aires.',
         'Milicias y vecinos las recibieron desde azoteas, cantones y barricadas; tras duras pérdidas, los invasores capitularon.',
@@ -110,7 +115,7 @@
 
     /* =================== ACTO II =================== */
     {
-      act: 1, name: 'Tucumán', year: '1812', place: 'San Miguel de Tucumán', theme: 'campo', clima: 'langostas',
+      act: 1, name: 'Tucumán', year: '1812', place: 'San Miguel de Tucumán', theme: 'campo', escena: 'tucuman', clima: 'langostas',
       gold: 320, lives: 20, hpMul: 1.35, mapPos: [366, 172],
       paths: [
         { pts: [[-40, 300], [200, 280], [380, 160], [600, 180], [700, 340], [560, 500], [760, 590], [1000, 520], [1080, 340], [1320, 300]] }
@@ -136,7 +141,7 @@
       ]
     },
     {
-      act: 1, name: 'San Lorenzo', year: '1813', place: 'Orillas del Paraná', theme: 'costa', clima: 'amanecer',
+      act: 1, name: 'San Lorenzo', year: '1813', place: 'Orillas del Paraná', theme: 'costa', escena: 'sanlorenzo', clima: 'amanecer',
       gold: 340, lives: 20, hpMul: 1.3, mapPos: [550, 364],
       paths: [
         { pts: [[40, 200], [250, 180], [480, 260], [700, 200], [950, 280], [1320, 270]] },
@@ -163,7 +168,7 @@
       ]
     },
     {
-      act: 1, name: 'El Cruce de los Andes', year: '1817', place: 'Cordillera de los Andes', theme: 'montana', clima: 'niebla',
+      act: 1, name: 'El Cruce de los Andes', year: '1817', place: 'Cordillera de los Andes', theme: 'montana', escena: 'andes', clima: 'niebla',
       gold: 360, lives: 20, hpMul: 1.65, mapPos: [210, 388],
       paths: [
         { pts: [[-40, 560], [240, 560], [420, 470], [240, 360], [400, 240], [640, 250], [760, 400], [640, 540], [860, 600], [1060, 520], [1040, 340], [1180, 200], [1320, 170]] }
@@ -190,7 +195,7 @@
       ]
     },
     {
-      act: 1, name: 'Chacabuco', year: '1817', place: 'Cuesta de Chacabuco, Chile', theme: 'campo',
+      act: 1, name: 'Chacabuco', year: '1817', place: 'Cuesta de Chacabuco, Chile', theme: 'campo', escena: 'chacabuco',
       gold: 460, lives: 20, hpMul: 1.12, mapPos: [146, 420],
       paths: [
         { pts: [[1320, 180], [1040, 200], [860, 320], [620, 240], [400, 300], [260, 300], [-40, 340]] },
@@ -218,7 +223,7 @@
       ]
     },
     {
-      act: 1, name: 'Maipú', year: '1818', place: 'Llanos del Maipo, Chile', theme: 'campo',
+      act: 1, name: 'Maipú', year: '1818', place: 'Llanos del Maipo, Chile', theme: 'campo', escena: 'maipu',
       gold: 580, lives: 20, hpMul: 1.1, mapPos: [150, 492],
       paths: [
         { pts: [[-40, 160], [240, 200], [460, 340], [660, 360], [880, 300], [1060, 420], [1320, 440]] },
@@ -250,7 +255,7 @@
 
     /* =================== ACTO III =================== */
     {
-      act: 2, name: 'Las cadenas del Paraná', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'Las cadenas del Paraná', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'cadenas',
       gold: 450, lives: 20, hpMul: 1.55, chainX: 430, mapPos: [606, 462],
       slots: [[190, 370], [360, 372], [540, 370], [730, 372], [910, 370], [1090, 372]],
       paths: [
@@ -279,7 +284,7 @@
       ]
     },
     {
-      act: 2, name: 'El desembarco', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'El desembarco', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'desembarco',
       gold: 480, lives: 20, hpMul: 1.6, mapPos: [662, 500],
       slots: [[150, 372], [460, 372], [650, 370], [840, 372], [1040, 370]],
       paths: [
@@ -309,7 +314,7 @@
       ]
     },
     {
-      act: 2, name: 'Las baterías de la barranca', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'Las baterías de la barranca', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'baterias',
       gold: 520, lives: 20, hpMul: 1.35, mapPos: [648, 430],
       slots: [[170, 372], [350, 370], [530, 372], [710, 370], [890, 372], [1080, 370]],
       paths: [
@@ -339,7 +344,7 @@
       ]
     },
     {
-      act: 2, name: 'La flota anglo-francesa', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'La flota anglo-francesa', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'flota',
       gold: 600, lives: 20, hpMul: 1.32, chainX: 760, mapPos: [584, 410],
       slots: [[150, 372], [330, 370], [500, 372], [760, 370], [930, 372], [1100, 370]],
       paths: [
@@ -395,9 +400,11 @@
   };
 
   /* Bandera de cada época: 'es' (1806-07, bandera española), 'cb' (celeste y blanca
-   * sin sol, 1812-1817) y 'arg' (con Sol de Mayo, incorporado en 1818). */
+   * sin sol, 1812-1817), 'arg' (con Sol de Mayo, incorporado en 1818) y 'fed' (la de la
+   * Confederación en 1845: azul oscuro y blanca, sol rojo y gorros frigios). */
   TD.flagFor = function (lvl) {
     if (lvl.act === 0) return 'es';
+    if (lvl.act === 2) return 'fed';
     return parseInt(lvl.year, 10) < 1818 ? 'cb' : 'arg';
   };
 
