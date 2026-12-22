@@ -80,8 +80,8 @@
   var ROTULOS = M.ROTULOS = [
     ['Tucumán', 292, 140, 15, 'ciudad'],
     ['San Lorenzo', 606, 322, 14, 'ciudad'],
-    ['Vuelta de Obligado', 440, 466, 13, 'ciudad'],
-    ['Buenos Aires', 512, 592, 15, 'ciudad'],
+    ['Vuelta de Obligado', 420, 466, 13, 'ciudad'],
+    ['Buenos Aires', 507, 592, 15, 'ciudad'],
     ['Mendoza', 292, 418, 13, 'ciudad'],
     ['Santiago', 86, 464, 13, 'ciudad'],
     ['Río Paraná', 588, 262, 13, 'rio', -1.13],
