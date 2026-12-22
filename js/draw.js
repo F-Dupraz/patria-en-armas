@@ -1047,7 +1047,9 @@
   };
 
   /* ---------------- Efectos ---------------- */
-  var RIDER_FX = { kind: 'cav', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', plume: '#cf2b2b', trim: '#f6f2e4', horse: '#5b3a20', weapon: 'sable', walk: true, t: 0, atk: 0, face: 1, alpha: 1 };
+  // La carga: granaderos a caballo, o Patricios a la bayoneta si la pide un cuartel del Acto I
+  var RIDER_FX = { kind: 'cav', rig: 'granaderoCab', coat: '#1f3a6e', pants: '#1f3a6e', hat: 'morrion', plume: '#cf2b2b', trim: '#e0ae32', horse: '#6b4423', weapon: 'sable', walk: true, t: 0, atk: 0, face: 1, alpha: 1 };
+  var FOOT_FX = { kind: 'inf', rig: 'patricio', lote: true, coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', plume: '#cf2b2b', trim: '#f6f2e4', weapon: 'sable', walk: true, ready: true, t: 0, atk: 0, face: 1, alpha: 1 };
   var GAUCHO_FX = { kind: 'cav', coat: '#8a5a2b', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', horse: '#4a2f1c', weapon: 'lanza', poncho: '#b3142a', walk: true, t: 0, atk: 0, face: 1, alpha: 1 };
 
   D.fx = function (ctx, f) {
@@ -1126,10 +1128,13 @@
         D.rider(ctx, f.x + f.face * 8 * Math.min(1, p * 3), f.y, GAUCHO_FX);
         break;
       case 'charge':
+        var cf = f.foot ? FOOT_FX : RIDER_FX, reach = f.foot ? 100 : 150;
         for (i = 0; i < 5; i++) {
-          RIDER_FX.alpha = Math.min(1, Math.sin(p * Math.PI) * 2.2);
-          RIDER_FX.t = f.t + i * 0.3; RIDER_FX.face = f.face || 1; RIDER_FX.atk = (p * 3 + i * 0.3) % 1; RIDER_FX.s = 1.05;
-          D.rider(ctx, f.x + (f.face || 1) * (-150 + 300 * p) - i * 9 * (f.face || 1), f.y - 34 + i * 17, RIDER_FX);
+          var run = reach * 2 * p;
+          cf.alpha = Math.min(1, Math.sin(p * Math.PI) * 2.2);
+          cf.t = f.t + i * 0.3; cf.face = f.face || 1; cf.atk = f.foot ? 0 : (p * 3 + i * 0.3) % 1; cf.s = 1.05; cf.k = window.TD.ESCALA.tropa;
+          cf.dist = run + i * 13; cf.rs = null;
+          D.unit(ctx, f.x + cf.face * (run - reach - i * 9), f.y - 34 + i * 17, cf);
         }
         break;
       case 'riders':

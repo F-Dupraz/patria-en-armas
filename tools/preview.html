@@ -53,6 +53,17 @@ canvas{display:block}
   var looks = {}, k, cells = {};
   for (k in TD.HEROES) if (TD.HEROES[k].look.rig) looks[k] = TD.HEROES[k].look;
   for (k in TD.LOOKS) if (TD.LOOKS[k].rig) looks[k] = TD.LOOKS[k];
+  // el cuartel: cada acto × rama × nivel
+  [['patricio', 0], ['granadero', 1]].forEach(function (r) {
+    looks[r[0]] = TD.barracksLook(r[1], -1, 0);
+    ['guardia', 'asalto'].forEach(function (n, b) {
+      for (var l = 1; l <= 3; l++) looks[r[0] + '-' + n + l] = TD.barracksLook(r[1], b, l);
+    });
+  });
+  looks.granaderoCab = { kind: 'cav', rig: 'granaderoCab', s: 1.05, horse: '#6b4423', coat: '#1f3a6e', pants: '#1f3a6e', hat: 'morrion', weapon: 'sable' };
+  // al tamaño que tienen en el mapa (TD.ESCALA): así las pruebas de celular no mienten
+  for (k in TD.HEROES) if (looks[k]) looks[k] = Object.assign({ k: TD.ESCALA.heroe }, looks[k]);
+  looks.granaderoCab.k = TD.ESCALA.tropa;
   for (k in looks) $('rig').add(new Option(k, k));
   if (q.get('rig')) $('rig').value = q.get('rig');
   $('zoom').value = q.get('zoom') || 2; $('sil').checked = q.get('sil') === '1'; $('old').checked = q.get('old') === '1';

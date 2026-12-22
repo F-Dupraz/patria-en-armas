@@ -210,7 +210,7 @@
     g.addFx({ k: 'fall', ground: true, x: u.x, y: u.y, o: o, dir: dir, cav: cav, selfFall: !!(cav && o.down), dur: o2.dur || 1.5, seed: u.anim || 0 });
     g.addFx({ k: 'dust', x: u.x - dir * 14, y: u.y, r: 18, dur: 0.55, seed: u.anim || 0 });
     if (o.noHat) {
-      var hy = u.y - (o.down ? (cav ? 55 : 42) : cav ? 45 : 33) * s;
+      var hy = u.y - (o.down ? (cav ? 55 : 42) : cav ? 45 : 33) * s * (o.k || 1);
       J.part(g, { k: 'hat', x: u.x, y: hy, vx: dir * rnd(30, 70), vy: rnd(-200, -150), grav: 700, gy: u.y + rnd(2, 6), life: o2.dur || 1.5, r: 1, vr: dir * rnd(6, 11), bounce: 0.35, o: o, s: s });
     }
   };

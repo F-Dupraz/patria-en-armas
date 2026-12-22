@@ -39,6 +39,20 @@ Unidad de medida `u` = 1 unidad del mundo (1280×720), con `s = 1`.
 | Héroes | 1,25 – 1,35 |
 | Jefes montados | 1,7 |
 
+### Escala en el mapa
+
+Las figuras se dibujan con las proporciones de arriba y en el mapa se achican con `look.k`
+(`TD.ESCALA` en `js/data.js`):
+
+| Figura | `k` | Alto en el mapa (u) | Celular 667×375 |
+|---|---|---|---|
+| Tropa (propia y enemiga) | **0,80** | ~47 (infante con sombrero) | ~25 px |
+| Héroes | **0,85** | ~64 | ~33 px |
+
+- Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo.
+- Todo rig nuevo que camine por el mapa **tiene que llevar `k`** (también los enemigos).
+- No bajar de 0,80 en tropa: en celular, que es donde más se juega, se pierde la lectura.
+
 **La lógica no se toca:** `h`, `r`, `cy()`, `muzzle()`, `s`, `spd` y los rangos quedan como están.
 `cy()` y `muzzle()` deciden de dónde sale y adónde llega un proyectil: moverlos cambia el balance.
 El arte se acomoda a esos puntos. Si la barra de vida pisa un sombrero, se agrega un campo
@@ -84,13 +98,16 @@ ovalada (`rgba(30,20,10,0.25)`). La sombra la dibuja el motor, no va en el PNG.
 
 ### Legibilidad a tamaño real
 
-| Pantalla (CSS px) | px por `u` | Alto de un infante (40 u) |
-|---|---|---|
-| Escritorio 1280×720 | 1,00 | ~40 px |
-| Celular 844×390 apaisado | ~0,62 | ~25 px |
-| Celular 667×375 apaisado | ~0,52 | ~21 px |
+Medidas tal como se ven en el mapa, con la escala ya aplicada y el sombrero incluido:
 
-Prueba obligatoria: la silueta rellena de negro, a 21 px, se tiene que reconocer.
+| Pantalla (CSS px) | px por `u` | Tropa (~47 u) | Héroe (~64 u) |
+|---|---|---|---|
+| Escritorio 1280×720 | 1,00 | ~47 px | ~64 px |
+| Celular 844×390 apaisado | ~0,62 | ~29 px | ~40 px |
+| Celular 667×375 apaisado | ~0,52 | ~25 px | ~33 px |
+
+Prueba obligatoria: la silueta rellena de negro, a 25 px de alto (tropa en 667×375), se tiene que
+reconocer. En `tools/preview.html` es el botón «Celular 667» con «silueta».
 Si dos unidades se confunden, se cambia la forma (sombrero, arma, ancho), no solo el color.
 
 | Unidad | Seña de silueta |
@@ -145,6 +162,7 @@ No se agregan colores sin sumarlos acá.
 | Madera | `#8a6238` | `#6b4a2b` | `#4a3320` |
 | Acero | `#f2f2f6` | `#d9d9de` | `#9a9a9e` |
 | Bronce y oro | `#f7dc8a` | `#e0ae32` | `#8a6412` |
+| Teja | `#c4654a` | `#a8513a` | `#7f3a28` |
 
 ### Terreno
 
@@ -295,6 +313,25 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 | Deshabilitada | transparencia y humo | dotación agachada, daños |
 | Venta | desaparece | **nuevo:** efecto que no ocupa el solar |
 
+### Cuartel (Patricios y Granaderos)
+
+Edificio por código (`towerGranaderos` en `js/art.js`): casa colonial encalada, contorno de tinta
+y 3 tonos. La rama se lee por la **forma del techo** y el nivel por lo que se suma.
+
+```
+              I                      II                     III
+ Guardia   zócalo y almenas       + torreón y escudo     + 2.º torreón, escudo de oro, puerta herrada
+ Asalto    tejado y colgadura     + sables y tambor      + galpón (armería / caballeriza) y bandera punzó
+```
+
+| Soldado | I | II | III |
+|---|---|---|---|
+| Guardia | correajes dobles y chapa | charreteras (rojas / oro) | galón de oro y penacho blanco |
+| Asalto | faja punzó | galones y bigote | penacho punzó y arma embanderada |
+
+El Acto I son Patricios (fusil con bayoneta, cargan a pie); desde el II, Granaderos (sable,
+cargan a caballo). La elección de rig y piezas está en `TD.barracksLook` (`js/data.js`).
+
 ---
 
 ## 5. Técnica
@@ -338,6 +375,12 @@ root (pies)
 
 - **Solape:** cada pieza se extiende 1,5 u bajo su padre para que no se abran huecos al rotar.
 - **Resolución:** 3 px por `u` (incluido su `s`); héroes además un retrato a 6 px por `u`.
+- **Tropa en masa (`lote: true` en el `look`):** la pose se redondea a cuadros fijos, cada cuadro
+  se arma una vez y queda en caché (`frame()` en `rig.js`). Es obligatorio para todo lo que
+  aparezca de a decenas: pieza por pieza son ~25 imágenes por soldado. Héroes, jinetes y caídos no
+  usan caché. El dibujo tiene que entrar en `BOX`; si un arma nueva es más larga, se agranda.
+  Lo mismo con edificios: lo quieto se pinta una vez (`cuartelQuieto` en `art.js`) y en cada
+  cuadro solo lo que se mueve.
 - **Datos:** archivos `.js`, nunca JSON con `fetch` (no anda con `file://`). No usar
   `getImageData` sobre lienzos con imágenes locales.
 - **Carga:** mientras un PNG no esté listo, se dibuja la versión actual por código. Eso permite
@@ -348,7 +391,7 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
-- **Personajes ya migrados:** San Martín, Belgrano y Güemes.
+- **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios y Granaderos (a pie y montados).
 
 ### Lámina de referencia: San Martín
 
@@ -369,6 +412,15 @@ dibujo, hay que volver a sacarla.
 `tools/preview.html?rig=guemes&zoom=1.5&t=0.82`
 
 ![Güemes: vistas y animaciones](img/guemes.png)
+
+### Lámina de referencia: Patricios y Granaderos
+
+`tools/preview.html?rig=patricio&zoom=1.5&t=0.82` y `?rig=granadero`. Las mejoras son los looks
+`patricio-guardia1` … `granadero-asalto3`; el jinete, `granaderoCab`.
+
+![Patricios: vistas y animaciones](img/patricio.png)
+
+![Granaderos: vistas y animaciones](img/granadero.png)
 
 ### Qué va en cada archivo
 
@@ -456,19 +508,40 @@ Además: `poncho` (y `poncho-vuelo` de perfil, que se levanta al galopar).
 - Al caer, el jinete va al piso y el caballo se va al trote. `juice.js` le pasa `fallT`.
 - `weapon.flag` pone una banderola en la lanza (mismos campos que `off`, más `point`).
 - Un arma con `trail: null` pincha: dibuja rayas de estocada en vez de medialuna.
-- Güemes es un solo rig. Sumar granaderos o la caballería realista es otro SVG con las mismas
-  piezas.
+- `granadero.svg` trae sus piezas `h-*`: `granaderoCab` es el mismo dibujo, montado
+  (`sheet: 'granadero'`). La caballería realista es otro SVG con las mismas piezas.
+
+### Equipo por mejora (`gear`)
+
+Una mejora no redibuja al soldado: apoya piezas encima.
+
+```
+ <vista>-<pieza>          base
+ <vista>-<pieza>_<clave>  capa que se dibuja arriba, con el mismo pivote de la base
+ look: { gear: ['g1', 'g2'] }   qué claves se prenden, de abajo hacia arriba
+```
+
+Claves de hoy: `g1`–`g3` (Guardia) y `a1`–`a3` (Asalto). Cada nivel suma sobre el anterior. Si una
+capa reemplaza algo (un penacho por otro), tiene que taparlo entero.
+
+### Otros campos de `rig-chars.js`
+
+| Campo | Qué es |
+|---|---|
+| `sheet` | usa el dibujo de otro personaje (mismo SVG, distintas poses o caballo) |
+| `twoHand` | arma a dos manos: el brazo libre casi no se mece |
+| `weapon.reach` | u desde el puño hasta la punta, para las rayas de estocada |
 
 ### Sumar un personaje
 
 1. `art-src/<personaje>.svg`: copiar `sanmartin.svg` y redibujar, respetando los nombres.
 2. `scripts/export-art.js`: sumarlo a `PERSONAJES` y correrlo.
 3. `js/rig-chars.js`: sumar su entrada (`weapon`, `grip`, `keys`).
-4. `js/data.js`: `rig: '<personaje>'` y `hBar` en su `look`.
+4. `js/data.js`: `rig: '<personaje>'`, `hBar` y `k` (escala en el mapa) en su `look`.
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** armas a dos manos (fusil), recarga, capas sueltas (el poncho solo está en los jinetes) y barcos. El primer
+**Lo que `rig.js` todavía no resuelve:** la mano libre no sigue al fusil cuadro a cuadro (va por las `keys`), recarga, capas sueltas (el poncho solo está en los jinetes) y barcos. El primer
 personaje que necesite alguno de esos tiene que sumarlo al motor.
 
 ---
