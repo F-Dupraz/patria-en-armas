@@ -258,6 +258,8 @@
       boss: { summon: summon, n: n, towerDmg: major ? 36 : 28, major: !!major },
       look: look
     };
+    look.rig = id; look.hBar = major ? 69 : 68;
+    if (major) look.gear = ['m'];                  // capa y penachos de costado
   }
   function cav(coat, trim, plume, horse) {
     return { kind: 'cav', coat: coat, pants: '#f1ecdc', hat: 'bicorne', trim: trim, plume: plume, horse: horse, weapon: 'sable', s: 1.7, epaulettes: true };
@@ -348,10 +350,10 @@
   // barco: los agranda para que la tripulación quede del tamaño de la tropa
   TD.ESCALA = { tropa: 0.8, heroe: 0.85, torre: 0.82, barco: 1.5 };   // torre: la dotación; tiene que coincidir con muzzle()
 
-  // La tropa enemiga (no los jefes, que todavía son dibujo por código): misma escala y en caché
+  // Enemigos ilustrados de tierra: misma escala; la tropa además en caché (el jefe va solo)
   Object.keys(E).forEach(function (id) {
     var look = E[id].look;
-    if (look.rig) { look.k = TD.ESCALA.tropa; look.lote = true; }
+    if (look.rig) { look.k = TD.ESCALA.tropa; look.lote = !E[id].boss; }
     if (look.kind === 'ship') look.k = TD.ESCALA.barco;           // todos, jefes navales incluidos
   });
 

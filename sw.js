@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v18';
+var CACHE = 'patria-en-armas-v19';
 
 var ARCHIVOS = [
   './',
@@ -65,6 +65,15 @@ var ARCHIVOS = [
   'img/cirujano.png',
   'img/infiltrado.png',
   'img/veterano.png',
+  'img/jefe1.png',
+  'img/jefe2.png',
+  'img/jefe3.png',
+  'img/jefe4.png',
+  'img/jefe5.png',
+  'img/jefe6.png',
+  'img/jefe7.png',
+  'img/jefe8.png',
+  'img/jefe10.png',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

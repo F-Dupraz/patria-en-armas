@@ -508,8 +508,8 @@ root (pies)
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados),
-  Tiradores, Gauchos (a pie y montados), Artilleros, las diez tropas enemigas de tierra y los cuatro
-  barcos (lancha, bergantín, vapor y buque insignia). Faltan los jefes montados.
+  Tiradores, Gauchos (a pie y montados), Artilleros, las diez tropas enemigas de tierra, los nueve
+  jefes montados y los cuatro barcos (lancha, bergantín, vapor y buque insignia).
 
 ### Lámina de referencia: San Martín
 
@@ -598,6 +598,41 @@ Lámina (columnas: quieto, caminar y guardia de perfil, frente y espalda; captur
 
 ![Enemigos de tierra](img/enemigos.png)
 
+### Jefes montados
+
+Un solo dibujo (`art-src/jefe.svg`, sobre el caballo y los pivotes de la caballería) para los nueve.
+El uniforme, el penacho y el pelaje salen de `tinte` al exportar (`jefe1.png` … `jefe10.png`). Van a
+`s` 1,7 con `k` de tropa y **sin** `lote`: hay uno por batalla y se arma pieza por pieza.
+
+```
+ todos     bicornio grande con penacho · charreteras · medallas · bigote · arreos galoneados
+ mayores   + capa galoneada · penachos en las puntas del bicornio      (jefe3 y jefe8: capa `_m`)
+```
+
+| Jefe | Casaca | Vivos | Penacho | Caballo |
+|---|---|---|---|---|
+| `jefe1` Capitán británico | rojo británico | blanco | blanco | zaino |
+| `jefe2` Mayor británico | rojo británico | oro | blanco | zaino |
+| `jefe3` Brigadier británico | rojo británico | oro | blanco | tordo |
+| `jefe4` Coronel realista | punzó | oro | oro | zaino |
+| `jefe5` Capitán de desembarco | punzó | blanco | oro | moro |
+| `jefe6` Jefe de avanzada | realista oscuro | oro | blanco | pardo |
+| `jefe7` Brigadier realista | punzó | oro | blanco | zaino |
+| `jefe8` General realista | punzó | oro | blanco | tordo |
+| `jefe10` Coronel de desembarco | azul francés | oro | rojo | zaino |
+
+Pelajes: zaino = madera y cuero (`#6b4a2b` `#4a3320` `#2a1c12`), tordo = paño blanco, moro =
+cuero negro, pardo = pardo.
+
+- Pelean a sablazos; en la última fase tiran a las torres con pistola de arzón (`pistol`), solo de
+  perfil, y la boca cae en `muzzle()` (`js/entities.js`).
+- Al cambiar de fase encabritan el caballo (`castT`).
+
+Lámina (perfil quieto, al galope y en guardia; frente y espalda). `tools/preview.html?rig=jefe3`
+muestra además la columna «pistola».
+
+![Jefes montados](img/jefes.png)
+
 ### Barcos
 
 Por código (`barco()` en `js/draw.js`), solo de perfil: tinta, 3 tonos planos y luz cenital.
@@ -645,7 +680,7 @@ Los largos de brazos y piernas salen de la distancia entre pivotes del perfil.
 | Arma | la que diga `weapon.piece` | perfil (sirve para las 3) |
 | Ojos al apuntar | `ojos-apunta` (solo rigs con `gun`) | perfil y frente |
 | Herramientas | `side-botafuego`, `side-atacador`, `side-bala`, `side-tenaza` (artillero) | perfil (sirve para las 3) |
-| Opcionales | `faldon`, `vaina`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
+| Opcionales | `faldon`, `vaina`, `capa`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
 | Mano libre | la que diga `off.piece` (el asta) | perfil (sirve para las 3) |
 
 ### Poses (`keys`)
@@ -745,6 +780,8 @@ que taparlo entero. Cuando no puede taparlo (un pañuelo es más chico que el go
 | `weapon.reach` | u desde el puño hasta la punta, para las rayas de estocada |
 | `weapon.bolas` | boleadoras: las dibuja `rig.js` (cuelgan, revolean con `wind` y `cast`, y salen con el golpe) |
 | `gun` | arma de fuego: activa apuntar, retroceso y recarga (ver abajo) |
+| `pistol` | `{ piece, x, y, reach, len }`: pistola de jinete. Hombro, largo hasta la boca y del puño a la boca, en u del jinete |
+| `oficial` | el jinete lleva `charretera` y, si la mejora la trae, `capa` (también montado) |
 
 `gun` es `{ x, y, len, grip, fore, load }`: pivote del hombro (`x`, `y`), largo hasta la boca,
 distancia de cada mano sobre el fusil (`grip`, `fore`) y dónde se sostiene al recargar

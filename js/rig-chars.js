@@ -300,6 +300,20 @@
     keys: E.granaderoCab.keys
   };
 
+  /* Jefes montados: el mismo dibujo (jefe.svg) teñido por jefe. `oficial` suma charreteras y la
+   * capa de los mayores también a caballo. `pistol`: con la que tiran a las torres en la última
+   * fase. x, y = hombro y `reach` = hasta la boca, en u del jinete ya puesto en la montura: la
+   * boca cae en muzzle() (entities.js). `len` = del puño a la boca. */
+  ['jefe1', 'jefe2', 'jefe3', 'jefe4', 'jefe5', 'jefe6', 'jefe7', 'jefe8', 'jefe10'].forEach(function (id) {
+    E[id] = {
+      weapon: { piece: 'sable', trail: [23, 14] },
+      horse: { stride: 34, seat: -27, rider: 0.9 },
+      pistol: { piece: 'pistola', x: 2.2, y: -26.5, reach: 20.8, len: 13 },
+      oficial: true, grip: 2.2,
+      keys: E.granaderoCab.keys
+    };
+  });
+
   // Caja del cuadro de cada uno (u): medida sobre todas las poses y vistas, con 1 u de aire. La usa
   // el caché de la tropa en masa (rig.js); si cambia un arma o una pose, hay que volver a medir.
   var CAJAS = {
