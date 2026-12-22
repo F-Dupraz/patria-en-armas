@@ -314,13 +314,14 @@
     };
   });
 
-  // Caja del cuadro de cada uno (u): medida sobre todas las poses y vistas, con 1 u de aire. La usa
-  // el caché de la tropa en masa (rig.js); si cambia un arma o una pose, hay que volver a medir.
+  // Caja del cuadro de cada uno (u): medida sobre todas las poses y vistas, con 5 u de aire. La usa
+  // el caché de la tropa en masa (rig.js) como límite: lo que se pasa, se corta. El aire no cuesta
+  // memoria (cada cuadro se guarda recortado); si cambia un arma o una pose, hay que volver a medir.
   var CAJAS = {
-    casaca: [-45, -75, 96, 100], realista: [-39, -69, 84, 88], frances: [-39, -69, 84, 88],
-    explorador: [-29, -57, 64, 66], caballeria: [-35, -80, 72, 84], pesado: [-39, -69, 84, 88],
-    cazador: [-41, -72, 89, 92], cirujano: [-29, -55, 61, 63], infiltrado: [-28, -54, 60, 62],
-    veterano: [-39, -73, 84, 92]
+    casaca: [-50, -79, 106, 108], realista: [-44, -73, 94, 96], frances: [-44, -73, 94, 96],
+    explorador: [-40, -61, 83, 80], caballeria: [-47, -85, 95, 93], pesado: [-44, -73, 94, 96],
+    cazador: [-47, -76, 98, 100], cirujano: [-41, -60, 79, 72], infiltrado: [-37, -61, 77, 77],
+    veterano: [-44, -77, 94, 100]
   };
   Object.keys(CAJAS).forEach(function (n) { var c = CAJAS[n]; E[n].box = { x: c[0], y: c[1], w: c[2], h: c[3] }; });
 
