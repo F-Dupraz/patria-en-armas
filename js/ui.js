@@ -471,70 +471,6 @@
   /* ================================================================
    *                       MAPA DE CAMPAÑA
    * ================================================================ */
-  var ACT_COLORS = ['#cf2b2b', '#74acdf', '#b3142a'];
-
-  function drawMapArt(ctx) {
-    var i, y;
-    // marco del mapa
-    ctx.save();
-    D.rr(ctx, 30, 90, 800, 600, 10); ctx.clip();
-    ctx.fillStyle = '#dfcb97'; ctx.fillRect(30, 90, 800, 600);
-    // océanos
-    ctx.fillStyle = 'rgba(116,172,223,0.38)';
-    ctx.beginPath(); ctx.moveTo(30, 90); ctx.lineTo(120, 90); ctx.quadraticCurveTo(70, 300, 95, 520); ctx.quadraticCurveTo(110, 620, 150, 690); ctx.lineTo(30, 690); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(830, 90); ctx.lineTo(730, 90); ctx.quadraticCurveTo(780, 250, 745, 420); ctx.quadraticCurveTo(735, 500, 700, 548);
-    ctx.lineTo(755, 600); ctx.quadraticCurveTo(790, 650, 740, 690); ctx.lineTo(830, 690); ctx.closePath(); ctx.fill();
-    // costas
-    ctx.strokeStyle = D.INK2; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(120, 90); ctx.quadraticCurveTo(70, 300, 95, 520); ctx.quadraticCurveTo(110, 620, 150, 690); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(730, 90); ctx.quadraticCurveTo(780, 250, 745, 420); ctx.quadraticCurveTo(735, 500, 700, 548); ctx.lineTo(755, 600); ctx.quadraticCurveTo(790, 650, 740, 690); ctx.stroke();
-    // olas
-    ctx.strokeStyle = 'rgba(59,42,26,0.25)'; ctx.lineWidth = 1;
-    for (i = 0; i < 16; i++) {
-      var ox = i % 2 ? 40 + (i * 13) % 40 : 770 + (i * 17) % 50, oy = 120 + i * 35;
-      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(ox + 6, oy - 4, ox + 12, oy); ctx.quadraticCurveTo(ox + 18, oy + 4, ox + 24, oy); ctx.stroke();
-    }
-    // río Paraná
-    ctx.strokeStyle = 'rgba(70,120,170,0.7)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(660, 90); ctx.quadraticCurveTo(640, 220, 612, 300); ctx.quadraticCurveTo(598, 380, 604, 440); ctx.quadraticCurveTo(600, 500, 650, 525); ctx.lineTo(700, 548); ctx.stroke();
-    // cordillera
-    for (y = 110; y < 690; y += 30) {
-      var cx = 222 + Math.sin(y * 0.02) * 12;
-      ctx.fillStyle = '#b3a58a';
-      ctx.beginPath(); ctx.moveTo(cx - 15, y + 12); ctx.lineTo(cx, y - 12); ctx.lineTo(cx + 15, y + 12); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = D.INK2; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.fillStyle = '#f6f2e4';
-      ctx.beginPath(); ctx.moveTo(cx - 5, y - 4); ctx.lineTo(cx, y - 12); ctx.lineTo(cx + 5, y - 4); ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 2.5; D.rr(ctx, 30, 90, 800, 600, 10); ctx.stroke();
-    // rótulos
-    D.text(ctx, 'Océano', 50, 640, 13, 'rgba(59,42,26,0.6)', 'left', false, true);
-    D.text(ctx, 'Pacífico', 50, 656, 13, 'rgba(59,42,26,0.6)', 'left', false, true);
-    D.text(ctx, 'Océano Atlántico', 818, 672, 13, 'rgba(59,42,26,0.6)', 'right', false, true);
-    D.text(ctx, 'CHILE', 150, 290, 15, 'rgba(59,42,26,0.55)', 'center', true);
-    D.text(ctx, 'Cordillera de los Andes', 250, 600, 13, 'rgba(59,42,26,0.6)', 'left', false, true);
-    D.text(ctx, 'PROVINCIAS UNIDAS', 440, 300, 17, 'rgba(59,42,26,0.4)', 'center', true);
-    D.text(ctx, 'Río Paraná', 668, 250, 13, 'rgba(47,95,143,0.9)', 'left', false, true);
-    D.text(ctx, 'Río de la Plata', 824, 560, 12, 'rgba(47,95,143,0.9)', 'right', false, true);
-    D.text(ctx, 'Buenos Aires', 560, 610, 14, D.INK, 'center', true);
-    D.text(ctx, 'Tucumán', 432, 140, 14, D.INK, 'center', true);
-    D.text(ctx, 'San Lorenzo', 520, 318, 14, D.INK, 'center', true);
-    D.text(ctx, 'Vuelta de Obligado', 470, 452, 14, D.INK, 'center', true);
-    D.text(ctx, 'Mendoza', 300, 440, 13, D.INK2, 'center');
-    D.text(ctx, 'Santiago', 150, 480, 13, D.INK2, 'center');
-    // rosa de los vientos
-    ctx.save(); ctx.translate(760, 150);
-    ctx.strokeStyle = D.INK2; ctx.lineWidth = 1.2; ctx.fillStyle = D.INK2;
-    ctx.beginPath(); ctx.arc(0, 0, 22, 0, TAU); ctx.stroke();
-    for (i = 0; i < 4; i++) {
-      ctx.rotate(Math.PI / 2);
-      ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.closePath(); if (i === 3) ctx.fill(); else ctx.stroke();
-    }
-    ctx.restore();
-    D.text(ctx, 'N', 760, 116, 13, D.INK, 'center', true);
-  }
-
   // Texto centrado por su tinta real y no por la línea de base: Georgia usa números de estilo
   // antiguo (el 3, el 5 o el 9 bajan de la línea; el 1 y el 2 no), y así ninguno queda corrido.
   function inkCenter(ctx, s, x, y, size, color) {
@@ -547,22 +483,46 @@
     ctx.fillText(s, x - (r - l) / 2, y + (a - d) / 2);
   }
 
-  // Dónde van las tres estrellitas de un nodo: abajo si hay lugar; si no (los nodos apiñados
-  // sobre el Paraná), del lado que quede más lejos de los vecinos.
-  function starSpot(n, r, k) {
-    var c = [[0, r + 9.5 * k], [-(r + 19 * k), 0], [r + 19 * k, 0], [0, -(r + 9.5 * k)]], best = c[0], bestD = -1, i, m;
-    var me = TD.LEVELS[n].mapPos;
-    for (i = 0; i < c.length; i++) {
-      var sx = me[0] + c[i][0], sy = me[1] + c[i][1], dmin = 1e9;
-      for (m = 0; m < TD.LEVELS.length; m++) {
-        if (m === n) continue;
-        var q = TD.LEVELS[m].mapPos, dx = Math.max(0, Math.abs(sx - q[0]) - 16 * k), dy = sy - q[1];
-        dmin = Math.min(dmin, Math.sqrt(dx * dx + dy * dy));
+  // Dónde van las tres estrellitas de cada nodo. Se resuelven todas juntas: abajo si hay lugar
+  // y, donde los nodos se apiñan sobre el Paraná, en el lado que no toque otro nodo, ni otras
+  // estrellas, ni el caminito. Devuelve [dx, dy] respecto de cada nodo; depende solo del radio.
+  var starCache = {};
+  function starSpots(r, k) {
+    if (starCache[r]) return starCache[r];
+    var LV = TD.LEVELS, hw = 15.5 * k, hh = 5 * k, spots = [], vuelta, n;
+    var nodos = LV.map(function (l) { return l.mapPos; }).concat([TD.Endless.LEVEL.mapPos]);
+    var lados = [[0, r + 10 * k], [-(r + 19 * k), 0], [r + 19 * k, 0], [0, -(r + 10 * k)],
+                 [-(r + 14 * k), r * 0.85], [r + 14 * k, r * 0.85], [-(r + 14 * k), -r * 0.85], [r + 14 * k, -r * 0.85]];
+    function nota(n, o, orden) {
+      var sx = LV[n].mapPos[0] + o[0], sy = LV[n].mapPos[1] + o[1], v = -orden * 2, m, j;
+      for (m = 0; m < nodos.length; m++) {
+        var d = Math.hypot(Math.max(0, Math.abs(nodos[m][0] - sx) - hw), Math.max(0, Math.abs(nodos[m][1] - sy) - hh)) - (r + 3 * k);
+        if (d < 0) v -= 1000 - d;
+        if (m !== n) v += Math.min(d, 12 * k) * 0.2;
       }
-      if (i === 0 && dmin >= r + 12 * k) return c[0];   // abajo, si sobra aire
-      if (dmin > bestD) { bestD = dmin; best = c[i]; }  // si no, el lado más despejado
+      TD.Mapa.ROTULOS.forEach(function (t) {
+        if (t[4] === 'ciudad' && Math.abs(t[1] - sx) < hw + t[0].length * t[3] * 0.28 + 6 && Math.abs(t[2] - sy) < hh + t[3] * 0.75) v -= 500;
+      });
+      for (m = 0; m < LV.length; m++) {
+        if (m !== n && spots[m] && Math.abs(LV[m].mapPos[0] + spots[m][0] - sx) < hw * 2 + k && Math.abs(LV[m].mapPos[1] + spots[m][1] - sy) < hh * 2 + k) v -= 1000;
+        if (m === 0) continue;                              // ¿el tramo que llega a m pasa por ahí?
+        var p = LV[m - 1].mapPos, q = LV[m].mapPos, dx = q[0] - p[0], dy = q[1] - p[1];
+        for (j = -2; j <= 2; j++) {
+          var ex = sx + j * hw / 2, u = TD.clamp(((ex - p[0]) * dx + (sy - p[1]) * dy) / (dx * dx + dy * dy), 0, 1);
+          if (Math.hypot(ex - p[0] - dx * u, sy - p[1] - dy * u) < hh + 2 * k) { v -= 40; break; }
+        }
+      }
+      return v;
     }
-    return best;
+    for (vuelta = 0; vuelta < 4; vuelta++) {                // cada pasada corrige a la anterior
+      for (n = 0; n < LV.length; n++) {
+        var mejor = null, top = -1e9, i, v;
+        for (i = 0; i < lados.length; i++) { v = nota(n, lados[i], i); if (v > top) { top = v; mejor = lados[i]; } }
+        spots[n] = mejor;
+      }
+    }
+    starCache[r] = spots;
+    return spots;
   }
 
   // Ruta y nodos de la campaña.
@@ -574,31 +534,29 @@
     var i, S = TD.Save.data, t = UI.t;
     r = r || 16;
     var k = r / 16;
-    // ruta punteada
-    ctx.setLineDash([7 * k, 6 * k]); ctx.strokeStyle = 'rgba(59,42,26,0.75)'; ctx.lineWidth = 2.2 * Math.sqrt(k);
+    // caminito: borde de tinta y guiones claros
+    var q = Math.sqrt(k);
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.beginPath();
     for (i = 0; i < TD.LEVELS.length; i++) {
       var mp = TD.LEVELS[i].mapPos;
       if (i === 0) ctx.moveTo(mp[0], mp[1]); else ctx.lineTo(mp[0], mp[1]);
     }
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.setLineDash([7 * q, 9 * q]);
+    ctx.strokeStyle = D.INK; ctx.lineWidth = 6 * q; ctx.stroke();
+    ctx.strokeStyle = '#f6f2e4'; ctx.lineWidth = 2.8 * q; ctx.stroke();
+    ctx.restore();
 
-    // nodos
+    // nodos: medallones con el filo del color del acto
     TD.LEVELS.forEach(function (lvl, n) {
       var x = lvl.mapPos[0], y = lvl.mapPos[1], open = n < S.unlocked, st = S.stars[String(n)] | 0, j;
-      if (n === UI.mapSel) {
-        ctx.strokeStyle = D.GOLD; ctx.lineWidth = 4 * k;
-        ctx.beginPath(); ctx.arc(x, y, r + 6 * k + Math.sin(t * 5) * 2 * k, 0, TAU); ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(30,20,10,0.3)'; ctx.beginPath(); ctx.arc(x + 2 * k, y + 3 * k, r, 0, TAU); ctx.fill();
-      ctx.fillStyle = open ? '#f6f2e4' : '#b8ab8c';
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-      ctx.strokeStyle = open ? ACT_COLORS[lvl.act] : '#7d7054'; ctx.lineWidth = 4 * k; ctx.stroke();
-      ctx.strokeStyle = D.INK; ctx.lineWidth = 1.2 * k; ctx.beginPath(); ctx.arc(x, y, r + 2 * k, 0, TAU); ctx.stroke();
-      inkCenter(ctx, String(n + 1), x, y, (n >= 9 ? 15 : 17) * k, open ? D.INK : '#7d7054');
+      if (n === UI.mapSel) selRing(ctx, x, y, r, k, t);
+      K.medallion(ctx, x, y, r - 1, open ? K.T.hoja : K.T.off, open ? ACT_TONES[lvl.act] : K.T.acero);
+      inkCenter(ctx, String(n + 1), x, y, (n >= 9 ? 14 : 16) * k, open ? D.INK : D.INK2);
       if (open && S.stars[String(n)] != null) {
-        var so = starSpot(n, r, k);
-        for (j = 0; j < 3; j++) D.star(ctx, x + so[0] + (j - 1) * 10.5 * k, y + so[1], 5 * k, j < st);
+        var so = starSpots(r, k)[n];
+        for (j = 0; j < 3; j++) K.star(ctx, x + so[0] + (j - 1) * 10.5 * k, y + so[1], 5 * k, j < st);
       }
       if (!near) UI.zone(x - half, y - half, half * 2, half * 2 + 6, function () { UI.mapSel = n; TD.Audio.play('click'); });
     });
@@ -623,26 +581,33 @@
 
   /* ---------------- Resistencia en el mapa ---------------- */
   var EIDX = TD.ENDLESS_IDX;
-  var END_COL = '#c8952a', END_INK = '#8a5a12';
+  var END_COL = '#c8952a', END_INK = '#8a6412';
 
-  // Nodo del fortín: dorado y con «∞»; gris y punteado mientras está bloqueado
+  // Aro de oro que late alrededor del nodo elegido
+  function selRing(ctx, x, y, r, k, t) {
+    var rr = r + 7 * k + Math.sin(t * 5) * 1.6 * k;
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
+    ctx.strokeStyle = D.INK; ctx.lineWidth = 5.5 * k; ctx.stroke();
+    ctx.strokeStyle = '#f7dc8a'; ctx.lineWidth = 2.8 * k; ctx.stroke();
+  }
+
+  // Nodo del fortín: dorado y con «∞»; gris mientras está bloqueado
   function endlessNode(ctx, half, r, k, near) {
-    var p = TD.Endless.LEVEL.mapPos, x = p[0], y = p[1], open = TD.Endless.unlocked(), t = UI.t;
-    if (UI.mapSel === EIDX) {
-      ctx.strokeStyle = D.GOLD; ctx.lineWidth = 4 * k;
-      ctx.beginPath(); ctx.arc(x, y, r + 6 * k + Math.sin(t * 5) * 2 * k, 0, TAU); ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(30,20,10,0.3)'; ctx.beginPath(); ctx.arc(x + 2 * k, y + 3 * k, r, 0, TAU); ctx.fill();
-    ctx.fillStyle = open ? '#fff3cf' : '#b8ab8c';
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    if (!open) ctx.setLineDash([4 * k, 3 * k]);
-    ctx.strokeStyle = open ? END_COL : '#7d7054'; ctx.lineWidth = 4 * k; ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 1.2 * k; ctx.beginPath(); ctx.arc(x, y, r + 2 * k, 0, TAU); ctx.stroke();
-    inkCenter(ctx, '\u221e', x, y, 22 * k, open ? END_INK : '#7d7054');
-    D.text(ctx, 'Resistencia', x, y + r + 17 * k, 13 * k, open ? END_INK : '#7d7054', 'center', true);
-    if (open && TD.Endless.best() > 0) D.text(ctx, 'Récord: ' + TD.Endless.best(), x, y + r + 31 * k, 11 * k, D.INK2, 'center', false, true);
+    var p = TD.Endless.LEVEL.mapPos, x = p[0], y = p[1], open = TD.Endless.unlocked(), best = TD.Endless.best();
+    if (UI.mapSel === EIDX) selRing(ctx, x, y, r, k, UI.t);
+    K.medallion(ctx, x, y, r - 1, open ? ['#f6f2e4', '#f7dc8a', '#e0ae32'] : K.T.off, open ? K.T.oro : K.T.acero);
+    inkCenter(ctx, '\u221e', x, y, 22 * k, open ? END_INK : D.INK2);
+    mapTag(ctx, 'Resistencia', x, y + r + 14 * k, 12.5 * k, true);
+    if (open && best > 0) mapTag(ctx, 'Récord: ' + best, x, y + r + 31 * k, 10.5 * k, false);
     if (!near) UI.zone(x - half, y - half, half * 2, half * 2 + 6, function () { UI.mapSel = EIDX; TD.Audio.play('click'); });
+  }
+
+  // Rótulo chico sobre pergamino
+  function mapTag(ctx, label, x, y, size, bold) {
+    D.font(ctx, size, bold);
+    var w = ctx.measureText(label).width + size * 0.9;
+    K.chip(ctx, x - w / 2, y - size * 0.72, w, size * 1.44, K.T.hoja);
+    D.text(ctx, label, x, y + size * 0.34, size, D.INK, 'center', bold);
   }
 
   function oleadas(n) { return n + (n === 1 ? ' oleada' : ' oleadas'); }
@@ -711,7 +676,7 @@
     K.star(ctx, 1166, 53, 13, true);
     D.text(ctx, TD.Save.totalStars() + ' / ' + (TD.LEVELS.length * 3), 1184, 60, 20, D.INK, 'left', true);
 
-    drawMapArt(ctx);
+    TD.Mapa.draw(ctx);
 
     drawMapNodes(ctx, 22);
 
@@ -1874,7 +1839,7 @@
     var top = iy + bh + 7, avH = H - iy - top;
     var sm = Math.min(avH / 600, (W - 2 * ix - 8 - 330) / 800), mw = 800 * sm, mh = 600 * sm, my0 = top + (avH - mh) / 2;
     push(ctx, sm, ix - 30 * sm, my0 - 90 * sm);
-    drawMapArt(ctx);
+    TD.Mapa.draw(ctx);
     // nodos de unas 14 unidades de radio en la vista, sea cual sea la escala (sin pisarse entre sí)
     drawMapNodes(ctx, 0, Math.min(22, 14 / sm), 34 / sm);
     pop(ctx);

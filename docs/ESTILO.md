@@ -183,8 +183,29 @@ dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
 
 - Los dibujos que acompañan (héroe en la portada y junto a los carteles) son los rigs, no una
   versión aparte.
-- El libro de condecoraciones y el dibujo del mapa de la campaña conservan el estilo anterior
-  (`js/draw.js`).
+- El libro de condecoraciones conserva el estilo anterior (`js/draw.js`).
+
+### Mapa de campaña
+
+Mapa **geográfico**, no político: sin límites entre países. Encuadra solo la zona de las batallas.
+
+```
+sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa, ríos, lagos, cresta andina
+                                                  │
+                                            js/mapa.js        proyección, relieve, vegetación,
+                                                  │           rótulos (se pinta una vez)
+                                            js/ui.js          caminito, nodos y estrellas
+```
+
+- La proyección agranda el Litoral y el Plata (curvas monótonas `EJE_LON` / `EJE_LAT`): las
+  formas y el orden de los lugares se conservan, y los nodos entran sin pisarse.
+- Mar `#8fb3b4` con líneas de costa concéntricas (`#7fa7ad` `#6d9ca8` `#5d8fa0`), ríos celeste
+  con borde de tinta, zonas de color planas con la paleta de terreno.
+- Al mover un nodo o un rótulo: ni nodos, ni estrellas, ni carteles se tocan, el caminito no
+  pasa por un nodo ajeno y ningún nodo queda en el agua. Revisarlo también en celular, donde
+  los nodos se dibujan más grandes.
+- Datos (Natural Earth, dominio público):
+  `npm install --no-save sane-topojson@4.0.0 && node scripts/export-map.js`.
 
 ---
 
@@ -307,7 +328,7 @@ root (pies)
   `sw.js` y subir la versión del caché. `art-src/` y `tools/` no se publican.
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
-- **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
+- **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano y Güemes.
 
 ### Lámina de referencia: San Martín

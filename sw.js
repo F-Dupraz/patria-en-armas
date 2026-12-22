@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v7';
+var CACHE = 'patria-en-armas-v8';
 
 var ARCHIVOS = [
   './',
@@ -25,6 +25,8 @@ var ARCHIVOS = [
   'js/endless.js',
   'js/draw.js',
   'js/skin.js',
+  'js/mapa-data.js',
+  'js/mapa.js',
   'js/rig-data.js',
   'js/rig-chars.js',
   'js/rig.js',
