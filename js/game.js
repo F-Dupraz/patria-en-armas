@@ -730,7 +730,7 @@
     for (i = 0; i < this.towers.length; i++) {
       var tw = this.towers[i];
       if (tw.abilityReady()) {
-        var py = Math.max(30, tw.y - Math.max(92, D.towerTop(tw) + 14)) + Math.sin(t * 5 + i) * 2;
+        var py = Math.max(TD.TOP_H + 12, tw.y - Math.max(92, D.towerTop(tw) + 14)) + Math.sin(t * 5 + i) * 2;
         ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(tw.x, py, 9, 0, TAU); ctx.fill(); ctx.stroke();
         D.star(ctx, tw.x, py, 6, false);

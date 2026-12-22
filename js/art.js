@@ -259,12 +259,14 @@
   /* Lo quieto del cuartel se pinta una sola vez por variante (son muchos paths); en cada cuadro
    * solo se dibuja lo que se mueve: la bandera (detrás), los banderines y el caballo. */
   var CUARTELES = {};
+  var CUARTEL_K = 1.15;                                     // solo el dibujo: a la par de las otras torres
   var CBOX = { x: -46, y: -72, w: 92, h: 88 };              // entra el mástil del III
   function towerGranaderos(ctx, tw, b, L, t) {
     var pat = !(tw.g && tw.g.lvl.act > 0);                       // sin partida (menús): Patricios
     var cols = pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]];
     var W = b === 0 ? 23 + L : 22, Ht = b === 0 ? 25 + L * 2 : (b === 1 ? 24 + L : 24);
     var tejado = b === 1 && L >= 1, top = tejado ? -Ht - 12 - L : -Ht, dis = tw.disT > 0;
+    ctx.scale(CUARTEL_K, CUARTEL_K);                              // antes de medir `res`: queda nítido
     var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
 
     // bandera detrás del tejado (Asalto) o sobre la azotea
@@ -306,7 +308,7 @@
     if (tw.key === 'gauchos') return tw.branch === 0 ? [62, 66, 92, 106][tw.level] : tw.branch === 1 ? [62, 64, 68, 84][tw.level] : 66;
     // Artillería: la garita y la chimenea crecen con el nivel
     if (tw.key === 'artilleria') return tw.branch === 0 ? [56, 58, 66, 84][tw.level] : (tw.branch === 1 ? [56, 58, 66, 84][tw.level] : 56);
-    if (tw.key !== 'tiradores') return 70;
+    if (tw.key !== 'tiradores') return tw.level >= 2 ? 81 : 70;  // cuartel
     var d = towerDims(tw.branch, tw.level);
     return d.H + (tw.branch === 0 && tw.level >= 1 ? 62 : 56);
   };
@@ -1217,11 +1219,11 @@
       ctx.beginPath(); ctx.ellipse(x, y + 4, 30 + Math.sin(tw.anim * 6) * 2, 12, 0, 0, TAU); ctx.stroke();
     }
     if (tw.disT > 0) {
-      var top = Math.max(y - D.towerTop(tw), 30);
+      var top = Math.max(y - D.towerTop(tw), TD.TOP_H + 14);     // que no quede bajo el HUD
       D.hpBar(ctx, x, top, 34, 1 - tw.disT / 5, '#9a9a9a');
       D.textO(ctx, 'fuera de combate', x, top - 6, 11, '#f0d8c8');
     } else if (tw.hp < tw.maxHp - 1) {
-      D.hpBar(ctx, x, Math.max(y - D.towerTop(tw), 30), 34, tw.hp / tw.maxHp, D.CELESTE);
+      D.hpBar(ctx, x, Math.max(y - D.towerTop(tw), TD.TOP_H + 6), 34, tw.hp / tw.maxHp, D.CELESTE);
     }
   };
 
