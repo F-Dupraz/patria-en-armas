@@ -13,7 +13,7 @@
   function solar(ctx, x, y, hov, t, armed, fk) {
     var i, a, w = Math.sin(t * 4 + x) * 1.5;
     function ov(cx, cy, rx, ry, col, lw) { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); paint(ctx, col, lw); }
-    ov(x + 2, y + 3, 29, 15, 'rgba(30,20,10,0.22)');
+    ov(x, y + 1.4, 28, 14.4, 'rgba(30,20,10,0.22)');
     ov(x, y, 26, 13, hov ? '#f7dc8a' : '#e2d2a6', 1.6);
     ov(x, y + 0.6, 19, 8.8, '#a08453', 1);                       // el hoyo de los cimientos
     ov(x + 1.4, y + 2, 16.4, 6.8, hov ? '#dcb47c' : '#c9a36b');

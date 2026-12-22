@@ -274,6 +274,17 @@ El terreno de cada batalla se compone a mano en `js/escenario.js`, con el `escen
 | Los Corrales de Miserere | `miserere` | campo, corrales con hacienda, quintas con cerco de tunas, pulpería, la ciudad al este | la hacienda pasta, banderola, humo |
 | La Defensa | `defensa` | ciudad en guerra: barricadas, casas rotas, vecinos en azoteas, Santo Domingo, Cabildo | vecinos, banderas, agua, humo |
 
+Cada nivel del Acto I suma además su temática (`clima`, en `js/clima.js`):
+
+| `clima` | Nivel | Qué hace | ¿Cambia la partida? |
+|---|---|---|---|
+| `sudestada` | La Reconquista | cielo encapotado, lluvia que arrecia por oleadas y salpicaduras | no |
+| `anochecer` | Miserere | cae la tarde, se prenden fogones (`fogones`) y ventanas (`luces`) | no |
+| `azoteas` | La Defensa | los vecinos tiran piedras y agua hirviendo desde `azoteas` | **sí**: daño extra, sin recalibrar |
+
+La lluvia va en sprites copiados a píxeles enteros y el cielo encapotado, horneado en el fondo
+(`cielo`): trazar cientos de líneas o teñir toda la pantalla en cada cuadro cuesta caro.
+
 Reglas:
 
 - **La lógica manda:** caminos y solares salen de la partida. Nada se dibuja encima de un camino ni
@@ -281,7 +292,10 @@ Reglas:
 - El camino enemigo lleva **filo de tinta**; las calles laterales del damero, no: así no se confunden.
 - El fondo va un escalón atrás de las figuras: contorno de 1,1 a 1,4 (contra 1,6 de la tropa) y un
   velo `rgba(189,157,102,0.24)` sobre todo lo que tiene altura.
-- Cada solar tiene su descampado, para que la torre no se pierda entre las casas.
+- Cada solar tiene su descampado, **con el mismo centro que el cerco de piedras**, para que la
+  torre no se pierda entre las casas.
+- **Las casas no se enciman:** pasillo entre una y otra, y los árboles solo en lotes vacíos
+  (`huerto`), nunca sobre una fachada.
 - En las azoteas, **nada de rojo**: se confundiría con un casaca roja.
 - En el Acto I el solar es un cerco de piedras con banderín azul y rojo (`solar`, en `js/art.js`).
 - Carteles de pergamino como los del mapa de campaña, pocos y lejos de los solares.

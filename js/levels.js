@@ -32,7 +32,7 @@
   TD.LEVELS = [
     /* =================== ACTO I =================== */
     {
-      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad', escena: 'reconquista',
+      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad', escena: 'reconquista', clima: 'sudestada',
       gold: 250, lives: 20, hpMul: 1, tutorial: true, mapPos: [668, 588],
       paths: [
         { straight: true, pts: [[-40, 190], [300, 190], [300, 430], [660, 430], [660, 210], [980, 210], [980, 500], [1320, 500]] }
@@ -55,7 +55,10 @@
       ]
     },
     {
-      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad', escena: 'miserere',
+      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad', escena: 'miserere', clima: 'anochecer',
+      // fogones que se encienden al caer la tarde y ventanas que se iluminan [x, y, radio]
+      fogones: [[520, 300], [662, 300], [446, 478], [936, 478], [912, 108]],
+      luces: [[597, 532, 62], [689, 115, 48], [1234, 232, 70], [1232, 360, 76]],
       gold: 280, lives: 20, hpMul: 1.25, mapPos: [704, 628],
       paths: [
         { straight: true, pts: [[-40, 150], [380, 150], [380, 380], [800, 380], [800, 560], [1320, 560]] },
@@ -81,7 +84,9 @@
       ]
     },
     {
-      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad', escena: 'defensa',
+      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad', escena: 'defensa', clima: 'azoteas',
+      // azoteas junto a la calle desde donde los vecinos tiran piedras y agua hirviendo
+      azoteas: [[192, 294], [508, 268], [692, 98], [660, 530], [964, 298], [1092, 410]],
       gold: 300, lives: 20, hpMul: 1.45, mapPos: [602, 632],
       paths: [
         { straight: true, pts: [[-40, 140], [260, 140], [260, 330], [600, 330], [600, 160], [900, 160], [900, 360], [1320, 360]] },
@@ -100,7 +105,7 @@
       ],
       stars: [{ t: 'lives', n: 15 }, { t: 'heroAlive' }, { t: 'maxTowers', n: 9 }],
       speaker: 'Sargento de milicias',
-      talk: 'Hoy pelea toda la ciudad. Ojo con los cirujanos enemigos: curan a su tropa, bajalos primero.',
+      talk: 'Hoy pelea toda la ciudad, ¡hasta desde las azoteas! Ojo con los cirujanos enemigos: curan a su tropa, bajalos primero.',
       info: [
         'El 5 de julio de 1807 las columnas británicas entraron por las calles de Buenos Aires.',
         'Milicias y vecinos las recibieron desde azoteas, cantones y barricadas; tras duras pérdidas, los invasores capitularon.',

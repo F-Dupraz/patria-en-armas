@@ -247,13 +247,18 @@
     for (i = y + 12; i < y + h; i += 12) raya(c, [x, i, x + w, i], 0.7, 'rgba(120,90,50,0.13)');
     c.restore();
   }
-  // Una cuadra: casas pegadas, medianera con medianera, sorteando caminos y solares
+  // Una cuadra: casas separadas por un pasillo, sorteando caminos y solares. Cada tanto, en
+  // vez de casa queda un huerto con un frutal o el aljibe (nunca encima de una fachada)
   function cuadra(E, x0, x1, yb, o) {
     var rnd = E.rnd, x = x0, tries = 0;
-    while (x < x1 - 30 && tries++ < 60) {
-      var w = Math.min(x1 - x, 40 + Math.floor(rnd() * 34)), hf = 24 + Math.floor(rnd() * 6), d = 20 + Math.floor(rnd() * 9);
-      if (x1 - (x + w) < 30) w = x1 - x;                          // que no quede un hueco de nada
-      var puesta = null, anchos = [w, 40, 31], fondos = [d, 13], i, j;
+    while (x <= x1 - 30 && tries++ < 60) {
+      if (o.huerta && rnd() < 0.2 && x + 30 <= x1) {
+        if (E.libre(x + 2, yb - 30, x + 28, yb + 1, 30)) { huerto(E, x + 15, yb - 2); x += 36; }
+        else x += 8;
+        continue;
+      }
+      var w = Math.min(x1 - x, 40 + Math.floor(rnd() * 22)), hf = 22 + Math.floor(rnd() * 5), d = 14 + Math.floor(rnd() * 6);
+      var puesta = null, anchos = [w, 38, 30], fondos = [d, 11], i, j;
       for (i = 0; i < anchos.length && !puesta; i++) {
         for (j = 0; j < fondos.length && !puesta; j++) {
           var aw = Math.min(anchos[i], x1 - x);
@@ -266,40 +271,32 @@
       })(x, puesta.w, {
         hf: hf, d: puesta.d, teja: rnd() < (o.teja || 0.3), muro: MUROS[(rnd() * MUROS.length) | 0], danio: rnd() < (o.danio || 0)
       }, 7 + ((rnd() * 1e6) | 0));
+      E.reservar(x, yb - hf - puesta.d - 3, x + puesta.w + 6, yb + 5);
       if (o.casas) o.casas.push({ x: x, w: puesta.w, yb: yb, hf: hf, d: puesta.d });
-      x += puesta.w;
+      x += puesta.w + 9 + Math.floor(rnd() * 6);
     }
   }
-  /* El damero: manzanas con dos hileras de casas y el patio en el medio. Las calles laterales
-   * son el suelo pelado, sin filo de tinta, para que no se confundan con el camino enemigo. */
+  function huerto(E, x, y) {
+    var azar = E.rnd(), seed = 3 + ((E.rnd() * 1e6) | 0);
+    E.item(y, function (c) {
+      if (azar < 0.2) aljibe(c, x, y);
+      else arbol(c, x, y, 9 + azar * 2.5, azar < 0.6, TD.rng(seed));
+    });
+    E.reservar(x - 13, y - 28, x + 13, y + 3);
+  }
+  /* El damero: manzanas con dos hileras de casas y el patio libre en el medio. Las calles
+   * laterales son el suelo pelado, sin filo de tinta, para no confundirlas con el camino enemigo. */
   function damero(E, c, o) {
-    var rnd = E.rnd, xs = [-34, 164, 362, 560, 758, 956, 1154], ys = [52, 186, 320, 454, 588], i, j, k;
+    var xs = [-34, 164, 362, 560, 758, 956, 1154], ys = [52, 186, 320, 454, 588], i, j;
     var BW = 176, BH = 114;
+    o.huerta = true;
     for (j = 0; j < ys.length; j++) {
       for (i = 0; i < xs.length; i++) {
         var x = xs[i], y = ys[j];
         if (o.fuera && o.fuera(x + BW / 2, y + BH / 2)) continue;
         manzana(c, x, y, BW, BH);
-      }
-    }
-    for (j = 0; j < ys.length; j++) {
-      for (i = 0; i < xs.length; i++) {
-        var bx = xs[i], by = ys[j];
-        if (o.fuera && o.fuera(bx + BW / 2, by + BH / 2)) continue;
-        cuadra(E, bx, bx + BW, by + 46, o);
-        cuadra(E, bx, bx + BW, by + BH, o);
-        // en el patio: aljibe, naranjos y alguna pieza de servicio
-        for (k = 0; k < 7; k++) {
-          var px = bx + 14 + rnd() * (BW - 28), py = by + 58 + rnd() * 26, azar = rnd();
-          if (!E.libre(px - 13, py - 30, px + 13, py + 3, 30)) continue;
-          (function (px, py, azar, seed) {
-            E.item(py, function (c) {
-              if (azar < 0.18) aljibe(c, px, py);
-              else arbol(c, px, py, 9 + azar * 4, azar < 0.55, TD.rng(seed));
-            });
-          })(px, py, azar, 3 + ((rnd() * 1e6) | 0));
-          E.reservar(px - 13, py - 28, px + 13, py + 3);
-        }
+        cuadra(E, x, x + BW, y + 44, o);
+        cuadra(E, x, x + BW, y + BH, o);
       }
     }
   }
@@ -482,27 +479,53 @@
       ctx.globalAlpha = 1;
     });
   }
-  // Vecino en una azotea: medio cuerpo tras el pretil, con sombrero. Los que se mueven alzan el
-  // brazo cada tanto; el resto se pinta una sola vez (son muchos para redibujarlos todos)
-  function vecino(E, x, y, tipo, fase, mueve) {
+  // Vecino en una azotea: medio cuerpo tras el pretil, con sombrero. `alza`: 0 quieto, 1 brazo arriba
+  function figuraVecino(ctx, x, yy, tipo, alza) {
     var ropa = [AZUL, CUERO, CAL, HOJA, MADERA][tipo % 5];     // nada de rojo: se confundiría con un casaca roja
+    poli(ctx, [x - 5.5, yy, x - 4.2, yy - 9, x + 4.2, yy - 9, x + 5.5, yy], ropa[1], 1.2);
+    palo(ctx, x + 3.6, yy - 7, x + 8 + alza, yy - 5 - alza * 8, 2.2, ropa[0]);
+    if (tipo % 3 === 0) ovalo(ctx, x + 8.6 + alza, yy - 6.4 - alza * 8, 2.8, 2.8, PIEDRA[2], 1);             // piedra
+    ovalo(ctx, x, yy - 12.4, 3.9, 3.9, '#e2b388', 1.2);
+    ctx.fillStyle = INK; ctx.fillRect(x + 0.6, yy - 13.2, 1.3, 1.6);
+    if (tipo % 2) {                                                                                  // galera
+      caja(ctx, x - 3.2, yy - 21, 6.4, 6.4, NEGRO[1], 1.1); raya(ctx, [x - 5.4, yy - 15, x + 5.4, yy - 15], 2.2);
+    } else {                                                                                         // pañuelo
+      ctx.beginPath(); ctx.arc(x, yy - 13.6, 4.2, Math.PI, 0); ctx.closePath(); fill(ctx, tipo % 4 ? CAL[0] : AZUL[0], 1.1);
+    }
+  }
+  // Los que se mueven alzan el brazo cada tanto; el resto se pinta una sola vez (son muchos)
+  function vecino(E, x, y, tipo, fase, mueve) {
     function pinta(ctx, t) {
-      var alza = Math.max(0, Math.sin(t * 2.1 + fase * 9) - 0.55) * 2.2, b = Math.sin(t * 2.6 + fase * 7) * 0.6;
-      var yy = y + b;
-      poli(ctx, [x - 5.5, yy, x - 4.2, yy - 9, x + 4.2, yy - 9, x + 5.5, yy], ropa[1], 1.2);
-      palo(ctx, x + 3.6, yy - 7, x + 8 + alza, yy - 5 - alza * 8, 2.2, ropa[0]);
-      if (tipo % 3 === 0) ovalo(ctx, x + 8.6 + alza, yy - 6.4 - alza * 8, 2.8, 2.8, PIEDRA[2], 1);           // piedra
-      ovalo(ctx, x, yy - 12.4, 3.9, 3.9, '#e2b388', 1.2);
-      ctx.fillStyle = INK; ctx.fillRect(x + 0.6, yy - 13.2, 1.3, 1.6);
-      if (tipo % 2) {                                                                                  // galera
-        caja(ctx, x - 3.2, yy - 21, 6.4, 6.4, NEGRO[1], 1.1); raya(ctx, [x - 5.4, yy - 15, x + 5.4, yy - 15], 2.2);
-      } else {                                                                                         // pañuelo
-        ctx.beginPath(); ctx.arc(x, yy - 13.6, 4.2, Math.PI, 0); ctx.closePath(); fill(ctx, tipo % 4 ? CAL[0] : AZUL[0], 1.1);
-      }
+      figuraVecino(ctx, x, y + Math.sin(t * 2.6 + fase * 7) * 0.6, tipo, Math.max(0, Math.sin(t * 2.1 + fase * 9) - 0.55) * 2.2);
     }
     if (mueve) E.vivo(pinta);
     else E.item(1000, function (c) { pinta(c, fase * 20); });
   }
+  /* La azotea armada (La Defensa): casa baja junto a la calle, con su colgadura, el montón de
+   * piedras y la olla al fuego. Los vecinos y lo que tiran los dibuja js/clima.js. (x, y) es
+   * el piso de la azotea donde se paran */
+  function azoteaArmada(E, x, y) {
+    E.reservar(x - 34, y - 22, x + 40, y + 35);
+    E.item(y + 29, function (c) {
+      casa(c, x - 32, y + 29, 64, { hf: 24, d: 20, teja: false, muro: CAL }, function () { return 0.9; });
+      poli(c, [x - 13, y + 5, x + 9, y + 5, x + 9, y + 15, x - 2, y + 12, x - 13, y + 15], AZUL[1], 1.1);
+      raya(c, [x - 12, y + 9, x + 8, y + 9], 2.6, CAL[0]);
+      [[21, -3], [27, -3], [24, -7]].forEach(function (p) { ovalo(c, x + p[0], y + p[1], 3.6, 3, PIEDRA[1], 1); });
+      ovalo(c, x - 24, y - 1, 7, 2.6, '#e8702a', 0.9);                                  // brasas
+      ovalo(c, x - 24, y - 6, 6, 5, NEGRO[1], 1.2); ovalo(c, x - 24, y - 10, 5.4, 2, '#6d9ca8', 1);
+    });
+  }
+  // Fogón apagado: el cerco de piedras con los leños. De noche lo enciende js/clima.js
+  function fogon(E, x, y) {
+    E.reservar(x - 16, y - 16, x + 16, y + 10);
+    E.item(y, function (c) {
+      sombra(c, x + 2, y + 2, 14, 6);
+      ovalo(c, x, y, 12, 5.4, MADERA[2], 1.2);
+      palo(c, x - 8, y + 1, x + 7, y - 4, 2.6, MADERA[1]); palo(c, x + 8, y + 1, x - 7, y - 4, 2.6, MADERA[0]);
+      for (var i = 0; i < 7; i++) { var a = i / 7 * TAU + 0.2; ovalo(c, x + Math.cos(a) * 11.5, y + Math.sin(a) * 5.4, 2.8, 2.1, PIEDRA[1], 1); }
+    });
+  }
+
   // Cartel de pergamino con el nombre del lugar, como los del mapa de campaña
   function cartel(E, x, y, texto) {
     E.item(2000, function (c) {
@@ -681,6 +704,7 @@
     humo(E, 118, 70, 5, PIEDRA[0], 0.1); humo(E, 812, 70, 4.5, PIEDRA[0], 0.6); humo(E, 520, 470, 4.5, PIEDRA[0], 0.35);
     return {
       calle: { borde: '#8c7046', relleno: '#dcc594' }, claro: '#cdb98a',
+      cielo: 'rgba(40,56,86,0.17)',                        // encapotado: la sudestada (js/clima.js)
       despues: function (c) { charcos(c, E, [[0, 0.1, 8], [0, 0.29, -9], [0, 0.47, 7], [0, 0.73, -8], [0, 0.9, 9]]); }
     };
   }
@@ -731,6 +755,9 @@
     E.reservar(590, 434, 670, 464);
     E.item(336, function (c) { ombu(c, 910, 334, rnd); });
     E.reservar(848, 250, 972, 344);
+
+    // los fogones, apagados hasta que cae la tarde
+    (E.g.lvl.fogones || []).forEach(function (p) { fogon(E, p[0], p[1]); });
 
     // al este, la ciudad: las primeras casas y las torres a lo lejos
     E.item(250, function (c) {
@@ -786,12 +813,13 @@
     E.reservar(1010, 40, 1216, 256);
     E.reservar(944, 450, 1130, 614);
     E.item(188, function (c) { cabildo(c, 1036, 188); });
-    E.item(246, function (c) { recova(c, 1030, 246, 164); });
+    E.item(251, function (c) { recova(c, 1030, 251, 164); });
     bandera(E, 1026, 150, 40, 'es', 22, 14);
     E.item(606, function (c) { santoDomingo(c, 964, 606); });
     bandera(E, 956, 560, 52, 'es', 20, 13);
     cartel(E, 1170, 66, 'Plaza Mayor');
     cartel(E, 884, 592, 'Santo Domingo');
+    (E.g.lvl.azoteas || []).forEach(function (p) { azoteaArmada(E, p[0], p[1]); });
     // barricadas en las bocacalles: antes que las casas, así les guardan el lugar
     [[150, 392], [360, 392], [530, 262], [680, 424], [826, 110], [560, 426], [1180, 500], [152, 92], [334, 108]].forEach(function (p) {
       if (!E.libre(p[0] - 33, p[1] - 28, p[0] + 30, p[1] + 5, 28)) return;
@@ -803,7 +831,7 @@
     // vecinos y milicianos en una de cada tantas azoteas
     var k = 0, n = 0;
     casas.forEach(function (h) {
-      if (h.d < 18 || k++ % 3) return;
+      if (h.d < 14 || k++ % 3) return;
       var y = h.yb - h.hf - 4;
       vecino(E, h.x + 10 + E.rnd() * Math.max(1, h.w - 24), y, n, E.rnd(), n % 4 === 0); n++;
       if (h.w > 56) { vecino(E, h.x + h.w - 14, y, n, E.rnd(), n % 4 === 0); n++; }
@@ -822,8 +850,9 @@
     c.lineCap = 'round'; c.lineJoin = 'round';
     var r = escena(E, c);
     E.g.slots.forEach(function (sl) {                    // el descampado donde se levanta la torre
-      ovalo(c, sl.x, sl.y - 2, 47, 29, r.claro); ink(c, 1, 'rgba(95,61,29,0.45)');
-      ovalo(c, sl.x - 4, sl.y - 6, 33, 18, 'rgba(255,245,210,0.18)');
+      // el mismo centro que el cerco de piedras, y angosto para que la calle no lo muerda
+      ovalo(c, sl.x, sl.y, 40, 22, r.claro); ink(c, 1, 'rgba(95,61,29,0.45)');
+      ovalo(c, sl.x, sl.y, 33, 17.5, 'rgba(255,245,210,0.18)');
     });
     calles(c, E, r.calle);
     if (r.despues) r.despues(c);
@@ -836,6 +865,7 @@
     x.fillStyle = 'rgba(189,157,102,0.24)'; x.fillRect(0, 0, W, H);
     c.drawImage(capa, 0, 0, W, H);
     capa.width = capa.height = 0;                    // libera memoria ya (en iOS es escasa)
+    if (r.cielo) { c.fillStyle = r.cielo; c.fillRect(0, 0, W, H); }
     // viñeta de pergamino
     var gr = c.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, H);
     gr.addColorStop(0, 'rgba(60,40,15,0)'); gr.addColorStop(1, 'rgba(60,40,15,0.24)');
@@ -843,6 +873,7 @@
   }
 
   TD.Escenario = {
+    figuraVecino: figuraVecino,
     // Devuelve el fondo de la batalla, o null si el nivel no tiene escena propia
     crear: function (g) {
       var escena = ESCENAS[g.lvl.escena];
