@@ -11,7 +11,7 @@ sus variantes). El sintetizador **no se borró**: es el respaldo.
 
 ```
  https ───► js/grabado.js ───► audio/*.m4a ──► suena la grabación
-                 │ falla, tarda más de 8 s o no está guardada y no hay conexión
+                 │ falla la descarga o tarda más de 20 s
                  ▼
  file:// ─► js/audio.js ─────► sintetizador
 ```
@@ -41,10 +41,11 @@ La Resistencia usa el tema del Acto II, que es el acto de su nivel (`act: 1`).
 - **Loop sin corte:** cada M4A trae 0,25 s de más en cada punta. `union()` busca ahí el mejor punto de
   salto en cada navegador, porque cada decodificador AAC corre el audio un poco distinto. No recortar
   los archivos.
-- **Carga por acto:** al abrir se bajan el menú y los efectos (unos 2,4 MB). Cada acto y el jefe, al entrar
-  a una batalla. En memoria queda solo lo de esa pantalla.
-- **Sin conexión:** el menú y los efectos se guardan al instalar; los demás temas, la primera vez que se
-  oyen. Van en su propio caché (`MUSICA`, en `sw.js`), que no se borra con cada versión.
+- **Sin conexión, todo:** al abrir el juego por primera vez se descargan todos los sonidos (unos 11 MB), se
+  hayan escuchado o no. Primero el juego y los efectos; después la música, de a un tema (`TEMAS`, en
+  `sw.js`). Si se corta, sigue desde donde quedó al reabrir o al volver la conexión. La música tiene su
+  propio caché (`MUSICA`), que no se borra con cada versión.
+- **Memoria por acto:** descargado está todo, pero decodificado queda solo lo de la pantalla actual.
 - **Volumen:** el juego suena más fuerte que antes. Los volúmenes por efecto están en `js/audio-datos.js`.
 - **Sin AAC o con doble clic:** todo cae al sintetizador, sin avisos ni errores.
 
@@ -64,7 +65,7 @@ Los másters WAV y los samples crudos **no van al repo**, que es público.
 
 1. Regenerar con `audio-src/fuente/` (`render.py` o `efectos.py`, `creditos.py` y `empaquetar.py`).
 2. Subir `CACHE` en `sw.js`; si cambió un tema, también `MUSICA`.
-3. Un archivo nuevo se suma a `ARCHIVOS` (los temas de los actos no: se guardan solos).
+3. Un archivo nuevo se suma a `ARCHIVOS` (efectos) o a `TEMAS` (música).
 4. `node scripts/build.js` avisa si falta alguno.
 
 Dos fuentes son CC BY 4.0 y **obligan a mostrar el crédito**: está en Ajustes → Créditos. No sacarlo mientras

@@ -3,8 +3,8 @@
  *
  * audio.js manda (qué suena, volúmenes, pausa) y este módulo reproduce.
  * Si acá no hay grabación lista, audio.js usa su sintetizador: abriendo
- * index.html con doble clic (file:// no deja leer archivos), sin conexión
- * o si una descarga falla.
+ * index.html con doble clic (file:// no deja leer archivos) o si una
+ * descarga falla. Sin conexión suenan las grabaciones: sw.js las guarda todas.
  *
  *   efectos ─► R.sfx ──────────────┐
  *   música  ─► R.mus ─► R.filtro ──┴► limitador ─► salida
@@ -18,7 +18,7 @@
   var TD = window.TD, DATOS = TD.SONIDOS;
   var MUSICA = 0.5;           // la música, 6 dB debajo de los efectos
   var COLCHON = 0.5;          // s que cada tema trae de más, repartidos en las dos puntas (ver `union`)
-  var ESPERA = 8000;          // ms de silencio que se toleran antes de arrancar con el sintetizador
+  var ESPERA = 20000;         // ms de silencio que se toleran antes de arrancar con el sintetizador
   var REINTENTO = 30000;      // ms hasta volver a probar una descarga que falló
 
   var R = { on: false, ctx: null, sfx: null, mus: null, filtro: null, avisar: null };
@@ -99,7 +99,8 @@
   function cargarTema(id) {
     var t = temas[id];
     if (t && (t.lista || !t.falla || Date.now() - t.falla < REINTENTO)) return;
-    t = temas[id] = { bufs: null, ini: 0, lista: false, falla: 0, tarde: false };
+    // en un reintento sigue el sintetizador hasta que la grabación esté lista
+    t = temas[id] = { bufs: null, ini: 0, lista: false, falla: 0, tarde: !!t };
     var reloj = window.setTimeout(function () { if (temas[id] === t && !t.lista) { t.tarde = true; R.avisar(); } }, ESPERA);
     Promise.all(DATOS.musica[id].capas.map(function (c) { return decodificar('musica/' + c); })).then(function (bs) {
       window.clearTimeout(reloj);
@@ -108,7 +109,9 @@
       R.avisar();
     }).catch(function () {
       window.clearTimeout(reloj);
-      if (temas[id] === t) { t.falla = Date.now(); R.avisar(); }
+      if (temas[id] !== t) return;
+      t.falla = Date.now(); R.avisar();
+      window.setTimeout(function () { if (temas[id] === t) R.avisar(); }, REINTENTO + 100);
     });
   }
 

@@ -54,6 +54,13 @@ for (const [n, e] of Object.entries(td.SONIDOS.efectos)) {
     else sonidos.push('efectos/' + n);
 }
 faltan = sonidos.filter(s => !fs.existsSync(path.join(SALIDA, 'audio', s + '.m4a')));
+// …y toda la música tiene que estar en TEMAS (sw.js), o no sonaría sin conexión
+const temas = (sw.match(/var TEMAS = \[([\s\S]*?)\];/) || ['', ''])[1];
+const sinGuardar = sonidos.filter(s => s.startsWith('musica/') ? !temas.includes("'audio/" + s + ".m4a'") : !bloque[1].includes("'audio/" + s + ".m4a'"));
+if (sinGuardar.length) {
+    console.error('ERROR: el sw.js no guarda para jugar sin conexión: ' + sinGuardar.join(', '));
+    process.exit(1);
+}
 const wav = fs.readdirSync(path.join(SALIDA, 'audio'), { recursive: true }).filter(f => /\.wav$/i.test(f));
 if (faltan.length || wav.length) {
     console.error('ERROR en audio/. Faltan: ' + (faltan.join(', ') || 'ninguno') + '. WAV de más: ' + (wav.join(', ') || 'ninguno'));

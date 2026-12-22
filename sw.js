@@ -12,9 +12,21 @@
 
 var CACHE = 'patria-en-armas-v28';
 
-// La música va aparte: pesa, así que se guarda recién cuando se escucha, y no se vuelve a bajar con
-// cada versión. Si cambia un tema sin cambiar de nombre, subí este número.
+// La música va aparte para no volver a bajarla con cada versión. Se descarga TODA al abrir el juego
+// por primera vez, se haya escuchado o no: tiene que sonar sin conexión. Si cambia un tema sin cambiar
+// de nombre, subí este número.
 var MUSICA = 'patria-en-armas-musica-v1';
+
+var TEMAS = [
+  'audio/musica/menu.m4a',
+  'audio/musica/acto1-calma.m4a',
+  'audio/musica/acto1-oleada.m4a',
+  'audio/musica/jefe.m4a',
+  'audio/musica/acto2-calma.m4a',
+  'audio/musica/acto2-oleada.m4a',
+  'audio/musica/acto3-calma.m4a',
+  'audio/musica/acto3-oleada.m4a'
+];
 
 var ARCHIVOS = [
   './',
@@ -84,7 +96,6 @@ var ARCHIVOS = [
   'img/jefe7.png',
   'img/jefe8.png',
   'img/jefe10.png',
-  'audio/musica/menu.m4a',
   'audio/efectos/ability.m4a',
   'audio/efectos/alarm.m4a',
   'audio/efectos/bola-1.m4a',
@@ -166,6 +177,24 @@ self.addEventListener('activate', function (ev) {
       })
       .then(function () { return self.clients.claim(); })
   );
+});
+
+// Baja los temas que falten, de a uno. No va en la instalación para no demorarla ni hacerla fallar por
+// un corte: la página lo pide cada vez que se abre o vuelve la conexión, y sigue desde donde quedó.
+var bajando = null;
+function completar() {
+  if (!bajando) {
+    bajando = caches.open(MUSICA).then(function (c) {
+      return TEMAS.reduce(function (antes, f) {
+        return antes.then(function () { return c.match(f); }).then(function (hit) { return hit || c.add(f); });
+      }, Promise.resolve());
+    }).catch(function () { /* se reintenta la próxima vez */ }).then(function () { bajando = null; });
+  }
+  return bajando;
+}
+
+self.addEventListener('message', function (ev) {
+  if (ev.data === 'completar-musica') ev.waitUntil(completar());
 });
 
 self.addEventListener('fetch', function (ev) {
