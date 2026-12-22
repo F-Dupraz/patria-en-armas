@@ -25,6 +25,7 @@
   TD.Rig = R;
   var TAU = Math.PI * 2, HALF = Math.PI / 2, DEG = Math.PI / 180;
   var SHEETS = {};
+  R.hojas = 0;                           // cuántas imágenes ya cargaron
 
   function lerp(a, b, k) { return a + (b - a) * k; }
   function ease(k) { return k <= 0 ? 0 : (k >= 1 ? 1 : k * k * (3 - 2 * k)); }
@@ -53,7 +54,7 @@
     [def.img, def.retrato].forEach(function (url) {
       if (!url) return;
       var im = new Image();
-      im.onload = function () { addSheet(list, im, def); };
+      im.onload = function () { addSheet(list, im, def); R.hojas++; };
       im.src = url;
     });
   }
@@ -720,9 +721,49 @@
    * pose se redondea a cuadros fijos, cada cuadro se arma una sola vez y después es un único
    * drawImage. Héroes y caídos se dibujan siempre pieza por pieza, y los jinetes también salvo
    * que su rig declare `box` (la caja del cuadro, en u). */
-  var CUADROS = new Map(), pixeles = 0, TOPE = 16e6;              // ~64 MB, se van los más viejos
+  var CUADROS = new Map(), pixeles = 0, TOPE = 16e6;              // ~64 MB, se van los menos usados
   var BOX = { x: -48, y: -80, w: 96, h: 102 };                    // u: entra el arma en alto, al frente y abajo
   var QO = {}, QM = {};
+  /* La caja entra cualquier pose, así que en cada una sobra casi todo, y los píxeles transparentes
+   * también ocupan lugar. Antes de crear el cuadro se hace una pasada en seco: REGLA recibe las
+   * mismas llamadas que un lienzo, no pinta y anota hasta dónde llega el dibujo. (Leer los píxeles
+   * no se puede: abriendo el juego con doble clic, el navegador lo bloquea.) */
+  var REGLA = (function () {
+    var r = { lineWidth: 1, globalAlpha: 1 }, m, pila, x0, y0, x1, y1, tx0, ty0, tx1, ty1;
+    function pto(x, y) {
+      var X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5];
+      if (X < tx0) tx0 = X; if (X > tx1) tx1 = X; if (Y < ty0) ty0 = Y; if (Y > ty1) ty1 = Y;
+    }
+    function suma(e) {
+      if (tx0 - e < x0) x0 = tx0 - e; if (tx1 + e > x1) x1 = tx1 + e; if (ty0 - e < y0) y0 = ty0 - e; if (ty1 + e > y1) y1 = ty1 + e;
+    }
+    function nada() {}
+    r.nueva = function () { m = [1, 0, 0, 1, 0, 0]; pila = []; x0 = y0 = Infinity; x1 = y1 = -Infinity; r.beginPath(); };
+    r.caja = function () { return [x0, y0, x1, y1]; };
+    r.save = function () { pila.push(m.slice()); };
+    r.restore = function () { m = pila.pop(); };
+    r.translate = function (x, y) { m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; };
+    r.scale = function (x, y) { m[0] *= x; m[1] *= x; m[2] *= y; m[3] *= y; };
+    r.rotate = function (a) {
+      var c = Math.cos(a), s = Math.sin(a), p = m[0], q = m[1];
+      m[0] = p * c + m[2] * s; m[1] = q * c + m[3] * s; m[2] = m[2] * c - p * s; m[3] = m[3] * c - q * s;
+    };
+    r.beginPath = function () { tx0 = ty0 = Infinity; tx1 = ty1 = -Infinity; };
+    r.moveTo = r.lineTo = pto;
+    r.quadraticCurveTo = function (a, b, x, y) { pto(a, b); pto(x, y); };
+    r.ellipse = function (x, y, a, b) { pto(x - a, y - b); pto(x + a, y - b); pto(x - a, y + b); pto(x + a, y + b); };
+    r.arc = function (x, y, a) { r.ellipse(x, y, a, a); };
+    r.closePath = nada;
+    r.fill = function () { suma(0); };
+    // medio grosor, con la escala más grande (hay piezas achicadas y espejadas)
+    r.stroke = function () { suma(r.lineWidth / 2 * Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3]))); };
+    r.drawImage = function (i, sx, sy, sw, sh, x, y, w, h) { r.beginPath(); pto(x, y); pto(x + w, y); pto(x, y + h); pto(x + w, y + h); suma(0); };
+    return r;
+  })();
+  function posar(o, m, v) {
+    if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
+    else if (v) drawFront(o, m, v); else drawSide(o, m);
+  }
   function step(v, n) { return Math.round(v * n) / n; }
   function up(v, n) { return Math.ceil(v * n) / n; }              // lo que empezó no vuelve a cero
   function frame(o, m, v, res, gear) {
@@ -745,16 +786,26 @@
     QO.noHat = !!o.noHat; QO.down = false; QO.flag = o.flag || null;
     var key = [o.rig, gear ? gear.join('') : '', pano ? pano.colors[0] + pano.cloth[0] : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
       QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload, QO.ram, QO.ramA, QO.burn].join();
-    var cv = CUADROS.get(key);
-    if (cv) return cv;
-    cv = document.createElement('canvas');
-    cv.width = Math.ceil(B.w * res); cv.height = Math.ceil(B.h * res);
-    var x = cv.getContext('2d'), fuera = ctx;
-    x.setTransform(res, 0, 0, res, -B.x * res, -B.y * res);
-    ctx = x;
+    var q = CUADROS.get(key);
+    if (q) {
+      // con el caché cargado se van los que hace más que no se usan, no los más viejos
+      if (pixeles > TOPE / 2) { CUADROS.delete(key); CUADROS.set(key, q); }
+      return q;
+    }
+    var fuera = ctx, W = Math.ceil(B.w * res), H = Math.ceil(B.h * res), c, x, x0, y0, x1, y1;
     solve(QO, QM, !v);
-    if (CH.horse) { if (v) mountFront(QO, QM, v); else mountSide(QO, QM); }
-    else if (v) drawFront(QO, QM, v); else drawSide(QO, QM);
+    ctx = REGLA; REGLA.nueva();
+    posar(QO, QM, v);
+    c = REGLA.caja();
+    // en píxeles de la caja entera, con dos de aire para el suavizado
+    x0 = TD.clamp(Math.floor((c[0] - B.x) * res) - 2, 0, W - 1); y0 = TD.clamp(Math.floor((c[1] - B.y) * res) - 2, 0, H - 1);
+    x1 = TD.clamp(Math.ceil((c[2] - B.x) * res) + 2, x0 + 1, W); y1 = TD.clamp(Math.ceil((c[3] - B.y) * res) + 2, y0 + 1, H);
+    var cv = document.createElement('canvas');
+    cv.width = x1 - x0; cv.height = y1 - y0;
+    x = cv.getContext('2d');
+    x.setTransform(res, 0, 0, res, -B.x * res - x0, -B.y * res - y0);
+    ctx = x;
+    posar(QO, QM, v);
     if (QO.burn) {                                              // tinte cálido, horneado en el cuadro
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.globalCompositeOperation = 'source-atop';
@@ -762,13 +813,15 @@
       x.fillRect(0, 0, cv.width, cv.height);
     }
     ctx = fuera;
-    CUADROS.set(key, cv);
+    // dónde va el recorte, en u
+    q = { cv: cv, x: B.x + x0 * B.w / W, y: B.y + y0 * B.h / H, w: cv.width * B.w / W, h: cv.height * B.h / H };
+    CUADROS.set(key, q);
     pixeles += cv.width * cv.height;
     if (pixeles > TOPE) {
       var it = CUADROS.keys(), k;
-      while (pixeles > TOPE * 0.75) { k = it.next().value; var c0 = CUADROS.get(k); pixeles -= c0.width * c0.height; CUADROS.delete(k); }
+      while (pixeles > TOPE * 0.75) { k = it.next().value; var c0 = CUADROS.get(k).cv; pixeles -= c0.width * c0.height; CUADROS.delete(k); }
     }
-    return cv;
+    return q;
   }
 
   // Dibuja la unidad con los pies en (x, y). Devuelve false si todavía no hay imagen.
@@ -793,9 +846,8 @@
       kx *= lerp(g, 1, 0.5) * (2 - g); ky *= g;
     }
     c.scale((v ? 1 : f) * s * fw * kx, s * ky);
-    if (cuadro) { var B = CH.box || BOX; c.drawImage(cuadro, B.x, B.y, B.w, B.h); }
-    else if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
-    else if (v) drawFront(o, m, v); else drawSide(o, m);
+    if (cuadro) c.drawImage(cuadro.cv, cuadro.x, cuadro.y, cuadro.w, cuadro.h);
+    else posar(o, m, v);
     c.restore();
     return true;
   };
