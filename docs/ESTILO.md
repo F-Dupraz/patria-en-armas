@@ -305,6 +305,9 @@ Reglas:
 - En las azoteas, **nada de rojo**: se confundiría con un casaca roja.
 - En los niveles con escena el solar es un cerco de piedras (`solar`, en `js/art.js`) con banderín
   azul y rojo en el Acto I, celeste y blanco en el Acto II.
+- Los paños de cultivo quedan limpios: ni árboles sueltos ni banderas encima (solo su propio
+  cultivo, como la viña).
+- Un arroyo que viene del horizonte arranca en punta y se ensancha (`nace`, en `arroyo`).
 - Las montañas van en el borde de arriba, fuera del área de juego, con su piedemonte (`pie`) para
   que no queden como calcomanías.
 - Carteles de pergamino como los del mapa de campaña, pocos y lejos de los solares.

@@ -90,10 +90,12 @@
     poli(c, q, NIEVE[0]);
   }
   // Arroyo o acequia: orillas con filo, agua y un brillo que corre
-  function arroyo(E, c, pts, w) {
+  // `nace`: viene del horizonte, así que arranca en punta y se ensancha al acercarse
+  function arroyo(E, c, pts, w, nace) {
     var lisos = TD.smooth(pts, 10), plano = [];
     lisos.forEach(function (p) { plano.push(p[0], p[1]); });
-    raya(c, plano, w + 5, MADERA[2]); raya(c, plano, w + 2.6, BOLSA[2]); raya(c, plano, w, AGUA[0]); raya(c, plano, w * 0.45, AGUA[1]);
+    if (nace) lejano(c, lisos, w);
+    else { raya(c, plano, w + 5, MADERA[2]); raya(c, plano, w + 2.6, BOLSA[2]); raya(c, plano, w, AGUA[0]); raya(c, plano, w * 0.45, AGUA[1]); }
     var path = new TD.Path(lisos, true), tmp = {};
     pts.forEach(function (p) { E.reservar(p[0] - w, p[1] - w, p[0] + w, p[1] + w); });
     E.vivo(function (ctx, t) {
@@ -104,6 +106,23 @@
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(p.ang) * 9, p.y + Math.sin(p.ang) * 9); ctx.stroke();
       }
     });
+  }
+  // El mismo arroyo en perspectiva: cada capa es una cinta que crece desde un hilo
+  function lejano(c, pts, w) {
+    var largo = [0], i;
+    for (i = 1; i < pts.length; i++) largo.push(largo[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    function cinta(ancho, col) {
+      var izq = [], der = [], i, a, b, ang, r;
+      for (i = 0; i < pts.length; i++) {
+        a = pts[Math.max(0, i - 1)]; b = pts[Math.min(pts.length - 1, i + 1)];
+        ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        r = ancho / 2 * Math.min(1, 0.08 + largo[i] / 150);
+        izq.push(pts[i][0] - Math.sin(ang) * r, pts[i][1] + Math.cos(ang) * r);
+        der.unshift(pts[i][0] + Math.sin(ang) * r, pts[i][1] - Math.cos(ang) * r);
+      }
+      poli(c, izq.concat(der), col);
+    }
+    cinta(w + 5, MADERA[2]); cinta(w + 2.6, BOLSA[2]); cinta(w, AGUA[0]); cinta(w * 0.45, AGUA[1]);
   }
   // Sembradío: un paño de tierra con sus surcos
   function sembradio(c, x, y, w, h, tono) {
@@ -415,7 +434,8 @@
     cordillera(c, E, 134, 36, 84, CERRO, false, 960, 1060);
     pie(c, E, 138, '#b4ab9a');
     E.reservar(0, 0, W, 144);
-    arroyo(E, c, [[136, 128], [92, 190], [108, 262], [70, 330], [76, 400], [30, 440], [-20, 448]], 11);
+    // nace al pie de la cordillera, justo en la línea del horizonte
+    arroyo(E, c, [[124, 131], [112, 152], [92, 190], [108, 262], [70, 330], [76, 400], [30, 440], [-20, 448]], 11, true);
     // peñascos a los costados del sendero
     [[80, 262, 34], [560, 190, 38], [884, 212, 44], [1222, 330, 52], [1180, 592, 60], [520, 596, 40], [262, 292, 26], [1010, 600, 30]].forEach(function (m, i) {
       var x = m[0], y = m[1], r = m[2];
@@ -524,7 +544,8 @@
     [[120, 134, 160, 24, LOMAV], [530, 138, 170, 40, LOMA], [770, 140, 120, 30, LOMA], [950, 132, 150, 20, LOMAV]].forEach(function (l) { loma(c, l[0], l[1], l[2], l[3], l[4]); });
     E.reservar(0, 0, W, 130);
     // chacras y viñas: los paños de cultivo del llano
-    [[16, 250, 150, 92, 0], [16, 356, 150, 84, 2], [356, 148, 170, 74, 1], [850, 150, 150, 90, 2], [380, 506, 200, 90, 1], [600, 524, 180, 80, 0], [1150, 260, 128, 100, 1]].forEach(function (p) {
+    var panos = [[16, 250, 150, 92, 0], [16, 356, 150, 84, 2], [356, 148, 170, 74, 1], [850, 150, 150, 90, 2], [380, 506, 200, 90, 1], [600, 524, 180, 80, 0], [1150, 260, 128, 66, 1]];
+    panos.forEach(function (p) {
       sembradio(c, p[0], p[1], p[2], p[3], p[4]);
     });
     arroyo(E, c, [[175, 244], [174, 330], [176, 444], [120, 462], [-20, 470]], 8);
@@ -546,7 +567,6 @@
     K.humo(E, 1110, 152, 4, PIEDRA[0], 0.4);
     K.cartel(E, 530, 148, 'Los Cerrillos');
     K.cartel(E, 1192, 600, 'A Santiago →');
-    K.bandera(E, 660, 560, 52, D.natFlag(), 24, 15);
     // las hileras de álamos, a lo largo de las acequias y los linderos
     [[132, 248, 4, 17, 0], [360, 144, 8, 22, 0], [848, 148, 7, 24, 0], [612, 516, 8, 22, 0], [1152, 372, 5, 24, 0]].forEach(function (f) {
       for (var i = 0; i < f[2]; i++) {
@@ -561,6 +581,8 @@
     caballo(E, 220, 372, 1, 0, 0.2); caballo(E, 960, 210, -1, 1, 0.65);
     E.reservar(198, 334, 248, 376); E.reservar(936, 172, 988, 214);
     carancho(E, 300, 92, 60, 0.5); carancho(E, 880, 96, 70, 2.8);
+    // los paños quedan limpios: ni árboles sueltos encima (los álamos son el lindero)
+    panos.forEach(function (p) { E.reservar(p[0], p[1], p[0] + p[2], p[1] + p[3]); });
     sembrar(E, 70, [15, 34, 15], function (c, x, y, k, rnd) { if (k < 0.45) espino(c, x, y, 9 + k * 9); else K.arbol(c, x, y, 9 + k * 5, false, rnd); });
     hierbas(E, c, 430, ['#7d9146', '#8f9a4e', '#b89a4e']);
     return { calle: { borde: '#8c7046', relleno: '#d2b47c', piedra: 200 }, claro: '#c9a36b' };
