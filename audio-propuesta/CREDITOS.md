@@ -5,18 +5,22 @@ mezcladas; **los samples crudos no están en el repo**. Todas las licencias perm
 
 | Fuente | Autoría | Licencia | Samples | Origen |
 |---|---|---|---|---|
-| VSCO 2 Community Edition | Versilian Studios: Sam Gossner y Simon Dalzell (Ivy Audio) | CC0 1.0 | 313 | https://github.com/sgossner/VSCO-2-CE |
+| Bombo Leguero 122 Bpm.wav (bombo legüero) | CarlosCarty (Freesound) | **CC BY 4.0 (crédito obligatorio)** | 13 | https://freesound.org/s/451314/ |
+| VSCO 2 Community Edition | Versilian Studios: Sam Gossner y Simon Dalzell (Ivy Audio) | CC0 1.0 | 305 | https://github.com/sgossner/VSCO-2-CE |
 | Versilian Community Sample Library (VCSL) | Versilian Studios | CC0 1.0 | 52 | https://github.com/sgossner/VCSL |
 | Meta Nylon Guitar (guitarra criolla) | Meta Platforms, Inc. | CC0 1.0 | 162 | https://github.com/facebookincubator/meta-open-sound |
 | Oculus Audio Pack 01 | Oculus VR, LLC | **CC BY 4.0 (crédito obligatorio)** | 10 | https://github.com/facebookincubator/meta-open-sound |
 | Kenney: Impact Sounds, RPG Audio y Casino Audio | Kenney (kenney.nl) | CC0 1.0 | 33 | https://kenney.nl |
 | Micro Pack: Organic Wooshes | Ben Burnes (Abstraction) | CC0 1.0 | 7 | https://abstractionmusic.com |
-| Packs «CC0 SFX» (disparos, golpes, agua, criaturas, monedas) | rubberduck (OpenGameArt) (*) | CC0 1.0 | 51 | https://github.com/lavenderdotpet/cc0-public-domain-sounds |
+| Packs «CC0 SFX» (disparos, golpes, agua, criaturas, monedas) | rubberduck (OpenGameArt) | CC0 1.0 | 51 | https://opengameart.org/users/rubberduck |
 
 ## Texto que hay que mostrar con el juego
 
-Lo exige la licencia de un solo pack, usado en: `die`, `slash`.
+Lo exigen dos licencias CC BY 4.0: la del bombo (música y varios efectos) y la de un pack usado en `die` y `slash`.
 
+> «Bombo Leguero 122 Bpm.wav» by CarlosCarty (https://freesound.org/s/451314/), licensed under CC BY 4.0
+> (https://creativecommons.org/licenses/by/4.0/). Modified: sliced into single hits, pitched, layered, filtered and mixed.
+>
 > «Oculus Audio Pack 01» by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
 > licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Files renamed to the UCS naming convention;
 > OGG previews transcoded from the original WAVs. Modified: trimmed, pitched, filtered and mixed.
@@ -25,16 +29,35 @@ El resto es CC0: no obliga a nada, pero Versilian Studios, Kenney y Ben Burnes a
 
 ## Aclaraciones
 
-- **Bombo legüero:** no hay uno grabado. Suena un tambor étnico grande (`EthnicLarge`, VSCO 2 CE), tocado con
-  maza, palos y aro. Es una grabación real de otro instrumento, no un sintetizador.
+- **Bombo legüero:** es real, según su autor. Sale de la escucha previa en alta calidad de Freesound (OGG), porque el WAV
+  original pide una cuenta. El loop trae cuatro golpes distintos; las variantes son esas tomas apenas movidas de afinación.
+- `pause` y `resume` usan otro tambor grabado (`EthnicLarge`, VSCO 2 CE).
 - **Criolla:** es una guitarra clásica de cuerdas de nailon.
-- **(*)** La licencia CC0 y los nombres de estos packs salen del repositorio que los reúne. La autoría de rubberduck es por el
-  nombre de los packs: no se pudo abrir la página original de OpenGameArt para confirmarla.
+- Los packs de rubberduck, Kenney y Ben Burnes se bajaron de https://github.com/lavenderdotpet/cc0-public-domain-sounds; la
+  licencia de los de rubberduck se confirmó en sus páginas de OpenGameArt.
 - La reverberación es una respuesta de sala calculada por código: no usa grabaciones de terceros.
 
 ## Cada sample
 
 `♪` = tema musical; sin nota = efecto.
+
+### Bombo Leguero 122 Bpm.wav (bombo legüero) · CC BY 4.0 (crédito obligatorio)
+
+| Archivo | Dónde suena |
+|---|---|
+| `bombo/aro_1.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/aro_2.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/aro_3.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/aro_4.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_1_1.wav` | ♪acto2-calma, ♪menu |
+| `bombo/bombo_1_2.wav` | ♪acto2-calma, ♪menu |
+| `bombo/bombo_1_3.wav` | ♪acto2-calma, ♪menu |
+| `bombo/bombo_2_1.wav` | lose, ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_2_2.wav` | lose, ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_2_3.wav` | lose, ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_3_1.wav` | ability, boss, life, lose, wave, waveclear, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_3_2.wav` | boss, life, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `bombo/bombo_3_3.wav` | boss, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
 
 ### VSCO 2 Community Edition · CC0 1.0
 
@@ -311,16 +334,8 @@ El resto es CC0: no obliga a nada, pero Versilian Studios, Kenney y Ben Burnes a
 | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav` | ♪acto3-oleada |
 | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav` | ♪acto1-oleada, ♪acto2-oleada, ♪acto3-oleada, ♪jefe |
 | `Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav` | ♪acto1-oleada, ♪acto2-calma, ♪acto2-oleada, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_1.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_2.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_3.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_f_1.wav` | ability, boss, life, lose, wave, waveclear, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_ff_1.wav` | boss, life, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_ff_2.wav` | boss, win, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_mf_1.wav` | lose, pause, resume, ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_pp_1.wav` | pause, resume, ♪acto2-calma, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/sticks/EthnicLargeSticks_hit_mf_1.wav` | lose, ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `VSCO 1 Percussion/drums/other/ethnic/giant/sticks/EthnicLargeSticks_hit_p_1.wav` | ♪acto2-calma, ♪menu |
+| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_mf_1.wav` | pause, resume |
+| `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_pp_1.wav` | pause, resume |
 | `Woodwinds/Bassoon/vib/PSBassoon_A2_v2_1.wav` | lose, ♪acto3-calma |
 | `Woodwinds/Bassoon/vib/PSBassoon_A3_v2_1.wav` | ♪acto3-calma |
 | `Woodwinds/Bassoon/vib/PSBassoon_C3_v2_1.wav` | ♪acto3-calma |

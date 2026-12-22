@@ -19,7 +19,7 @@ BASE = {
     'trompeta': dict(pan=.24, sala=-9, hp=170, eq=[H(6000, -1)]), 'trompeta_s': dict(pan=.24, sala=-9, hp=170),
     'trombon': dict(pan=.34, sala=-9, hp=60), 'trombon_s': dict(pan=.34, sala=-10, hp=60), 'tuba': dict(pan=.1, sala=-12, hp=35), 'tuba_s': dict(pan=.1, sala=-12, hp=35),
     'timbal': dict(pan=-.05, sala=-10, hp=45),
-    'bombo': dict(pan=0, sala=-15, hp=38, eq=[S_(85, 4), P(400, -2, 1)]), 'aro': dict(pan=.14, sala=-13, hp=300, eq=[H(6000, -3)]),
+    'bombo': dict(pan=0, sala=-13, hp=38, eq=[P(2500, 2, .8)]), 'aro': dict(pan=.14, sala=-13, hp=300, eq=[H(6000, -3)]),
     'caja': dict(pan=-.14, sala=-12, hp=130, eq=[P(400, -2, 1), H(5000, 3)]), 'cuerda': dict(pan=-.1, sala=-13, hp=110, eq=[P(3500, 4, .7)]),
     'tambor': dict(pan=.18, sala=-13, hp=60, eq=[P(2500, 3, .8)]), 'marcha': dict(pan=.03, sala=-13, hp=38, eq=[P(2000, 3, .8)]),
     'gran': dict(pan=0, sala=-12, hp=30), 'tom': dict(pan=.2, sala=-12, hp=60), 'platos': dict(pan=.05, sala=-10, hp=250),

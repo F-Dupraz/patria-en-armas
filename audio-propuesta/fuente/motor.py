@@ -21,15 +21,14 @@ _T = {'1': 41.7, '2': 46.6, '3': 49.4, '4': 51.9, '5': 61.1 - 7.1}
 for r in IDX['timbal']:
     r['midi'] = _T[os.path.basename(r['ruta'])[7]]
 
+BL = 'freesound/bombo/'
 G = VS + 'VSCO 1 Percussion/drums/other/ethnic/giant/'
 P3 = STR + 'Legacy Snares/drum3_marching/snare3_'
 RS = STR + 'Snare Drum, Rope Tension/'
 # percusión: nombre -> capas de suave a fuerte; cada capa es una lista de archivos que rotan
 PERC = {
-    'bombo':    [[G + 'mallet/EthnicLargeMallet_hit_pp_1.wav', G + 'sticks/EthnicLargeSticks_hit_p_1.wav'],
-                 [G + 'mallet/EthnicLargeMallet_hit_mf_1.wav', G + 'sticks/EthnicLargeSticks_hit_mf_1.wav'],
-                 [G + 'mallet/EthnicLargeMallet_hit_f_1.wav', G + 'mallet/EthnicLargeMallet_hit_ff_1.wav', G + 'mallet/EthnicLargeMallet_hit_ff_2.wav']],
-    'aro':      [[G + 'EthnicLargeStick_rimshot_1.wav', G + 'EthnicLargeStick_rimshot_2.wav', G + 'EthnicLargeStick_rimshot_3.wav']],
+    'bombo':    [[BL + 'bombo_%d_%d.wav' % (v, r) for r in (1, 2, 3)] for v in (1, 2, 3)],      # bombo legüero: ver bombo.py
+    'aro':      [[BL + 'aro_%d.wav' % r for r in (1, 2, 3, 4)]],
     'caja':     [[P3 + 'p_rr%d.wav' % i for i in (1, 2, 3, 4)] + [P3 + 'pp_rr1.wav'], [P3 + 'mp_rr1.wav', P3 + 'p_rr2.wav'],
                  [P3 + 'f_rr1.wav', P3 + 'f_rr2.wav'], [P3 + 'fff_rr1.wav', P3 + 'f_rr2.wav']],
     'cuerda':   [[RS + 'Hi/RopeSnare_hi_sn_Main_vl2_rr1.wav', RS + 'Hi/RopeSnare_hi_sn_Main_vl2_rr2.wav'],

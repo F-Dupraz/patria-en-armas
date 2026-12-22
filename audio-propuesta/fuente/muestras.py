@@ -3,6 +3,7 @@
 Los samples NO están en el repo. BANCO apunta a la carpeta que contiene los clones de:
   sgossner/vsco-2-ce, sgossner/vcsl, facebookincubator/meta-open-sound,
   lavenderdotpet/cc0-public-domain-sounds
+y freesound/451314_197130.ogg (bombo legüero, ver bombo.py)
 """
 import glob, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
