@@ -1,8 +1,8 @@
-"""Arma reproductor.html en un solo archivo (sirve con doble clic). Uso: reproductor.py DESTINO"""
+"""Arma reproductor.html en un solo archivo (sirve con doble clic). Uso: reproductor.py"""
 import base64, glob, json, os, sys
 
-aca = os.path.dirname(os.path.abspath(__file__)); sal = sys.argv[1]
-D = json.load(open(sal + '/manifiesto.json'))
+aca = os.path.dirname(os.path.abspath(__file__)); src = os.path.dirname(aca); raiz = os.path.dirname(src)
+D = json.load(open(src + '/manifiesto.json'))
 D['gananciaMusica'] = -6      # nivel propuesto de la música respecto de los efectos (dB)
 D['difBatalla'] = 7.5           # el motor actual, música y efectos juntos, llevado a la sonoridad del nuevo
 # lufs: lo medido del tema actual que ocupa ese lugar
@@ -45,8 +45,8 @@ star|estrellas del resultado (1, 2 y 3)
 win|victoria
 lose|derrota'''.split('\n')]
 assert sorted(o[0] for o in D['orden']) == sorted(D['efectos'])
-b64 = ',\n'.join('%s:"%s"' % (json.dumps(os.path.relpath(f, sal)), base64.b64encode(open(f, 'rb').read()).decode()) for f in sorted(glob.glob(sal + '/*/*.m4a')))
+b64 = ',\n'.join('%s:"%s"' % (json.dumps('/'.join(f.split('/')[-2:])), base64.b64encode(open(f, 'rb').read()).decode()) for f in sorted(glob.glob(raiz + '/audio/*/*.m4a') + glob.glob(src + '/comparacion/*.m4a')))
 h = open(aca + '/reproductor.html').read()
-motor = open(os.path.join(aca, '../../js/audio.js')).read(); assert '</script' not in motor
+motor = open(raiz + '/js/audio.js').read(); assert '</script' not in motor
 h = h.replace('/*MOTOR*/', motor).replace('/*DATOS*/', json.dumps(D, ensure_ascii=False)).replace('/*AUDIO*/', b64)
-open(sal + '/reproductor.html', 'w').write(h); print('reproductor.html: %.1f MB' % (len(h.encode()) / 1e6))
+open(src + '/reproductor.html', 'w').write(h); print('reproductor.html: %.1f MB' % (len(h.encode()) / 1e6))

@@ -1,6 +1,10 @@
 /* ============================================================
- * audio.js — efectos y música sintetizados con WebAudio
- * (sin archivos externos; si el navegador no lo soporta, calla)
+ * audio.js — sonido del juego: qué suena, volúmenes y desbloqueo,
+ * más los efectos y la música sintetizados con WebAudio.
+ *
+ * Primero se intenta con las grabaciones (grabado.js). Lo de acá abajo
+ * suena cuando no se pueden usar: con doble clic (file://), sin conexión
+ * o mientras cargan. Si el navegador no soporta WebAudio, calla.
  *
  * Rutas de señal:
  *   efectos ─► A.sfx ───────────────┐
@@ -17,15 +21,19 @@
   var A = {
     ctx: null, on: true, music: true,
     master: null, sfx: null, musBus: null, musFilter: null, noiseBuf: null,
-    last: {}, want: null, sfxVol: 1, musVol: 1
+    last: {}, want: null, act: 0, sfxVol: 1, musVol: 1
   };
   TD.Audio = A;
+  var G = TD.Grabado || null;  // grabaciones; sin ese módulo suena todo sintetizado
 
   var MUSIC_VOL = 0.42;        // nivel de la música respecto de los efectos
   var M = { cur: null, timer: null, lvl: 0, downAt: 0, muffled: false };
 
   // Los volúmenes (0-1) se aplican al cuadrado: el oído percibe mejor ese reparto.
   function musLevel() { return MUSIC_VOL * A.musVol * A.musVol * (M.muffled ? 0.6 : 1); }
+
+  function recVol(suave) { if (G) G.volumenes(A.sfxVol, A.musVol, M.muffled, suave); }
+  if (G) G.avisar = function () { applyTrack(); };      // una grabación llegó, falló o se demora
 
   /* ---------- arranque ---------- */
 
@@ -46,6 +54,7 @@
     var d = buf.getChannelData(0), i;
     for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     A.noiseBuf = buf;
+    if (G) { G.build(ctx); recVol(); }
   };
 
   // Reanuda el contexto si quedó frenado. iOS agrega el estado «interrupted» (llamada,
@@ -72,6 +81,7 @@
           else { wake(); session(); }
         } catch (e) { /* ignorado */ }
       });
+      if (G && A.on) G.cargarEfectos();
       applyTrack();
     } catch (e) {
       A.ctx = null;
@@ -86,7 +96,7 @@
   // iOS vuelve a frenar el audio cada vez que la aplicación pasa a segundo plano.
   var silentEl = null;
 
-  // WAV mudo de medio segundo armado en memoria (el juego no usa archivos de sonido)
+  // WAV mudo de medio segundo armado en memoria (no hace falta un archivo)
   function silentWav() {
     var rate = 8000, n = rate / 2, b = new Uint8Array(44 + n), v = new DataView(b.buffer), i, out = '';
     function str(o, t) { for (var k = 0; k < t.length; k++) b[o + k] = t.charCodeAt(k); }
@@ -350,7 +360,7 @@
       var now = A.ctx.currentTime;
       if (A.last[name] && now - A.last[name] < 0.06) return;   // evita saturar con el mismo sonido
       A.last[name] = now;
-      S[name](arg);
+      if (!(G && G.play(name, arg))) S[name](arg);
     } catch (e) { /* ignorado */ }
   };
 
@@ -511,9 +521,12 @@
   function applyTrack() {
     if (!A.ctx) return;
     var want = (A.on && A.music && TRACKS[A.want]) ? A.want : null;
+    var quick = !(A.on && A.music);
+    var rec = !!(G && want && G.puede(want, A.act));             // ¿la toca una grabación?
+    if (G) G.pista(rec ? want : null, A.act, quick ? 0.25 : (want ? 0.9 : 1.4));
+    if (rec) want = null;                                        // entonces el sintetizador calla
     var have = M.cur ? M.cur.name : null;
     if (want === have) return;
-    var quick = !(A.on && A.music);
     if (M.cur) fadeOut(M.cur, quick ? 0.25 : (want ? 0.9 : 1.4));
     M.cur = null;
     if (want) {
@@ -537,9 +550,11 @@
   };
 
   // Qué pista debería sonar ahora ('menu', 'battle' o null para silencio).
-  A.setTrack = function (name) {
-    if (A.want === name) return;
-    A.want = name;
+  // act: acto de la batalla (0, 1 o 2); cada uno tiene su tema grabado.
+  A.setTrack = function (name, act) {
+    if (A.want === name && (name !== 'battle' || A.act === (act || 0))) return;
+    if (name === 'battle') A.act = act || 0;
+    A.want = name; M.lvl = 0; M.downAt = 0;
     applyTrack();
   };
 
@@ -549,6 +564,7 @@
     if (v >= M.lvl) { M.lvl = v; M.downAt = 0; }
     else if (!M.downAt) M.downAt = now + 4;
     else if (now >= M.downAt) { M.lvl = v; M.downAt = 0; }
+    if (G) G.intensidad(M.lvl);
   };
 
   // En pausa la música queda amortiguada y más baja.
@@ -559,11 +575,13 @@
     var now = A.ctx.currentTime;
     A.musFilter.frequency.setTargetAtTime(on ? 650 : 20000, now, 0.08);
     A.musBus.gain.setTargetAtTime(musLevel(), now, 0.1);
+    recVol(0.1);
   };
 
   /* ---------- opciones ---------- */
   A.setOn = function (v) {
     A.on = !!v;
+    if (G && A.on) G.cargarEfectos();
     TD.Save.data.sound = A.on;
     TD.Save.save();
     session();
@@ -582,12 +600,12 @@
   A.setSfxVol = function (v) {
     A.sfxVol = Math.max(0, Math.min(1, v));
     TD.Save.data.sfxVol = A.sfxVol;
-    if (A.ctx) A.sfx.gain.setTargetAtTime(A.sfxVol * A.sfxVol, A.ctx.currentTime, 0.02);
+    if (A.ctx) { A.sfx.gain.setTargetAtTime(A.sfxVol * A.sfxVol, A.ctx.currentTime, 0.02); recVol(); }
   };
   A.setMusicVol = function (v) {
     A.musVol = Math.max(0, Math.min(1, v));
     TD.Save.data.musicVol = A.musVol;
-    if (A.ctx) A.musBus.gain.setTargetAtTime(musLevel(), A.ctx.currentTime, 0.03);
+    if (A.ctx) { A.musBus.gain.setTargetAtTime(musLevel(), A.ctx.currentTime, 0.03); recVol(); }
   };
   A.saveVolumes = function () { TD.Save.save(); };
 
@@ -601,6 +619,9 @@
     if (A.ctx) {
       A.sfx.gain.value = A.sfxVol * A.sfxVol;
       A.musBus.gain.value = musLevel();
+      recVol();
+    } else if (G) {
+      G.precargar(A.on, A.music);
     }
     applyTrack();
   };

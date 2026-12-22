@@ -1,4 +1,7 @@
-"""WAV máster -> M4A (AAC) + manifiesto. Uso: empaquetar.py CARPETA DESTINO CARPETA_ACTUAL
+"""WAV máster -> M4A (AAC) + manifiesto. Uso: empaquetar.py CARPETA CARPETA_ACTUAL
+
+Escribe audio/musica y audio/efectos (lo que se publica), js/audio-datos.js (lo que lee el juego) y
+audio-src/manifiesto.json (medidas). CARPETA_ACTUAL: el sonido sintetizado, renderizado a .f32 mono.
 
 Música: el M4A lleva 0,25 s del final del loop antes, y 0,25 s del principio después. El tramo
 [loopStart, loopEnd] es exacto, y como el contenido es periódico da igual cuánto retardo agregue
@@ -17,7 +20,8 @@ from efectos import E as EFECTOS, nombres
 from scipy.signal import lfilter
 
 COLA = 0.25
-dest, sal, act = sys.argv[1:4]
+dest, act = sys.argv[1:3]
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sal = RAIZ + '/audio'
 for d in ('musica', 'efectos'): os.makedirs(os.path.join(sal, d), exist_ok=True)
 
 
@@ -83,7 +87,8 @@ META = dict(click=-30, pause=-26, resume=-26, build=-22, upgrade=-19, sell=-22, 
             horn=-18, ability=-18, life=-18, alarm=-17, levelup=-17, medal=-17, wave=-17, wavefinal=-15.5, waveclear=-18,
             boss=-14.5, win=-15.5, lose=-17, star=-19)
 for n, e in ef.items(): e['volumen'] = round(min(1, 10 ** ((META[n] - e['nuevo']) / 20)), 3)
-json.dump(dict(musica=M, efectos=ef), open(sal + '/manifiesto.json', 'w'), indent=1, ensure_ascii=False)
+json.dump(dict(musica=M, efectos=ef), open(RAIZ + '/audio-src/manifiesto.json', 'w'), indent=1, ensure_ascii=False)
+import datos; datos.escribir(RAIZ)
 tot = sum(os.path.getsize(f) for f in glob.glob(sal + '/*/*.m4a'))
 print('M4A: %d archivos, %.2f MB' % (len(glob.glob(sal + '/*/*.m4a')), tot / 1e6))
 for n, e in ef.items(): print('%-10s actual %6.1f  nuevo %6.1f  volumen %.2f' % (n, e['actual'], e['nuevo'], e['volumen']))

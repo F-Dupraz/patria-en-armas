@@ -1,4 +1,4 @@
-"""Escribe CREDITOS.md: cada sample que suena de verdad, su fuente y su licencia. Uso: creditos.py CARPETA DESTINO"""
+"""Escribe CREDITOS.md: cada sample que suena de verdad, su fuente y su licencia. Uso: creditos.py CARPETA audio"""
 import json, os, sys, glob
 from motor import *
 

@@ -14,7 +14,8 @@ const PUBLICAR = [
 'css',
 'js',
 'icons',
-'img'
+'img',
+'audio'
 ];
 
 // 1) dist limpio
@@ -44,10 +45,27 @@ if (faltan.length) {
     process.exit(1);
 }
 
-// 4) verificación: que no se haya colado nada de tools/
-if (fs.existsSync(path.join(SALIDA, 'tools'))) {
-    console.error('ERROR: tools/ apareció en dist/.');
+// 4) verificación: cada sonido que pide el juego tiene que existir, y no puede haber másters WAV
+const td = {};
+new Function('window', fs.readFileSync(path.join(RAIZ, 'js/audio-datos.js'), 'utf8'))({ TD: td });
+const sonidos = Object.values(td.SONIDOS.musica).flatMap(m => m.capas.map(c => 'musica/' + c));
+for (const [n, e] of Object.entries(td.SONIDOS.efectos)) {
+    if (e.n) for (let i = 1; i <= e.n; i++) sonidos.push('efectos/' + n + '-' + i);
+    else sonidos.push('efectos/' + n);
+}
+faltan = sonidos.filter(s => !fs.existsSync(path.join(SALIDA, 'audio', s + '.m4a')));
+const wav = fs.readdirSync(path.join(SALIDA, 'audio'), { recursive: true }).filter(f => /\.wav$/i.test(f));
+if (faltan.length || wav.length) {
+    console.error('ERROR en audio/. Faltan: ' + (faltan.join(', ') || 'ninguno') + '. WAV de más: ' + (wav.join(', ') || 'ninguno'));
     process.exit(1);
+}
+
+// 5) verificación: que no se haya colado nada de tools/ ni de audio-src/
+for (const d of ['tools', 'audio-src']) {
+    if (fs.existsSync(path.join(SALIDA, d))) {
+        console.error('ERROR: ' + d + '/ apareció en dist/.');
+        process.exit(1);
+    }
 }
 
 console.log('OK: dist/ listo. Se publican: ' + PUBLICAR.join(', '));
