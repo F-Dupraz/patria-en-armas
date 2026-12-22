@@ -677,23 +677,4 @@
     return c;
   };
 
-  // Fondo de pergamino para menús (se genera una sola vez)
-  var menuBg = null;
-  D.parchment = function (ctx) {
-    if (!menuBg) {
-      menuBg = document.createElement('canvas');
-      menuBg.width = TD.W; menuBg.height = TD.H;
-      var c = menuBg.getContext('2d'), rnd = TD.rng(99), i;
-      var gr = c.createRadialGradient(TD.W / 2, TD.H / 2, 100, TD.W / 2, TD.H / 2, 800);
-      gr.addColorStop(0, '#f1e3bc'); gr.addColorStop(0.7, '#e2cf9f'); gr.addColorStop(1, '#b99d66');
-      c.fillStyle = gr; c.fillRect(0, 0, TD.W, TD.H);
-      for (i = 0; i < 260; i++) {
-        c.fillStyle = rnd() < 0.5 ? 'rgba(255,250,220,0.08)' : 'rgba(90,60,20,0.05)';
-        c.beginPath(); c.ellipse(rnd() * TD.W, rnd() * TD.H, 20 + rnd() * 90, 8 + rnd() * 40, rnd() * 3, 0, TAU); c.fill();
-      }
-      c.strokeStyle = 'rgba(59,42,26,0.8)'; c.lineWidth = 3; c.strokeRect(14, 14, TD.W - 28, TD.H - 28);
-      c.strokeStyle = 'rgba(59,42,26,0.45)'; c.lineWidth = 1; c.strokeRect(22, 22, TD.W - 44, TD.H - 44);
-    }
-    ctx.drawImage(menuBg, 0, 0, TD.View.w, TD.View.h);      // se estira a la vista (compacta en celulares)
-  };
 })();

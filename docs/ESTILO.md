@@ -164,6 +164,68 @@ Los uniformes tienen que contrastar contra el camino: por eso la silueta oscura.
 Tinta `#3b2a1a` · tinta 2 `#6b5236` · pergamino `#ead9ad` `#d8c28c` `#c4a96e` · blanco `#f6f2e4` ·
 oro `#e0ae32` · vida `#5cb24a` / `#e0ae32` / `#cf2b2b` · foco `#2f6ea8` · tipografía Georgia.
 
+### Botones y paneles
+
+Los menús y el HUD hablan el mismo idioma que los héroes: contorno `#2a1a10`, 3 tonos planos,
+luz desde arriba a la izquierda, borde de sombra duro y esquinas redondeadas. Las piezas se
+dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
+
+```
+ botón ─┬─ pergamino          común
+        ├─ azul casaca        principal (con galón de oro y tachas si entra)
+        ├─ punzó              peligro (vender, confirmar borrado)
+        ├─ celeste + filo oro elegido
+        └─ pergamino apagado  deshabilitado (plano, sin brillo)
+
+ panel  pergamino en marco de madera con remaches de bronce
+ título cinta de dos puntas (azul; punzó para derrota y Resistencia)
+```
+
+- Los dibujos que acompañan (héroe en la portada y junto a los carteles) son los rigs, no una
+  versión aparte.
+- El libro de condecoraciones y el aviso de medalla nueva usan las mismas piezas: la tarjeta
+  ganada va enmarcada en su metal (sin rótulo «Obtenida»: se entiende solo), la pendiente va plana y apagada (`TD.Skin.ghost`).
+
+### Medallas
+
+Se dibujan por código en `TD.Logros.medal` (`js/logros.js`). El metal se reconoce por la
+**forma** además del color, y el emblema va en tinta con un filo de luz (grabado).
+
+```
+ cinta celeste y blanca ─ anilla ─ disco ─┬─ bronce: redonda
+                                          ├─ plata:  canto dentado
+                                          └─ oro:    rayos de sol
+```
+
+| Metal | Luz | Base | Sombra |
+|---|---|---|---|
+| Bronce | `#f0c08a` | `#b87a3d` | `#74461b` |
+| Plata | `#f8fafc` | `#bfc5cd` | `#6f7682` |
+| Oro | `#fff0a6` | `#e0ae32` | `#8a6412` |
+| Sin ganar | `#d8c28c` | `#c4a96e` | `#a9946a` (contorno `#6b5236`) |
+
+### Mapa de campaña
+
+Mapa **geográfico**, no político: sin límites entre países. Encuadra solo la zona de las batallas.
+
+```
+sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa, ríos, lagos, cresta andina
+                                                  │
+                                            js/mapa.js        proyección, relieve, vegetación,
+                                                  │           rótulos (se pinta una vez)
+                                            js/ui.js          caminito, nodos y estrellas
+```
+
+- La proyección agranda el Litoral y el Plata (curvas monótonas `EJE_LON` / `EJE_LAT`): las
+  formas y el orden de los lugares se conservan, y los nodos entran sin pisarse.
+- Mar `#8fb3b4` con líneas de costa concéntricas (`#7fa7ad` `#6d9ca8` `#5d8fa0`), ríos celeste
+  con borde de tinta, zonas de color planas con la paleta de terreno.
+- Al mover un nodo o un rótulo: ni nodos, ni estrellas, ni carteles se tocan, el caminito no
+  pasa por un nodo ajeno y ningún nodo queda en el agua. Revisarlo también en celular, donde
+  los nodos se dibujan más grandes.
+- Datos (Natural Earth, dominio público):
+  `npm install --no-save sane-topojson@4.0.0 && node scripts/export-map.js`.
+
 ---
 
 ## 3. Direcciones
@@ -285,7 +347,7 @@ root (pies)
   `sw.js` y subir la versión del caché. `art-src/` y `tools/` no se publican.
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
-- **Generados, no editar a mano:** `img/*.png` y `js/rig-data.js`.
+- **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano y Güemes.
 
 ### Lámina de referencia: San Martín
