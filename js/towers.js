@@ -354,7 +354,8 @@
     // el gaucho aparece detrás del enemigo (opuesto a su dirección de marcha)
     var bx = e.x - Math.cos(e.ang) * 26, by = e.y - Math.sin(e.ang) * 26 + 2;
     g.addFx({
-      k: 'ambush', x: bx, y: by, face: e.x >= bx ? 1 : -1, dur: 0.5, at: 0.16,
+      k: 'ambush', x: bx, y: by, face: e.x >= bx ? 1 : -1, dur: 0.5, at: 0.16, ang: e.ang,
+      look: TD.gauchoLook(g.lvl.act, 1, this.level, true),
       cb: function () {
         if (e.dead || e.gone) return;
         e.damage(st.dmg * (1 + st.back), st.type, {});
@@ -441,11 +442,12 @@
       for (i = 0; i < 5; i++) {
         var s = new TD.Soldier(g, null, this.x + TD.rand(-10, 10), this.y + TD.rand(0, 12), {
           hp: 150, dmg: this.branch === 1 ? 34 : 24, rate: 0.7, armor: 0.1, type: 'perf', life: 9, spd: 150, engage: 95
-        }, TD.LOOKS.gaucho);
+        }, TD.gauchoLook(g.lvl.act, this.branch, this.level, true));
         s.hx = nx + (i - 2) * 16 + TD.rand(-4, 4); s.hy = ny + ((i % 2) ? -9 : 9);
         s.r = 10;
         g.soldiers.push(s);
       }
+      this.castT = 0.6;
       g.addFx({ k: 'dust', x: nx, y: ny, r: 70, dur: 0.9, seed: 5 });
       g.addText(this.x, this.y - 60, '¡Montonera!', '#ffffff', 17);
       TD.Audio.play('horn');

@@ -35,6 +35,13 @@ const PERSONAJES = {
     tinte: '.cas1{fill:#35569b}.cas2{fill:#1f3a6e}.cas3{fill:#152850}.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}' +
       '.sviv{stroke:#cf2b2b}.scas{stroke:#152850}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}'
   },
+  gaucho: { ppu: 3.36 },
+  // los mismos gauchos con los colores del Acto I: azul con vivo rojo en vez de celeste y blanco
+  gauchoAzul: {
+    ppu: 3.36, de: 'gaucho',
+    tinte: '.pa1{fill:#35569b}.pa2{fill:#1f3a6e}.pa3{fill:#152850}.vi1{fill:#e85a4f}.vi2{fill:#cf2b2b}.vi3{fill:#991c22}' +
+      '.svi{stroke:#cf2b2b}'
+  },
   artillero: { ppu: 3.36 },
   // Acto I: vivos, borla y escarapela en rojo
   artilleroRojo: {
@@ -119,18 +126,20 @@ function exportar(nombre, cfg) {
   return data;
 }
 
-// Cada render de resvg reserva memoria fuera de JS y no se libera sola dentro de un bucle: sin
-// forzar la limpieza entre personajes, el proceso se queda sin memoria.
-require('v8').setFlagsFromString('--expose-gc');
-const gc = require('vm').runInNewContext('gc');
-
-(async function () {
 fs.mkdirSync(IMG, { recursive: true });
-const rig = {};
-for (const n of Object.keys(PERSONAJES)) {
-  rig[n] = exportar(n, PERSONAJES[n]);
-  gc(); await new Promise(setImmediate); gc();
+// cada hoja en su proceso: resvg deja memoria nativa que Node recién suelta al salir
+if (process.argv[2]) {
+  fs.writeFileSync(process.argv[3], JSON.stringify(exportar(process.argv[2], PERSONAJES[process.argv[2]])));
+  process.exit(0);
 }
+const rig = {}, tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'arte-'));
+for (const n of Object.keys(PERSONAJES)) {
+  const json = path.join(tmp, n + '.json');
+  const r = require('child_process').spawnSync(process.execPath, [__filename, n, json], { stdio: 'inherit' });
+  if (r.status !== 0) { console.error('ERROR: falló la hoja ' + n); process.exit(1); }
+  rig[n] = JSON.parse(fs.readFileSync(json, 'utf8'));
+}
+fs.rmSync(tmp, { recursive: true, force: true });
 const cuerpo = Object.keys(rig).map(n => {
   const d = rig[n];
   return '  ' + n + ': {\n    w: ' + d.w + ', h: ' + d.h + ', img: \'' + d.img + '\', retrato: ' + (d.retrato ? '\'' + d.retrato + '\'' : 'null') + ',\n' +
@@ -139,4 +148,3 @@ const cuerpo = Object.keys(rig).map(n => {
 fs.writeFileSync(path.join(RAIZ, 'js', 'rig-data.js'),
   '/* Generado por scripts/export-art.js a partir de art-src/. No editar a mano. */\nwindow.TD.RIG = {\n' + cuerpo + '\n};\n');
 console.log('js/rig-data.js listo');
-})();

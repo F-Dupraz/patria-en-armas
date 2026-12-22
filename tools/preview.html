@@ -76,6 +76,17 @@ canvas{display:block}
       for (var l = 1; l <= 3; l++) looks[r[0] + '-' + n + l] = TD.riflemanLook(r[1], b, l);
     });
   });
+  // los gauchos: cada divisa × rama × nivel, a pie (torre) y a caballo (montonera y emboscada)
+  [['gaucho', 1], ['gauchoAzul', 0]].forEach(function (r) {
+    looks[r[0]] = TD.gauchoLook(r[1], -1, 0);
+    looks[r[0] + '-montado'] = TD.gauchoLook(r[1], -1, 0, true);
+    ['boleadoras', 'emboscada'].forEach(function (n, b) {
+      for (var l = 1; l <= 3; l++) {
+        looks[r[0] + '-' + n + l] = TD.gauchoLook(r[1], b, l);
+        looks[r[0] + '-' + n + l + '-montado'] = TD.gauchoLook(r[1], b, l, true);
+      }
+    });
+  });
   // la dotación de Artillería: cada casaca × puesto × rama × nivel
   [['', 1], ['Rojo', 0]].forEach(function (r) {
     ['', 'Atacador', 'Bala', 'Tenaza'].forEach(function (rol) {

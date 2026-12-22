@@ -391,7 +391,7 @@
     this.stats.spent += def.cost;
     var tw = new TD.Tower(this, slot, key);
     tw.popT = 0.4;
-    if (key === 'tiradores' || key === 'artilleria') tw.buildT = 0.6;     // andamio y polvo
+    if (key === 'tiradores' || key === 'gauchos' || key === 'artilleria') tw.buildT = 0.6;     // andamio y polvo
     slot.tower = tw;
     this.towers.push(tw);
     this.stats.built++;
@@ -418,7 +418,7 @@
     tw.slot.tower = null;
     this.sel = null; this.mode = null;
     this.addFx({ k: 'dust', x: tw.x, y: tw.y, r: 36, dur: 0.6, seed: 9 });
-    if (tw.key === 'tiradores' || tw.key === 'artilleria') this.addFx({ k: 'desarme', x: tw.x, y: tw.y, key: tw.key, dur: 0.6 });     // no ocupa el solar
+    if (tw.key === 'tiradores' || tw.key === 'gauchos' || tw.key === 'artilleria') this.addFx({ k: 'desarme', x: tw.x, y: tw.y, key: tw.key, dur: 0.6 });     // no ocupa el solar
     TD.Audio.play('sell');
   };
 
