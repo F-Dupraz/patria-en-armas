@@ -1888,8 +1888,14 @@
     for (k in ENC_FIG) if (Object.prototype.hasOwnProperty.call(ENC_FIG, k)) delete ENC_FIG[k];
     for (k in def.look) if (Object.prototype.hasOwnProperty.call(def.look, k)) ENC_FIG[k] = def.look[k];
     ENC_FIG.t = UI.t; ENC_FIG.face = 1; ENC_FIG.walk = false; ENC_FIG.atk = 0;
-    if (def.naval) { ENC_FIG.s = 0.55; ENC_FIG.noWake = true; D.ship(ctx, ex + 34, ey + 44, ENC_FIG); }
-    else { ENC_FIG.s = (ENC_FIG.s || 1) * 1.15; D.unit(ctx, ex + 30, ey + 52, ENC_FIG); }
+    if (def.naval) { ENC_FIG.s = 0.55; ENC_FIG.k = 1; ENC_FIG.noWake = true; D.ship(ctx, ex + 34, ey + 44, ENC_FIG); }
+    else {
+      var rig = ENC_FIG.rig && TD.Rig.ready(ENC_FIG);
+      // retrato a tamaño completo (sin el `k` del mapa); la raíz achica la diferencia para que entren
+      ENC_FIG.s = rig ? (ENC_FIG.kind === 'cav' ? Math.sqrt(ENC_FIG.s || 1) * 0.82 : Math.min(1.04, Math.sqrt(ENC_FIG.s || 1) * 0.98)) : (ENC_FIG.s || 1) * 1.15;
+      ENC_FIG.k = 1; ENC_FIG.lote = false;
+      D.unit(ctx, ex + 30, ey + 54, ENC_FIG);
+    }
     fit(ctx, def.name, ex + 70, ey + 22, tw, 15, D.INK, 'left', true);
     fit(ctx, def.trait + ' · armadura ' + def.armor, ex + 70, ey + 40, tw, 13, D.INK2, 'left');
     fit(ctx, 'Vida ' + def.hp + ' · vel. ' + def.spd + ' · oro ' + def.gold, ex + 70, ey + 56, tw, 13, D.INK2, 'left');
@@ -1996,7 +2002,7 @@
       var nc = W >= 1140 ? 4 : 3, cw = (W - 40) / nc, rh = nc === 4 ? 96 : 80;
       K.panel(ctx, 10, 52, W - 20, 420);
       ENC_LIST.forEach(function (id, n) {
-        encyEnemy(ctx, id, 20 + (n % nc) * cw, 62 + ((n / nc) | 0) * rh, cw - 78);
+        encyEnemy(ctx, id, 20 + (n % nc) * cw, 68 + ((n / nc) | 0) * rh, cw - 78);
       });
     }
   }

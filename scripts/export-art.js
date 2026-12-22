@@ -47,7 +47,30 @@ const PERSONAJES = {
   artilleroRojo: {
     ppu: 3.36, de: 'artillero',
     tinte: '.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}.sviv{stroke:#cf2b2b}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}.spom{stroke:#cf2b2b}'
-  }
+  },
+  // enemigos: 3 px por u de su escala `s`
+  casaca: { ppu: 3 },
+  realista: { ppu: 3 },
+  frances: { ppu: 3 },
+  explorador: { ppu: 2.7 },
+  caballeria: { ppu: 3 },
+  pesado: { ppu: 3.9 },
+  // los mismos pesados con las casacas británica (vivos blancos) y de la marina francesa (vivos rojos)
+  pesadoBrit: {
+    ppu: 3.9, de: 'pesado',
+    tinte: '.c1{fill:#d4453d}.c2{fill:#b8201f}.c3{fill:#861618}.v1{fill:#f6f2e4}.v2{fill:#f1ecdc}.v3{fill:#cfc6ad}' +
+      '.p1{fill:#f6f2e4}.p2{fill:#f1ecdc}.p3{fill:#cfc6ad}.e1{fill:#f6f2e4}.e2{fill:#f1ecdc}.e3{fill:#cfc6ad}' +
+      '.sv{stroke:#f1ecdc}.sc{stroke:#861618}.se{stroke:#f1ecdc}'
+  },
+  pesadoFr: {
+    ppu: 3.9, de: 'pesado',
+    tinte: '.c1{fill:#35539c}.c2{fill:#1f3878}.c3{fill:#142653}.v1{fill:#e85a4f}.v2{fill:#cf2b2b}.v3{fill:#991c22}' +
+      '.p1{fill:#f6f2e4}.p2{fill:#f1ecdc}.p3{fill:#cfc6ad}.sv{stroke:#cf2b2b}.sc{stroke:#142653}'
+  },
+  cazador: { ppu: 3 },
+  cirujano: { ppu: 3.6 },
+  infiltrado: { ppu: 3.45 },
+  veterano: { ppu: 4.35 }
 };
 const VISTAS = ['side', 'front', 'back'];
 const ANCHO = 104;        // ancho de la hoja, en u

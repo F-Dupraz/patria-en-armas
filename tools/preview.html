@@ -101,6 +101,11 @@ canvas{display:block}
   // al tamaño que tienen en el mapa (TD.ESCALA): así las pruebas de celular no mienten
   for (k in TD.HEROES) if (looks[k]) looks[k] = Object.assign({ k: TD.ESCALA.heroe }, looks[k]);
   looks.granaderoCab.k = TD.ESCALA.tropa;
+  // la tropa enemiga (ya trae `k` y `lote`; acá sin caché, para verla pieza por pieza)
+  Object.keys(TD.ENEMIES).forEach(function (id) {
+    var l = TD.ENEMIES[id].look;
+    if (l.rig) looks[l.rig] = Object.assign({}, l, { lote: false });
+  });
   for (k in looks) $('rig').add(new Option(k, k));
   if (q.get('rig')) $('rig').value = q.get('rig');
   $('zoom').value = q.get('zoom') || 2; $('sil').checked = q.get('sil') === '1'; $('old').checked = q.get('old') === '1';

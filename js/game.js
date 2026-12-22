@@ -509,7 +509,8 @@
       for (i = 0; i < this.enemies.length; i++) {
         var en = this.enemies[i];
         if (en.def.naval && (en.o.ship === 'vapor' || en.o.ship === 'insignia')) {
-          this.addFx({ k: 'smoke', x: en.x + en.face * (en.o.ship === 'vapor' ? 2 : 16), y: en.y - 32, dur: 1.6, r: 4, grow: 12, rise: 34, dx: -en.face * 16, color: '#4a443e', a: 0.5 });
+          var zb = en.o.k || 1;
+          this.addFx({ k: 'smoke', x: en.x + en.face * (en.o.ship === 'vapor' ? 2 : 16) * zb, y: en.y - 32 * zb, dur: 1.6, r: 4, grow: 12, rise: 34, dx: -en.face * 16, color: '#4a443e', a: 0.5 });
         }
       }
     }
