@@ -812,14 +812,15 @@
     if (on) K.panel(ctx, x, y, w, h - 3, { frame: metal(T), f: 4 });
     else K.ghost(ctx, x, y, w, h - 3);
     L.medal(ctx, x + 14 + 25 * s, y + h / 2 + 13 * s - 1, s, a.tier, a.icon, on);
-    fit(ctx, a.name, x0, ty, tw, 17, on ? D.INK : D.INK2, 'left', true);
-    D.wrap(ctx, a.desc, x0, ty + 18, tw, 15, 12.5, D.INK2, 'left');
-    if (on) {
-      K.star(ctx, x0 + 7, sy - 4, 6.5, true);
-      D.text(ctx, 'Obtenida', x0 + 19, sy, 12.5, K.T.verde[1], 'left', true);
-      if (UI.logNew[a.id]) {
-        K.chip(ctx, x0 + tw - 58, sy - 13, 58, 17, K.T.punzo);
-        K.label(ctx, '¡Nueva!', x0 + tw - 29, sy - 0.5, 52, 11.5, D.BLANCO, 'center', true);
+    var nueva = on && UI.logNew[a.id], ancho = nueva ? tw - 66 : tw;   // lugar para el cartelito
+    if (on) ty = y + h / 2 - 10;                // sin nada abajo, el texto va centrado
+    fit(ctx, a.name, x0, ty, ancho, 17, on ? D.INK : D.INK2, 'left', true);
+    D.wrap(ctx, a.desc, x0, ty + 18, ancho, 15, 12.5, D.INK2, 'left');
+    if (on) {                                   // que está ganada lo dicen el marco y los colores
+      if (nueva) {                              // a la derecha, centrado en el alto de la tarjeta
+        var cy = y + (h - 3) / 2;
+        K.chip(ctx, x0 + tw - 60, cy - 9, 60, 18, K.T.punzo);
+        K.label(ctx, '¡Nueva!', x0 + tw - 30, cy + 4, 52, 11.5, D.BLANCO, 'center', true);
       }
     } else if (p) {
       var bw = tw - 88;

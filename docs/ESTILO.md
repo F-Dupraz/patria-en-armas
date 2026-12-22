@@ -184,7 +184,7 @@ dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
 - Los dibujos que acompañan (héroe en la portada y junto a los carteles) son los rigs, no una
   versión aparte.
 - El libro de condecoraciones y el aviso de medalla nueva usan las mismas piezas: la tarjeta
-  ganada va enmarcada en su metal, la pendiente va plana y apagada (`TD.Skin.ghost`).
+  ganada va enmarcada en su metal (sin rótulo «Obtenida»: se entiende solo), la pendiente va plana y apagada (`TD.Skin.ghost`).
 
 ### Medallas
 
