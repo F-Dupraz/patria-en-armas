@@ -129,30 +129,6 @@
     ctx.strokeStyle = D.INK; ctx.lineWidth = 1.3; ctx.stroke();
   };
 
-  // Sol de Mayo simplificado
-  D.sun = function (ctx, x, y, r, t) {
-    var i;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate((t || 0) * 0.1);
-    ctx.fillStyle = D.GOLD; ctx.strokeStyle = '#8a6412'; ctx.lineWidth = Math.max(1, r / 14);
-    for (i = 0; i < 16; i++) {
-      ctx.rotate(TAU / 16);
-      ctx.beginPath();
-      if (i % 2 === 0) {
-        ctx.moveTo(-r * 0.16, -r * 0.9); ctx.lineTo(0, -r * 1.75); ctx.lineTo(r * 0.16, -r * 0.9);
-      } else {
-        ctx.moveTo(-r * 0.14, -r * 0.9);
-        ctx.quadraticCurveTo(r * 0.3, -r * 1.2, -r * 0.05, -r * 1.4);
-        ctx.quadraticCurveTo(r * 0.25, -r * 1.55, 0, -r * 1.7);
-        ctx.quadraticCurveTo(r * 0.5, -r * 1.3, r * 0.14, -r * 0.9);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  };
-
   // Bandera patria de la batalla en curso (la fija el Game al empezar; ver TD.flagFor).
   D.natFlag = function () { return window.TD.curFlag || 'arg'; };
 
@@ -1210,97 +1186,27 @@
 
   D.ship = barco;
 
-  /* ---------------- Íconos de torres (para botones) ---------------- */
-  D.towerIcon = function (ctx, key, x, y, s) {
-    ctx.save();
-    ctx.translate(x, y); ctx.scale(s, s);
-    ctx.lineCap = 'round';
-    if (key === 'granaderos') {
-      ctx.strokeStyle = '#d9d9de'; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(-9, 9); ctx.quadraticCurveTo(2, 2, 9, -10); ctx.moveTo(9, 9); ctx.quadraticCurveTo(-2, 2, -9, -10); ctx.stroke();
-      ctx.strokeStyle = D.INK; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(-9, 9); ctx.quadraticCurveTo(2, 2, 9, -10); ctx.moveTo(9, 9); ctx.quadraticCurveTo(-2, 2, -9, -10); ctx.stroke();
-      ctx.strokeStyle = D.GOLD; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-6, 10); ctx.moveTo(10, 6); ctx.lineTo(6, 10); ctx.stroke();
-    } else if (key === 'artilleria') {
-      ctx.strokeStyle = '#3a3a3e'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(-7, 2); ctx.lineTo(10, -6); ctx.stroke();
-      ctx.fillStyle = '#6b4a2b'; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(-3, 6, 6, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(-3, 12); ctx.moveTo(-9, 6); ctx.lineTo(3, 6); ctx.stroke();
-    } else if (key === 'tiradores') {
-      ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.moveTo(-11, 7); ctx.lineTo(7, -6); ctx.stroke();
-      ctx.strokeStyle = '#d9d9de'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(7, -6); ctx.lineTo(13, -10.5); ctx.stroke();
-      ctx.strokeStyle = '#3a3a3e'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-5, 2.5); ctx.lineTo(6, -5.5); ctx.stroke();
-    } else {
-      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, -7); ctx.moveTo(0, 0); ctx.lineTo(10, -4); ctx.moveTo(0, 0); ctx.lineTo(-1, 10); ctx.stroke();
-      ctx.fillStyle = '#cfc8b8'; ctx.strokeStyle = D.INK; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(-9, -7, 3.6, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(10, -4, 3.6, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(-1, 10, 3, 0, TAU); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-  };
-
   /* ---------------- Dificultad: uno, dos o tres sables corvos ---------------- */
-  // Sable con la punta hacia arriba, centrado en el origen (unos 42 px de alto).
-  function sabre(ctx) {
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    // hoja curva
-    ctx.beginPath();
-    ctx.moveTo(-2.6, 5);
-    ctx.quadraticCurveTo(-5.5, -11, 5, -24);
-    ctx.quadraticCurveTo(2.2, -9, 2.6, 5);
-    ctx.closePath();
-    ctx.fillStyle = '#e6e9ee'; ctx.fill();
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(-0.9, 2); ctx.quadraticCurveTo(-2.6, -9, 2, -18); ctx.stroke();
-    // empuñadura
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 5.4;
-    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, 15.5); ctx.stroke();
-    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, 15.5); ctx.stroke();
-    // gavilán y guardamano dorados (del lado del filo)
-    function guard() {
-      ctx.beginPath(); ctx.moveTo(-6, 6.5); ctx.lineTo(6, 6.5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-5.6, 7); ctx.quadraticCurveTo(-8.5, 14, -1, 17.6); ctx.stroke();
-    }
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 4.8; guard();
-    ctx.strokeStyle = D.GOLD; ctx.lineWidth = 2.6; guard();
-    ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(0, 17.8, 2.5, 0, TAU); ctx.fill(); ctx.stroke();
-  }
+  // [luz, base, sombra] del disco de cada dificultad
+  var DIFF_TONES = { facil: ['#5f8a3a', '#4a6e30', '#2f5a3a'], normal: ['#9cc6ea', '#74acdf', '#5285b8'], dificil: ['#d43a4a', '#b3142a', '#800d20'] };
 
   function sabreAt(ctx, rot, flip) {
     ctx.save();
     ctx.rotate(rot);
     if (flip) ctx.scale(-1, 1);
     ctx.translate(0, 3);
-    sabre(ctx);
+    window.TD.Skin.corvo(ctx);
     ctx.restore();
   }
 
   // Emblema de la dificultad: fácil un sable, normal dos cruzados, difícil tres.
   // plain: sin el medallón de fondo (para botones chicos).
   D.diffIcon = function (ctx, key, x, y, s, plain, wob) {
-    var d = window.TD.DIFFS[key], n = window.TD.DIFF_KEYS.indexOf(key) + 1;
-    if (!d) return;
+    var n = window.TD.DIFF_KEYS.indexOf(key) + 1;
+    if (!n) return;
     ctx.save();
     ctx.translate(x, y); ctx.scale(s, s);
-    if (!plain) {
-      ctx.fillStyle = 'rgba(30,20,10,0.25)';
-      ctx.beginPath(); ctx.arc(1.5, 2.5, 27, 0, TAU); ctx.fill();
-      ctx.fillStyle = d.color;
-      ctx.beginPath(); ctx.arc(0, 0, 27, 0, TAU); ctx.fill();
-      ctx.strokeStyle = D.INK; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(246,242,228,0.75)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 0, 22.5, 0, TAU); ctx.stroke();
-    }
+    if (!plain) window.TD.Skin.medallion(ctx, 0, 0, 24.5, DIFF_TONES[key]);
     if (wob) ctx.rotate(wob);
     ctx.scale(1.12, 1.12);
     if (n === 1) sabreAt(ctx, 0.55, false);
