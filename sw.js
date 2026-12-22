@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v17';
+var CACHE = 'patria-en-armas-v18';
 
 var ARCHIVOS = [
   './',

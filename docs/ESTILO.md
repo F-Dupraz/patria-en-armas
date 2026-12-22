@@ -508,8 +508,8 @@ root (pies)
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados),
-  Tiradores, Gauchos (a pie y montados), Artilleros, las diez tropas enemigas de tierra y tres
-  barcos (lancha, bergantín y vapor). Faltan los jefes montados y el buque insignia.
+  Tiradores, Gauchos (a pie y montados), Artilleros, las diez tropas enemigas de tierra y los cuatro
+  barcos (lancha, bergantín, vapor y buque insignia). Faltan los jefes montados.
 
 ### Lámina de referencia: San Martín
 
@@ -601,18 +601,22 @@ Lámina (columnas: quieto, caminar y guardia de perfil, frente y espalda; captur
 ### Barcos
 
 Por código (`barco()` en `js/draw.js`), solo de perfil: tinta, 3 tonos planos y luz cenital.
-Arboladura y casco se pintan una vez por nación y tamaño; en cada cuadro van la bandera, los
-remos, la rueda y el cañón (que retrocede y hace cabecear el casco al tirar).
+Arboladura, casco, rueda (6 posiciones) y cañón se pintan una vez por nación y tamaño (`sprite()`);
+por cuadro solo se trazan la bandera, los remos y la espuma. Los cañones retroceden y hacen cabecear
+el casco al tirar. No redibujar por cuadro piezas de 3 tonos: cada una lleva un `clip`, y es caro.
 
 | Barco | Silueta | Vivo |
 |---|---|---|
 | Lancha cañonera | baja, dos remeros, una vela y cañón a proa | nación |
 | Bergantín | dos palos con velas cuadradas, foque, casco a cuadros | nación |
 | Vapor de guerra | chimenea, rueda de paletas con tambor, velas aferradas | nación |
+| Buque insignia (jefes navales 11 y 12) | tres palos, dos cubiertas de cañones, rueda y chimenea, popa con ventanas y farol, águila de proa, almirante | nación |
+
+El jefe tiene que leerse sin barra de vida: más palos, oro (solo él lo lleva), almirante con
+bicornio y un cabeceo más lento que el de los barcos chicos.
 
 En el mapa van a `TD.ESCALA.barco`; la barra de vida, el humo, el destello y el hundimiento usan el
-mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul). El buque insignia (jefes navales
-11 y 12) conserva el dibujo anterior.
+mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul).
 
 ![Barcos](img/barcos.png)
 
