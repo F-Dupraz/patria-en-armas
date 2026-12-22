@@ -245,7 +245,7 @@
     disc(ctx, x, y, r - 1); ink(ctx, 1.4);
   };
 
-  // Sol de Mayo, con cara. t: segundos (gira despacio y cada tanto pestañea)
+  // Sol de Mayo, sin cara (ningún objeto lleva). t: segundos (los rayos giran despacio)
   S.sun = function (ctx, x, y, r, t) {
     var i;
     ctx.save();
@@ -268,15 +268,24 @@
     disc(ctx, -r * 0.08, -r * 0.08, r * 0.88); fill(ctx, T.oro[1]);
     disc(ctx, -r * 0.34, -r * 0.4, r * 0.24); fill(ctx, T.oro[0]);
     disc(ctx, 0, 0, r); ink(ctx, Math.max(1.6, r / 12));
-    // cara
-    var shut = ((t || 0) % 4.2) > 4.05, sg;
-    for (sg = -1; sg <= 1; sg += 2) {
-      if (shut) { ctx.beginPath(); ctx.moveTo(sg * r * 0.2, -r * 0.14); ctx.lineTo(sg * r * 0.46, -r * 0.14); ink(ctx, r / 11); }
-      else { disc(ctx, sg * r * 0.33, -r * 0.14, r * 0.1); fill(ctx, INK); }
-      ctx.beginPath(); ctx.moveTo(sg * r * 0.16, -r * 0.38); ctx.quadraticCurveTo(sg * r * 0.34, -r * 0.48, sg * r * 0.52, -r * 0.34); ink(ctx, r / 12);
-    }
-    ctx.beginPath(); ctx.moveTo(-r * 0.34, r * 0.24); ctx.quadraticCurveTo(0, r * 0.62, r * 0.34, r * 0.24); ink(ctx, r / 10);
     ctx.restore();
+  };
+
+  /* Sable corvo de pie, punta arriba, centrado en el cruce (unas 46 u de alto). El mismo trazo
+     que el ícono de la aplicación (scripts/export-icons.js): si cambia uno, cambia el otro. */
+  S.corvo = function (ctx) {
+    function hoja() { ctx.beginPath(); ctx.moveTo(-2.8, 6); ctx.quadraticCurveTo(-6.5, -11, 6, -25); ctx.quadraticCurveTo(2.4, -10, 2.8, 6); ctx.closePath(); }
+    hoja(); fill(ctx, T.acero[1]);
+    ctx.beginPath(); ctx.moveTo(2.8, 6); ctx.quadraticCurveTo(2.4, -10, 6, -25); ctx.quadraticCurveTo(0, -10, 0.4, 6); ctx.closePath(); fill(ctx, T.acero[2]);
+    ctx.beginPath(); ctx.moveTo(-1.4, 3); ctx.quadraticCurveTo(-3.4, -10, 2.4, -19); ink(ctx, 1.2, T.acero[0]);
+    hoja(); ink(ctx, 1.6);
+    D.rr(ctx, -2.2, 7, 4.4, 10, 1.5); fill(ctx, T.madera[1]);
+    ctx.fillStyle = T.madera[0]; ctx.fillRect(-1.6, 8, 1.3, 8);
+    D.rr(ctx, -2.2, 7, 4.4, 10, 1.5); ink(ctx, 1.4);
+    ctx.beginPath(); ctx.moveTo(-5.5, 8); ctx.quadraticCurveTo(-10, 16, -1.5, 18.6); ink(ctx, 4.6); ink(ctx, 2.2, T.oro[1]);
+    D.rr(ctx, -7, 5, 14, 3.6, 1.6); fill(ctx, T.oro[1]); ink(ctx, 1.3);
+    disc(ctx, 0, 19, 2.8); fill(ctx, T.oro[1]); ink(ctx, 1.3);
+    disc(ctx, -0.8, 18.2, 1); fill(ctx, T.oro[0]);
   };
 
   /* ---------------- íconos (grilla de 24 × 24, centrados) ---------------- */

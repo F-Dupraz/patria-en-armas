@@ -8,6 +8,8 @@ Ilustración caricaturesca de tower defense: del género de *Kingdom Rush*, con 
 Identidad propia: estampa de época sobre pergamino (tinta sepia, colores planos, banderas y
 uniformes reconocibles, humor gestual y sin sangre).
 
+**Ningún objeto lleva cara**, ni siquiera el sol: el humor lo ponen los personajes.
+
 ---
 
 ## 1. Estilo visual
@@ -215,6 +217,21 @@ dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
   versión aparte.
 - El libro de condecoraciones y el aviso de medalla nueva usan las mismas piezas: la tarjeta
   ganada va enmarcada en su metal (sin rótulo «Obtenida»: se entiende solo), la pendiente va plana y apagada (`TD.Skin.ghost`).
+
+### Logo e íconos
+
+Una sola idea en todos: **bandera celeste y blanca, dos sables corvos cruzados y el Sol de Mayo**.
+Contorno de tinta, tres tonos planos, sin degradados y sin cara.
+
+```
+scripts/export-icons.js ──► icons/  icon.svg · 192 · 512        con marco de madera y remaches
+                                    maskable · apple-touch      sin marco (el sistema los recorta)
+```
+
+- Exportar: `npm install --no-save @resvg/resvg-js@2.6.2 && node scripts/export-icons.js`.
+- El sable es `TD.Skin.corvo` y el sol `TD.Skin.sun` (`js/skin.js`). El script repite el trazo:
+  si cambia uno, cambia el otro.
+- El emblema de dificultad (`D.diffIcon`) usa el mismo sable: uno, dos o tres.
 
 ### Medallas
 
