@@ -71,10 +71,19 @@
   };
 
   /* ---------------- service worker ---------------- */
+  // Pide que se baje toda la música que falte, para jugar sin conexión
+  function completar() {
+    nav.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage('completar-musica'); }).catch(function () { /* ignorado */ });
+  }
+
   // Solo por http(s): abriendo index.html con doble clic no hay service worker, y no hace falta.
   if ('serviceWorker' in nav && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener('load', function () {
       nav.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ });
+      completar();
+      // instalado como aplicación: que el sistema no borre lo guardado si falta espacio
+      try { if (P.standalone() && nav.storage && nav.storage.persist) nav.storage.persist().catch(function () { /* ignorado */ }); } catch (e) { /* ignorado */ }
     });
+    window.addEventListener('online', completar);
   }
 })();

@@ -593,6 +593,8 @@ root (pies)
 - **Carga:** mientras un PNG no esté listo, se dibuja la versión actual por código. Eso permite
   migrar de a un personaje.
 - **Dependencias:** resvg es solo de desarrollo; el juego sigue sin dependencias y sin servidor.
+- **Audio:** grabaciones en `audio/`, con el sintetizador de `js/audio.js` como respaldo. Cómo funciona y qué
+  tocar al cambiar un sonido: [BITACORA.md](BITACORA.md).
 - **Publicación:** sumar `img` a `PUBLICAR` (`scripts/build.js`), listar cada archivo nuevo en
   `sw.js` y subir la versión del caché. `art-src/` y `tools/` no se publican.
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño

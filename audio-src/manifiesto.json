@@ -1,0 +1,334 @@
+{
+ "musica": {
+  "acto1-calma": {
+   "archivo": "musica/acto1-calma.m4a",
+   "loopStart": 0.4651875,
+   "loopEnd": 77.2651875,
+   "duracion": 76.8
+  },
+  "acto1-oleada": {
+   "archivo": "musica/acto1-oleada.m4a",
+   "loopStart": 0.4651875,
+   "loopEnd": 77.2651875,
+   "duracion": 76.8
+  },
+  "acto2-calma": {
+   "archivo": "musica/acto2-calma.m4a",
+   "loopStart": 0.3909166666666667,
+   "loopEnd": 77.19091666666667,
+   "duracion": 76.8
+  },
+  "acto2-oleada": {
+   "archivo": "musica/acto2-oleada.m4a",
+   "loopStart": 0.3909166666666667,
+   "loopEnd": 77.19091666666667,
+   "duracion": 76.8
+  },
+  "acto3-calma": {
+   "archivo": "musica/acto3-calma.m4a",
+   "loopStart": 0.4490625,
+   "loopEnd": 75.11572916666667,
+   "duracion": 74.66666666666667
+  },
+  "acto3-oleada": {
+   "archivo": "musica/acto3-oleada.m4a",
+   "loopStart": 0.4490625,
+   "loopEnd": 75.11572916666667,
+   "duracion": 74.66666666666667
+  },
+  "jefe": {
+   "archivo": "musica/jefe.m4a",
+   "loopStart": 0.3640833333333333,
+   "loopEnd": 70.76408333333333,
+   "duracion": 70.4
+  },
+  "menu": {
+   "archivo": "musica/menu.m4a",
+   "loopStart": 0.47702083333333334,
+   "loopEnd": 84.95702083333333,
+   "duracion": 84.48
+  }
+ },
+ "efectos": {
+  "click": {
+   "archivos": [
+    "efectos/click.m4a"
+   ],
+   "actual": -37.4,
+   "nuevo": -18.2,
+   "volumen": 0.257
+  },
+  "pause": {
+   "archivos": [
+    "efectos/pause.m4a"
+   ],
+   "actual": -34.8,
+   "nuevo": -18.9,
+   "volumen": 0.442
+  },
+  "resume": {
+   "archivos": [
+    "efectos/resume.m4a"
+   ],
+   "actual": -34.8,
+   "nuevo": -19.8,
+   "volumen": 0.49
+  },
+  "build": {
+   "archivos": [
+    "efectos/build.m4a"
+   ],
+   "actual": -32.2,
+   "nuevo": -16.9,
+   "volumen": 0.556
+  },
+  "upgrade": {
+   "archivos": [
+    "efectos/upgrade.m4a"
+   ],
+   "actual": -29.2,
+   "nuevo": -11.5,
+   "volumen": 0.422
+  },
+  "sell": {
+   "archivos": [
+    "efectos/sell.m4a"
+   ],
+   "actual": -30.4,
+   "nuevo": -19.7,
+   "volumen": 0.767
+  },
+  "coin": {
+   "archivos": [
+    "efectos/coin-1.m4a",
+    "efectos/coin-2.m4a",
+    "efectos/coin-3.m4a"
+   ],
+   "actual": -39.9,
+   "nuevo": -24.5,
+   "volumen": 0.473
+  },
+  "deny": {
+   "archivos": [
+    "efectos/deny.m4a"
+   ],
+   "actual": -32.0,
+   "nuevo": -18.3,
+   "volumen": 0.653
+  },
+  "ready": {
+   "archivos": [
+    "efectos/ready.m4a"
+   ],
+   "actual": -29.0,
+   "nuevo": -14.8,
+   "volumen": 0.389
+  },
+  "shot": {
+   "archivos": [
+    "efectos/shot-1.m4a",
+    "efectos/shot-2.m4a",
+    "efectos/shot-3.m4a",
+    "efectos/shot-4.m4a"
+   ],
+   "actual": -28.1,
+   "nuevo": -15.9,
+   "volumen": 0.394
+  },
+  "cannon": {
+   "archivos": [
+    "efectos/cannon-1.m4a",
+    "efectos/cannon-2.m4a",
+    "efectos/cannon-3.m4a"
+   ],
+   "actual": -21.5,
+   "nuevo": -9.3,
+   "volumen": 0.437
+  },
+  "boom": {
+   "archivos": [
+    "efectos/boom-1.m4a",
+    "efectos/boom-2.m4a",
+    "efectos/boom-3.m4a"
+   ],
+   "actual": -35.3,
+   "nuevo": -11.9,
+   "volumen": 0.417
+  },
+  "bola": {
+   "archivos": [
+    "efectos/bola-1.m4a",
+    "efectos/bola-2.m4a",
+    "efectos/bola-3.m4a"
+   ],
+   "actual": -35.8,
+   "nuevo": -17.5,
+   "volumen": 0.376
+  },
+  "hit": {
+   "archivos": [
+    "efectos/hit-1.m4a",
+    "efectos/hit-2.m4a",
+    "efectos/hit-3.m4a",
+    "efectos/hit-4.m4a"
+   ],
+   "actual": -45.5,
+   "nuevo": -15.1,
+   "volumen": 0.202
+  },
+  "slash": {
+   "archivos": [
+    "efectos/slash-1.m4a",
+    "efectos/slash-2.m4a",
+    "efectos/slash-3.m4a",
+    "efectos/slash-4.m4a"
+   ],
+   "actual": -29.2,
+   "nuevo": -17.5,
+   "volumen": 0.473
+  },
+  "die": {
+   "archivos": [
+    "efectos/die-1.m4a",
+    "efectos/die-2.m4a",
+    "efectos/die-3.m4a",
+    "efectos/die-4.m4a"
+   ],
+   "actual": -37.8,
+   "nuevo": -13.2,
+   "volumen": 0.257
+  },
+  "splash": {
+   "archivos": [
+    "efectos/splash-1.m4a",
+    "efectos/splash-2.m4a",
+    "efectos/splash-3.m4a"
+   ],
+   "actual": -35.1,
+   "nuevo": -17.5,
+   "volumen": 0.668
+  },
+  "disabled": {
+   "archivos": [
+    "efectos/disabled.m4a"
+   ],
+   "actual": -30.4,
+   "nuevo": -12.2,
+   "volumen": 0.513
+  },
+  "langostas": {
+   "archivos": [
+    "efectos/langostas.m4a"
+   ],
+   "actual": -42.4,
+   "nuevo": -16.7,
+   "volumen": 0.385
+  },
+  "horn": {
+   "archivos": [
+    "efectos/horn.m4a"
+   ],
+   "actual": -30.5,
+   "nuevo": -11.6,
+   "volumen": 0.479
+  },
+  "ability": {
+   "archivos": [
+    "efectos/ability.m4a"
+   ],
+   "actual": -32.6,
+   "nuevo": -12.4,
+   "volumen": 0.525
+  },
+  "life": {
+   "archivos": [
+    "efectos/life.m4a"
+   ],
+   "actual": -28.5,
+   "nuevo": -13.8,
+   "volumen": 0.617
+  },
+  "alarm": {
+   "archivos": [
+    "efectos/alarm.m4a"
+   ],
+   "actual": -27.6,
+   "nuevo": -11.6,
+   "volumen": 0.537
+  },
+  "levelup": {
+   "archivos": [
+    "efectos/levelup.m4a"
+   ],
+   "actual": -27.7,
+   "nuevo": -12.0,
+   "volumen": 0.562
+  },
+  "medal": {
+   "archivos": [
+    "efectos/medal.m4a"
+   ],
+   "actual": -21.9,
+   "nuevo": -12.0,
+   "volumen": 0.562
+  },
+  "wave": {
+   "archivos": [
+    "efectos/wave.m4a"
+   ],
+   "actual": -19.5,
+   "nuevo": -13.2,
+   "volumen": 0.646
+  },
+  "wavefinal": {
+   "archivos": [
+    "efectos/wavefinal.m4a"
+   ],
+   "actual": -16.1,
+   "nuevo": -14.0,
+   "volumen": 0.841
+  },
+  "waveclear": {
+   "archivos": [
+    "efectos/waveclear.m4a"
+   ],
+   "actual": -27.4,
+   "nuevo": -13.5,
+   "volumen": 0.596
+  },
+  "boss": {
+   "archivos": [
+    "efectos/boss.m4a"
+   ],
+   "actual": -14.1,
+   "nuevo": -13.5,
+   "volumen": 0.891
+  },
+  "win": {
+   "archivos": [
+    "efectos/win.m4a"
+   ],
+   "actual": -17.4,
+   "nuevo": -14.0,
+   "volumen": 0.841
+  },
+  "lose": {
+   "archivos": [
+    "efectos/lose.m4a"
+   ],
+   "actual": -20.1,
+   "nuevo": -14.0,
+   "volumen": 0.708
+  },
+  "star": {
+   "archivos": [
+    "efectos/star-1.m4a",
+    "efectos/star-2.m4a",
+    "efectos/star-3.m4a"
+   ],
+   "actual": -25.0,
+   "nuevo": -14.0,
+   "volumen": 0.562
+  }
+ }
+}

@@ -20,7 +20,7 @@
     mapSel: 0, encyTab: 0, encySel: 0, confirmReset: 0,
     tut: null, heroBack: 'menu',
     logTab: 0, logBack: 'menu', logNew: {}, logFocus: null,
-    heroSel: -1, logPage: 0, iosHelp: false,     // solo para el diseño compacto / instalación
+    heroSel: -1, logPage: 0, iosHelp: false, creditos: false,     // solo para el diseño compacto / instalación
     buildOpen: false, infoKey: '', infoT: 0
   };
   TD.UI = UI;
@@ -98,7 +98,7 @@
   function goNow(screen) {
     TD.Logros.flush();                 // contadores de la batalla que se deja
     UI.screen = screen; UI.modal = null; UI.confirmReset = 0; UI.settings = false;
-    UI.iosHelp = false; UI.heroSel = -1; UI.logPage = 0; UI.buildOpen = false;
+    UI.iosHelp = false; UI.creditos = false; UI.heroSel = -1; UI.logPage = 0; UI.buildOpen = false;
     if (screen !== 'game') UI.game = null;
   }
 
@@ -195,12 +195,12 @@
   };
 
   /* ---------------- actualización ---------------- */
-  // Qué suena: menú y mapa → tema del menú; batalla → marcha (calma, oleada o jefe); final → silencio.
+  // Qué suena: menú y mapa → tema del menú; batalla → tema del acto (calma, oleada o jefe); final → silencio.
   function updateMusic(g) {
     var A = TD.Audio;
     if (UI.screen !== 'game' || !g) { A.setTrack('menu'); A.setMuffle(false); return; }
     var over = g.state === 'won' || g.state === 'lost' || UI.modal === 'end';
-    A.setTrack(over ? null : 'battle');
+    A.setTrack(over ? null : 'battle', g.lvl.act);
     A.setMuffle(UI.modal === 'pause');
     var lvl = 0;
     if (g.boss && !g.boss.dead && !g.boss.gone) lvl = 2;
@@ -1586,6 +1586,7 @@
     toggle(ctx, W / 2 - 216, y + 496, 200, 40, 'Sacudida', S.data.shake, function () { S.data.shake = !S.data.shake; S.save(); }, 17);
     toggle(ctx, W / 2 + 16, y + 496, 200, 40, 'Números de daño', S.data.nums, function () { S.data.nums = !S.data.nums; S.save(); }, 16);
     UI.button(ctx, W / 2 - 110, y + h - 68, 220, 48, 'Listo', function () { UI.settings = false; }, { primary: true, size: 21 });
+    UI.button(ctx, x + w - 212, y + h - 64, 148, 40, 'Créditos', function () { UI.creditos = true; }, { size: 16 });
   }
 
   function drawLevelUp(ctx, g) {
@@ -2103,6 +2104,22 @@
     slider(ctx, rx + 56, y + 198, rw - 176, A.musVol, A.setMusicVol, function () { A.saveVolumes(); });
     toggle(ctx, rx, y + 242, bw, 40, 'Sonido', A.on, function () { A.setOn(!A.on); }, 15);
     toggle(ctx, rx + bw + 8, y + 242, bw, 40, 'Música', A.music, function () { A.setMusic(!A.music); }, 15);
+    UI.button(ctx, rx, y + 366, rw, 40, 'Créditos', function () { UI.creditos = true; }, { size: 15 });
+  }
+
+  /* ---------------- créditos del audio (los exigen las licencias CC BY; el detalle, en audio/CREDITOS.md) ---------------- */
+  function drawCreditos(ctx) {
+    var w = Math.min(720, W - 40), h = 372, x = W / 2 - w / 2, y = H / 2 - h / 2, tw = w - 72, yy;
+    dim(ctx, 0.6);
+    K.panel(ctx, x, y, w, h);
+    K.title(ctx, 'Créditos del audio', W / 2, y + 40, 22, K.T.azul, w - 90);
+    yy = D.wrap(ctx, 'Música original de Patria en Armas, hecha con grabaciones de instrumentos reales.', x + 36, y + 88, tw, 20, 15, D.INK, 'left');
+    D.text(ctx, 'Con licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0)', x + 36, yy + 10, 14.5, D.INK, 'left', true);
+    yy = D.wrap(ctx, '«Bombo Leguero 122 Bpm.wav», de CarlosCarty: freesound.org/s/451314. Recortado, transportado y mezclado.', x + 36, yy + 32, tw, 19, 14, D.INK, 'left');
+    yy = D.wrap(ctx, '«Oculus Audio Pack 01», de Oculus VR, LLC: developers.meta.com/vr/downloads/package/oculus-audio-pack-1. Recortado, filtrado y mezclado.', x + 36, yy + 4, tw, 19, 14, D.INK, 'left');
+    D.text(ctx, 'De dominio público (CC0). ¡Gracias!', x + 36, yy + 12, 14.5, D.INK, 'left', true);
+    D.wrap(ctx, 'VSCO 2 Community Edition y VCSL, de Versilian Studios (Sam Gossner y Simon Dalzell) · Meta Nylon Guitar · Kenney · Ben Burnes (Abstraction) · rubberduck', x + 36, yy + 34, tw, 19, 14, D.INK, 'left');
+    UI.button(ctx, W / 2 - 110, y + h - 62, 220, 44, 'Volver', function () { UI.creditos = false; }, { primary: true, size: 19 });
   }
 
   /* ---------------- instalar en iPhone / iPad (no hay aviso automático) ---------------- */
@@ -2132,6 +2149,7 @@
       case 'game': drawGame(ctx); break;
     }
     if (UI.settings) drawSettings(ctx);
+    if (UI.creditos) drawCreditos(ctx);
     if (UI.iosHelp) drawIosHelp(ctx);
     drawToast(ctx);
     TD.Juice.drawFade(ctx);
@@ -2174,6 +2192,7 @@
     TD.Audio.init();
     if (TD.Juice.busy()) return;
     if (UI.iosHelp) { if (k === 'Escape' || k === 'Enter') UI.iosHelp = false; return; }
+    if (UI.creditos) { if (k === 'Escape' || k === 'Enter') UI.creditos = false; return; }
     if (UI.settings) { if (k === 'Escape' || k === 'Enter') UI.settings = false; return; }
     if (UI.screen !== 'game' || !g) {
       if (k === 'Escape') {
