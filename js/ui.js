@@ -492,7 +492,7 @@
     var LV = TD.LEVELS, hw = 15.5 * k, hh = 5 * k, spots = [], vuelta, n;
     var nodos = LV.map(function (l) { return l.mapPos; }).concat([TD.Endless.LEVEL.mapPos]);
     var lados = [[0, r + 10 * k], [-(r + 19 * k), 0], [r + 19 * k, 0], [0, -(r + 10 * k)],
-                 [-(r + 14 * k), r * 0.85], [r + 14 * k, r * 0.85], [-(r + 14 * k), -r * 0.85], [r + 14 * k, -r * 0.85]];
+                 [-(r + 18 * k), r * 0.95], [r + 18 * k, r * 0.95], [-(r + 18 * k), -r * 0.95], [r + 18 * k, -r * 0.95]];
     function nota(n, o, orden) {
       var sx = LV[n].mapPos[0] + o[0], sy = LV[n].mapPos[1] + o[1], v = -orden * 2, m, j;
       for (m = 0; m < nodos.length; m++) {
@@ -501,7 +501,8 @@
         if (m !== n) v += Math.min(d, 12 * k) * 0.2;
       }
       TD.Mapa.ROTULOS.forEach(function (t) {
-        if (t[4] === 'ciudad' && Math.abs(t[1] - sx) < hw + t[0].length * t[3] * 0.28 + 6 && Math.abs(t[2] - sy) < hh + t[3] * 0.75) v -= 500;
+        var md = TD.Mapa.medidas(t);
+        if (t[4] === 'ciudad' && Math.abs(t[1] - sx) < hw + md[0] && Math.abs(t[2] - sy) < hh + md[1]) v -= 500;
       });
       for (m = 0; m < LV.length; m++) {
         if (m !== n && spots[m] && Math.abs(LV[m].mapPos[0] + spots[m][0] - sx) < hw * 2 + k && Math.abs(LV[m].mapPos[1] + spots[m][1] - sy) < hh * 2 + k) v -= 1000;

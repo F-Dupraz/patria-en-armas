@@ -79,8 +79,8 @@
   // [texto, x, y, tamaño, clase, giro]. Las clases: ciudad, rio, mar, region, sierra
   var ROTULOS = M.ROTULOS = [
     ['Tucumán', 292, 140, 15, 'ciudad'],
-    ['San Lorenzo', 606, 322, 14, 'ciudad'],
-    ['Vuelta de Obligado', 420, 466, 13, 'ciudad'],
+    ['San\nLorenzo', 616, 368, 13, 'ciudad'],
+    ['Vuelta de\nObligado', 594, 514, 13, 'ciudad'],
     ['Buenos Aires', 507, 592, 15, 'ciudad'],
     ['Mendoza', 292, 418, 13, 'ciudad'],
     ['Santiago', 86, 464, 13, 'ciudad'],
@@ -97,6 +97,11 @@
     ['LAS PAMPAS', 388, 560, 18, 'region'],
     ['Cordillera de los Andes', 258, 258, 13, 'sierra', -1.32]
   ];
+  // Medio ancho y medio alto aproximados de un cartel (para acomodar estrellas y adornos)
+  M.medidas = function (r) {
+    var lin = r[0].split('\n'), n = Math.max.apply(null, lin.map(function (s) { return s.length; }));
+    return [n * r[3] * 0.28 + 6, r[3] * (lin.length + 0.44) / 2];
+  };
   M.CARTEL = { x: 736, y: 128, w: 164, h: 54 };
   M.ROSA = { x: 70, y: 150, r: 22 };
 
@@ -108,10 +113,11 @@
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (clase === 'ciudad') {
       D.font(c, size, true);
-      var w = c.measureText(t).width + 12;
-      D.rr(c, -w / 2, -size * 0.72, w, size * 1.44, 4);
+      var lin = t.split('\n'), w = Math.max.apply(null, lin.map(function (s) { return c.measureText(s).width; })) + 12, h = size * (lin.length + 0.44);
+      D.rr(c, -w / 2, -h / 2, w, h, 4);
       c.fillStyle = '#ead9ad'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke();
-      c.fillStyle = D.INK; c.fillText(t, 0, 1);
+      c.fillStyle = D.INK;
+      lin.forEach(function (s, i) { c.fillText(s, 0, (i - (lin.length - 1) / 2) * size + 1); });
     } else {
       var agua = clase === 'rio' || clase === 'mar';
       D.font(c, size, clase === 'region', clase !== 'region');
@@ -244,8 +250,8 @@
     var i;
     for (i = 0; i < sitios.length; i++) if (Math.hypot(x - sitios[i][0], y - sitios[i][1] - 6) < (aire || 38)) return false;
     for (i = 0; i < ROTULOS.length; i++) {
-      var r = ROTULOS[i], largo = r[0].length * r[3] * 0.34 + 8, giro = r[5] || 0, ux = Math.cos(giro), uy = Math.sin(giro);
-      if (distSeg(x, y - 5, [r[1] - ux * largo, r[2] - uy * largo], [r[1] + ux * largo, r[2] + uy * largo]) < r[3] * 0.9 + 4) return false;
+      var r = ROTULOS[i], largo = M.medidas(r)[0] * 1.2, giro = r[5] || 0, ux = Math.cos(giro), uy = Math.sin(giro);
+      if (distSeg(x, y - 5, [r[1] - ux * largo, r[2] - uy * largo], [r[1] + ux * largo, r[2] + uy * largo]) < M.medidas(r)[1] + 6) return false;
     }
     var k = M.CARTEL;
     if (Math.abs(x - k.x) < k.w / 2 + 10 && Math.abs(y - k.y) < k.h / 2 + 20) return false;

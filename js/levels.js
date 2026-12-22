@@ -251,7 +251,7 @@
     /* =================== ACTO III =================== */
     {
       act: 2, name: 'Las cadenas del Paraná', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
-      gold: 450, lives: 20, hpMul: 1.55, chainX: 430, mapPos: [655, 500],
+      gold: 450, lives: 20, hpMul: 1.55, chainX: 430, mapPos: [606, 462],
       slots: [[190, 370], [360, 372], [540, 370], [730, 372], [910, 370], [1090, 372]],
       paths: [
         { pts: [[-40, 160], [260, 180], [460, 290], [720, 250], [940, 170], [1320, 200]] },
@@ -280,7 +280,7 @@
     },
     {
       act: 2, name: 'El desembarco', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
-      gold: 480, lives: 20, hpMul: 1.6, mapPos: [601, 468],
+      gold: 480, lives: 20, hpMul: 1.6, mapPos: [662, 500],
       slots: [[150, 372], [460, 372], [650, 370], [840, 372], [1040, 370]],
       paths: [
         { pts: [[300, 408], [310, 330], [480, 250], [700, 290], [900, 200], [1320, 180]] },
@@ -310,7 +310,7 @@
     },
     {
       act: 2, name: 'Las baterías de la barranca', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
-      gold: 520, lives: 20, hpMul: 1.35, mapPos: [634, 426],
+      gold: 520, lives: 20, hpMul: 1.35, mapPos: [648, 430],
       slots: [[170, 372], [350, 370], [530, 372], [710, 370], [890, 372], [1080, 370]],
       paths: [
         { pts: [[1320, 120], [1040, 160], [900, 300], [660, 300], [520, 170], [300, 190], [160, 300], [-40, 290]] },
@@ -340,7 +340,7 @@
     },
     {
       act: 2, name: 'La flota anglo-francesa', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
-      gold: 600, lives: 20, hpMul: 1.32, chainX: 760, mapPos: [574, 418],
+      gold: 600, lives: 20, hpMul: 1.32, chainX: 760, mapPos: [584, 410],
       slots: [[150, 372], [330, 370], [500, 372], [760, 370], [930, 372], [1100, 370]],
       paths: [
         { pts: [[-40, 150], [240, 170], [420, 290], [660, 260], [860, 320], [1100, 250], [1320, 270]] },
