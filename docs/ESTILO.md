@@ -164,6 +164,28 @@ Los uniformes tienen que contrastar contra el camino: por eso la silueta oscura.
 Tinta `#3b2a1a` · tinta 2 `#6b5236` · pergamino `#ead9ad` `#d8c28c` `#c4a96e` · blanco `#f6f2e4` ·
 oro `#e0ae32` · vida `#5cb24a` / `#e0ae32` / `#cf2b2b` · foco `#2f6ea8` · tipografía Georgia.
 
+### Botones y paneles
+
+Los menús y el HUD hablan el mismo idioma que los héroes: contorno `#2a1a10`, 3 tonos planos,
+luz desde arriba a la izquierda, borde de sombra duro y esquinas redondeadas. Las piezas se
+dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
+
+```
+ botón ─┬─ pergamino          común
+        ├─ azul casaca        principal (con galón de oro y tachas si entra)
+        ├─ punzó              peligro (vender, confirmar borrado)
+        ├─ celeste + filo oro elegido
+        └─ pergamino apagado  deshabilitado (plano, sin brillo)
+
+ panel  pergamino en marco de madera con remaches de bronce
+ título cinta de dos puntas (azul; punzó para derrota y Resistencia)
+```
+
+- Los dibujos que acompañan (héroe en la portada y junto a los carteles) son los rigs, no una
+  versión aparte.
+- El libro de condecoraciones y el dibujo del mapa de la campaña conservan el estilo anterior
+  (`js/draw.js`).
+
 ---
 
 ## 3. Direcciones
