@@ -1685,11 +1685,42 @@
     UI.button(ctx, x + w - 280, y + h - 84, 240, 50, 'Otra vez', function () { UI.startLevel(g.idx); }, { primary: true, size: 21 });
   }
 
+  /* En pausa el campo está quieto: se dibuja una vez, se le saca una foto y se copia hasta que se
+   * retoma. La interfaz sigue viva. Lo que todavía puede cambiar el campo va en la clave: tamaño de
+   * la vista, dificultad y números de daño (Ajustes), solar bajo el mouse e imágenes que terminan
+   * de cargar. */
+  var FOTO = { cv: null, g: null, clave: '' };
+  function soltarFoto() {
+    if (!FOTO.cv) return;
+    FOTO.cv.width = FOTO.cv.height = 0;                       // devuelve la memoria ya, sin esperar al recolector
+    FOTO.cv = FOTO.g = null;
+  }
+  function drawField(ctx, g, dibuja) {
+    if (UI.modal !== 'pause') { soltarFoto(); dibuja(); return; }
+    var cv = ctx.canvas, sobre = '';
+    g.slots.forEach(function (s, i) { if (!s.tower && TD.dist(g.mx, g.my, s.x, s.y - 4) < 30) sobre += i + '.'; });
+    if (g.armed) sobre += '/' + g.slots.indexOf(g.slotAt(g.mx, g.my));                    // el alcance de la torre armada
+    var clave = [cv.width, cv.height, W, H, g.time, g.diff, TD.Juice.opt('nums'), sobre, TD.Rig.hojas].join();
+    ctx.save();
+    if (FOTO.cv && FOTO.g === g && FOTO.clave === clave) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(FOTO.cv, 0, 0);
+    } else {
+      dibuja();
+      FOTO.cv = FOTO.cv || document.createElement('canvas');
+      FOTO.cv.width = cv.width; FOTO.cv.height = cv.height;                                // de paso, lo limpia
+      FOTO.cv.getContext('2d').drawImage(cv, 0, 0);
+      FOTO.g = g; FOTO.clave = clave;
+    }
+    ctx.restore();
+  }
+
   function drawGame(ctx) {
     var g = UI.game;
     if (!g) return;
     var wt = worldLayout(), J = TD.Juice;
-    if (C) {
+    drawField(ctx, g, function () {
+      if (!C) { g.render(ctx); return; }
       // el mundo, achicado y recortado a su recuadro; alrededor, la interfaz compacta
       // (si la pantalla es más apaisada que el mapa, sobran franjas de madera a los costados)
       ctx.fillStyle = '#2e2012'; ctx.fillRect(0, 0, W, H);
@@ -1702,11 +1733,8 @@
       ctx.translate(wt.ox, wt.oy); ctx.scale(wt.f, wt.f);
       g.render(ctx);
       ctx.restore();
-      drawHUDC(ctx, g, wt);
-    } else {
-      g.render(ctx);
-      drawHUD(ctx, g);
-    }
+    });
+    if (C) drawHUDC(ctx, g, wt); else drawHUD(ctx, g);
     // las monedas vuelan (en coordenadas del mundo) hasta el contador de oro de la barra
     J.HUD_COIN.x = (112 - wt.ox) / wt.f; J.HUD_COIN.y = (22 - wt.oy) / wt.f;
     push(ctx, wt.f, wt.ox, wt.oy);
@@ -2094,6 +2122,7 @@
     UI.zones.length = 0;
     syncView();
     TF.s = 1; TF.x = 0; TF.y = 0;
+    if (UI.screen !== 'game') soltarFoto();
     switch (UI.screen) {
       case 'menu': if (C) drawMenuC(ctx); else drawMenu(ctx); break;
       case 'hero': if (C) drawHeroSelectC(ctx); else drawHeroSelect(ctx); break;

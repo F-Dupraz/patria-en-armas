@@ -433,4 +433,68 @@
     }
     ink(ctx, 1.6, '#4a6e30');
   };
+
+  /* ---------------- piezas fijas ----------------
+   * Un botón o una placa son decenas de trazos que casi nunca cambian. Cada pieza se pinta una vez
+   * a la resolución de la pantalla y se copia píxel a píxel; la clave lleva también la fracción de
+   * píxel donde cae, así la copia es igual al trazo. Se guarda recién la segunda vez que se pide
+   * igual: lo que se mueve, late o se desvanece se sigue trazando y no llena la memoria.
+   *   caja: [x, y, ancho, alto] que ocupa, relativa a (x, y) · temblor: durante la sacudida sirve la
+   *   copia de cualquier fracción (a menos de un píxel) */
+  var PIEZAS = new Map(), VISTAS = new Set(), pxPiezas = 0, TOPE_PIEZAS = 3e6;       // ~12 MB
+  S.pieza = function (ctx, clave, x, y, caja, pinta, temblor) {
+    var m = ctx.getTransform && ctx.globalAlpha === 1 ? ctx.getTransform() : null;
+    if (!m || m.b || m.c || m.a !== m.d || !(m.a > 0)) { pinta(ctx); return; }
+    var a = m.a, dx = m.e + x * a, dy = m.f + y * a, fx = Math.floor(dx), fy = Math.floor(dy);
+    var base = clave + '|' + a.toFixed(4), k = base + '|' + (dx - fx).toFixed(2) + '|' + (dy - fy).toFixed(2), p = PIEZAS.get(k);
+    if (!p && temblor) { p = PIEZAS.get(base); fx = Math.round(dx - (p ? p.fx : 0)); fy = Math.round(dy - (p ? p.fy : 0)); }
+    if (!p) {
+      if (temblor || !VISTAS.has(k)) {
+        if (VISTAS.size > 400) VISTAS.clear();
+        if (!temblor) VISTAS.add(k);
+        pinta(ctx);
+        return;
+      }
+      var cv = document.createElement('canvas'), ox = Math.floor(dx + caja[0] * a) - 1, oy = Math.floor(dy + caja[1] * a) - 1, c;
+      cv.width = Math.ceil(caja[2] * a) + 3; cv.height = Math.ceil(caja[3] * a) + 3;
+      c = cv.getContext('2d');
+      c.setTransform(a, 0, 0, a, m.e - ox, m.f - oy);
+      pinta(c);
+      p = { cv: cv, ox: ox - fx, oy: oy - fy, fx: dx - fx, fy: dy - fy };
+      if (pxPiezas > TOPE_PIEZAS) { PIEZAS.clear(); pxPiezas = 0; }
+      pxPiezas += cv.width * cv.height;
+      PIEZAS.set(k, p); PIEZAS.set(base, p);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(p.cv, fx + p.ox, fy + p.oy);
+    ctx.setTransform(a, 0, 0, a, m.e, m.f);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';                 // como los deja ink()
+  };
+  // Envuelve una pieza de S: `def` devuelve [clave, x, y, caja] a partir de sus mismos argumentos
+  function fija(nombre, def) {
+    var traza = S[nombre];
+    S[nombre] = function (ctx) {
+      var arg = arguments, d = def.apply(null, arg);
+      S.pieza(ctx, nombre + d[0], d[1], d[2], d[3], function (c) {
+        var b = Array.prototype.slice.call(arg);
+        b[0] = c;
+        traza.apply(S, b);
+      });
+    };
+  }
+  function ico(r) { return function (ctx, x, y, on) { return [on ? 1 : 0, x, y, [-r, -r, r * 2, r * 2]]; }; }
+  fija('button', function (ctx, x, y, w, h, hov, o) {
+    o = o || {};
+    return [[w, h, hov ? 1 : 0, o.disabled ? 1 : 0, o.active ? 1 : 0, o.primary ? 1 : 0, o.danger ? 1 : 0].join(), x, y, [-6, -7, w + 12, h + 14]];
+  });
+  fija('plaque', function (ctx, x, y, w, h, t, rim) { return [[w, h, t, rim].join(), x, y, [-3, -3, w + 8, h + 10]]; });
+  fija('woodBar', function (ctx, x, y, w, h, edge) { return [[w, h, edge].join(), x, y, [0, 0, w, h]]; });
+  fija('chip', function (ctx, x, y, w, h, t) { return [[w, h, t].join(), x, y, [-2, -2, w + 4, h + 4]]; });
+  fija('medallion', function (ctx, x, y, r, t, rim) { return [[r, t, rim].join(), x, y, [-r - 6, -r - 6, r * 2 + 13, r * 2 + 14]]; });
+  fija('brass', function (ctx, x, y, r) { return [r, x, y, [-r - 3, -r - 3, r * 2 + 6, r * 2 + 6]]; });
+  fija('coin', function (ctx, x, y, r) { return [r, x, y, [-r - 4, -r - 4, r * 2 + 8, r * 2 + 8]]; });
+  fija('heart', function (ctx, x, y, s) { return [s, x, y, [-s * 1.5 - 2, -s * 1.5 - 2, s * 3 + 4, s * 3 + 4]]; });
+  fija('towerIcon', function (ctx, key, x, y, s) { return [key + s, x, y, [-20 * s, -20 * s, 40 * s, 40 * s]]; });
+  fija('pauseIcon', ico(14)); fija('soundIcon', ico(17)); fija('musicIcon', ico(16));
+  fija('hammerIcon', ico(28)); fija('padlock', ico(15));
 })();

@@ -575,10 +575,19 @@ root (pies)
   se arma una vez y queda en caché (`frame()` en `rig.js`). Es obligatorio para todo lo que
   aparezca de a decenas: pieza por pieza son ~25 imágenes por soldado. Héroes y caídos no usan
   caché; los jinetes, solo si su rig declara `box` (gauchos y caballería). El dibujo tiene que entrar
-  en `BOX`; si no entra (lanza, caballo), el rig declara su propia `box`, medida y sin sobrantes:
-  el caché tiene un tope de píxeles.
+  en `BOX`; si no entra (lanza, caballo), el rig declara su propia `box`. La caja es el límite, no
+  lo que ocupa: cada cuadro se guarda recortado a su dibujo. Lo mide `REGLA` (`rig.js`), que
+  entiende solo las llamadas de lienzo que hoy usan los rigs: si una pieza usa otra
+  (`bezierCurveTo`, `rect`, `clip`), hay que sumarla ahí. El caché tiene un tope de píxeles y, al
+  llenarse, se van los cuadros menos usados.
   Lo mismo con edificios: lo quieto se pinta una vez (`cuartelQuieto` en `art.js`) y en cada
   cuadro solo lo que se mueve.
+- **Piezas fijas de la interfaz:** botones, placas, barras de madera, medallones e íconos de
+  `skin.js` se pintan una vez y se copian (`S.pieza`, `fija`). Una pieza nueva que se repite se
+  suma con `fija`: la clave lleva todo lo que cambia su aspecto y la caja, hasta donde llegan
+  sombra y contorno. Lo que late o se mueve va aparte, trazado en cada cuadro (el banderín del solar).
+- **Pausa:** el campo se copia de una foto (`drawField` en `ui.js`). Si algo puede cambiarlo con
+  el juego en pausa, va en su clave.
 - **Datos:** archivos `.js`, nunca JSON con `fetch` (no anda con `file://`). No usar
   `getImageData` sobre lienzos con imágenes locales.
 - **Carga:** mientras un PNG no esté listo, se dibuja la versión actual por código. Eso permite

@@ -10,8 +10,8 @@
   /* ---------------- Solar vacío ---------------- */
   /* Solar ilustrado (Acto I): terreno apisonado dentro de un cerco de piedras, con la estaca y el
    * banderín azul y rojo de los Patricios. */
-  function solar(ctx, x, y, hov, t, armed, fk) {
-    var i, a, w = Math.sin(t * 4 + x) * 1.5;
+  function cerco(ctx, x, y, hov, fk) {
+    var i, a;
     function ov(cx, cy, rx, ry, col, lw) { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); paint(ctx, col, lw); }
     ov(x, y + 1.4, 28, 14.4, 'rgba(30,20,10,0.22)');
     ov(x, y, 26, 13, hov ? '#f7dc8a' : '#e2d2a6', 1.6);
@@ -23,6 +23,11 @@
       ov(px, py, 4.4, 3, '#b9b2a8', 1.1); ov(px - 1.2, py - 1, 2, 1.2, '#cfc5b4');
     }
     line(ctx, [x, y + 2, x, y - 21 * fk], 2.2 * fk + 1.6); line(ctx, [x, y + 2, x, y - 21 * fk], 2.2 * fk - 0.4, '#8a6238');
+  }
+  function solar(ctx, x, y, hov, t, armed, fk) {
+    var w = Math.sin(t * 4 + x) * 1.5;
+    // el cerco y la estaca no se mueven: se pintan una vez y se copian
+    TD.Skin.pieza(ctx, 'solar' + (hov ? 1 : 0) + fk, x, y, [-32, -21 * fk - 5, 64, 21 * fk + 25], function (c) { cerco(c, x, y, hov, fk); }, D.temblor);
     function pano() {
       ctx.beginPath(); ctx.moveTo(x, y - 21 * fk); ctx.lineTo(x + 13 * fk, y - 19 * fk + w); ctx.lineTo(x + 9 * fk, y - 15.5 * fk + w * 0.6);
       ctx.lineTo(x + 13 * fk, y - 12 * fk + w); ctx.lineTo(x, y - 10 * fk); ctx.closePath();
@@ -32,7 +37,7 @@
     pano(); paint(ctx, armed ? '#e0ae32' : (es || TD.curFlag === 'fed' ? '#1f3a6e' : '#74acdf'));
     if (!armed) line(ctx, [x + 1, y - 15.5 * fk, x + 9 * fk, y - 15.5 * fk + w * 0.6], 3 * fk, es ? '#b3142a' : '#f6f2e4');
     pano(); ink(ctx, 1.1);
-    ov(x, y - 21.6 * fk, 1.8 * fk, 1.8 * fk, '#e0ae32', 0.9);
+    ctx.beginPath(); ctx.ellipse(x, y - 21.6 * fk, 1.8 * fk, 1.8 * fk, 0, 0, TAU); paint(ctx, '#e0ae32', 0.9);
     if (hov || armed) { ctx.beginPath(); ctx.ellipse(x, y, 29 + Math.sin(t * 6) * 1.5, 15 + Math.sin(t * 6), 0, 0, TAU); ink(ctx, 2.2, armed ? '#e0ae32' : '#f6f2e4'); }
   }
 

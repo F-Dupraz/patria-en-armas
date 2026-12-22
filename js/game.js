@@ -646,7 +646,8 @@
     var i, s, t = this.time, dl = this.dl, e;
     ctx.save();
     J.shakeOffset(this, SHK);
-    if (SHK.x || SHK.y) ctx.translate(SHK.x, SHK.y);
+    D.temblor = !!(SHK.x || SHK.y);                              // las piezas fijas (skin.js) no se repintan por esto
+    if (D.temblor) ctx.translate(SHK.x, SHK.y);
     if (this.escenario) this.escenario.draw(ctx, t);
     else ctx.drawImage(this.bg, 0, 0);
 
