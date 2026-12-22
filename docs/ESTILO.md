@@ -259,9 +259,9 @@ sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa,
 ### Escenarios de batalla
 
 El terreno de cada batalla se compone a mano en `js/escenario.js` (el motor, las piezas y el Acto I),
-`js/escenario-acto2.js` y `js/escenario-acto3.js`, con el `escena` del nivel en
-`js/levels.js`. Cuenta **dónde** se pelea: geografía, hitos y ambiente. La Resistencia, sin `escena`, sigue en
-`D.background` (`js/art.js`).
+`js/escenario-acto2.js`, `js/escenario-acto3.js` y `js/escenario-resistencia.js`, con el `escena`
+del nivel en `js/levels.js` (el de la Resistencia, en `js/endless.js`). Cuenta **dónde** se pelea: geografía, hitos y ambiente. Todos los niveles tienen escena;
+`D.background` (`js/art.js`) queda solo de respaldo para uno que todavía no la tenga.
 
 ```
  suelo y aguadas ─► descampado de cada solar ─► camino enemigo ─► edificios, apagados ─► lo vivo
@@ -282,6 +282,7 @@ El terreno de cada batalla se compone a mano en `js/escenario.js` (el motor, las
 | El desembarco | `desembarco` | bajada con playa y botes, puesto de Mansilla, caballería criolla | banderas, agua, humo |
 | Las baterías de la barranca | `baterias` | horno de bala roja, carretas de munición, pirámides de balas, baterías rotuladas | fuego del horno, humo, agua |
 | La flota anglo-francesa | `flota` | la tarde del cañoneo: cráteres, tocones, cureñas rotas, fuegos, las cadenas | fuegos, humo, banderas, agua |
+| Resistencia | `fortin` | pampa rasa, fortín con foso y mangrullo, corral, laguna, ombú, tapera, ñandúes | hacienda, ñandúes, flamencos, caballos, humo, bandera |
 
 Cada nivel del Acto I suma además su temática (`clima`, en `js/clima.js`):
 
@@ -722,7 +723,7 @@ mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul).
 |---|---|---|
 | `art-src/<personaje>.svg` | dibujo de las piezas y pivotes | a mano |
 | `js/rig-chars.js` | arma, agarre y puntos clave de las poses | a mano |
-| `js/escenario.js`, `js/escenario-acto2.js`, `js/escenario-acto3.js` | el terreno ilustrado de cada batalla | a mano |
+| `js/escenario.js`, `js/escenario-acto2.js`, `js/escenario-acto3.js`, `js/escenario-resistencia.js` | el terreno ilustrado de cada batalla | a mano |
 | `js/rig.js` | caminata, golpe, gestos y orden de dibujo, comunes a todos | solo para cambiar todos |
 | `js/rig-data.js`, `img/*.png` | recortes, pivotes y hojas | no, se generan |
 
