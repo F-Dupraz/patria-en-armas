@@ -146,13 +146,13 @@
   Enemy.prototype.bossLogic = function (dt) {
     var g = this.g, def = this.def, f = this.hp / this.maxHp, i;
     if (this.phase === 1 && f < 0.66) {
-      this.phase = 2; this.spdMul = 1.3;
+      this.phase = 2; this.spdMul = 1.3; this.castT = CAST;
       this.summon();
       g.setBanner('¡' + def.name + ' aprieta el paso y pide refuerzos!');
       TD.Audio.play('horn');
       g.kick(0.3); g.hitStop(0.08);
     } else if (this.phase === 2 && f < 0.33) {
-      this.phase = 3; this.spdMul = 1.55;
+      this.phase = 3; this.spdMul = 1.55; this.castT = CAST;
       this.summon();
       g.setBanner('¡' + def.name + ' ataca las torres!');
       TD.Audio.play('horn');
@@ -355,6 +355,11 @@
     o.spawn = this.spawnT > 0 ? 1 - this.spawnT / SPAWN : -1;
     o.cast = this.castT > 0 ? 1 - this.castT / CAST : -1;
     o.burn = this.burnT > 0;
+    if (ch.pistol) {                                                   // jefes: `pistol` ya viene de draw()
+      o.aimA = TD.clamp(this.aimA, -0.95, 0.85);
+      o.kick = o.pistol > 0.3 ? this.atkAnim : 0;
+      if (o.kick > 0) o.atk = 0;
+    }
     if (!ch.gun) return;
     o.aimA = TD.clamp(this.aimA, -0.95, 0.85);
     o.kick = this.aimU > 0.3 ? this.atkAnim : 0;

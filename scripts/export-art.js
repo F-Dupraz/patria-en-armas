@@ -72,6 +72,31 @@ const PERSONAJES = {
   infiltrado: { ppu: 3.45 },
   veterano: { ppu: 4.35 }
 };
+// Jefes montados (s 1,7): un solo dibujo (jefe.svg) con uniforme, penacho y pelaje propios
+const tonos = (c, t) => t.map((col, i) => '.' + c + (i + 1) + '{fill:' + col + '}').join('');
+const ROJO = ['#e85a4f', '#cf2b2b', '#991c22'], PUNZO = ['#d43a4a', '#b3142a', '#800d20'],
+  OSCURO = ['#a32233', '#7d0e1c', '#560914'], FRANCES = ['#4569bd', '#2b4a9a', '#1d3370'];
+const ORO = ['#f7dc8a', '#e0ae32', '#8a6412'], BLANCO = ['#f6f2e4', '#f1ecdc', '#cfc6ad'];
+const ZAINO = ['#6b4a2b', '#4a3320', '#2a1c12'], TORDO = ['#f6f2e4', '#f1ecdc', '#cfc6ad'],
+  MORO = ['#4a3626', '#2a1c12', '#1a1008'], PARDO = ['#96845a', '#7a6a45', '#574b30'];
+function jefe(casaca, vivos, penacho, caballo) {
+  return {
+    ppu: 5.1, de: 'jefe',
+    tinte: tonos('c', casaca) + tonos('v', vivos) + tonos('e', vivos) + tonos('pl', penacho) + tonos('h', caballo) +
+      '.sv,.se,.st{stroke:' + vivos[1] + '}.sc{stroke:' + casaca[2] + '}'
+  };
+}
+Object.assign(PERSONAJES, {
+  jefe1: jefe(ROJO, BLANCO, BLANCO, ZAINO),
+  jefe2: jefe(ROJO, ORO, BLANCO, ZAINO),
+  jefe3: jefe(ROJO, ORO, BLANCO, TORDO),
+  jefe4: jefe(PUNZO, ORO, ORO, ZAINO),
+  jefe5: jefe(PUNZO, BLANCO, ORO, MORO),
+  jefe6: jefe(OSCURO, ORO, BLANCO, PARDO),
+  jefe7: jefe(PUNZO, ORO, BLANCO, ZAINO),
+  jefe8: jefe(PUNZO, ORO, BLANCO, TORDO),
+  jefe10: jefe(FRANCES, ORO, ROJO, ZAINO)
+});
 const VISTAS = ['side', 'front', 'back'];
 const ANCHO = 104;        // ancho de la hoja, en u
 const AIRE = 0.5;         // margen de cada recorte, en u

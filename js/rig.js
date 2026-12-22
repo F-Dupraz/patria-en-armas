@@ -147,7 +147,7 @@
    * Puño del sable (fx,fy), dirección de la hoja (fa, grados: 0 adelante, -90 arriba) y puño
    * libre (bx,by). Se escribe para el lado del arma = +x; la vista de frente la espeja. */
   var P = { fx: 0, fy: 0, fa: 0, bx: 0, by: 0, ba: -90, lean: 0, dx: 0, dy: 0, head: 0, step: 0, trail: 0, eyes: '', shout: false, crouch: 0,
-    rod: false, free: false, gx: 0, gy: 0, ga: 0, mx: 0, my: 0, aiming: 0, both: false };       // baqueta, fusil suelto y dos manos
+    pist: false, rod: false, free: false, gx: 0, gy: 0, ga: 0, mx: 0, my: 0, aiming: 0, both: false };       // baqueta, fusil suelto y dos manos
   function mix(k, fx, fy, fa, bx, by, ba) {
     if (k <= 0) return;
     P.ba = lerp(P.ba, ba == null ? -90 : ba, k);
@@ -182,6 +182,15 @@
     }
   }
 
+  /* Pistola de los jefes (solo de perfil): la mano va a donde la boca queda en muzzle(). El
+   * sable queda guardado mientras tanto. */
+  function pistol(o) {
+    var G = CH.pistol, up = o.pistol, k = o.kick || 0, b = (o.aimA || 0) - k * 0.35, d = G.reach - G.len - k * 1.8;
+    mix(up, G.x + Math.cos(b) * d, G.y + Math.sin(b) * d, b / DEG, P.bx, P.by);
+    P.lean = lerp(P.lean, -0.1 * k, up); P.dx = lerp(P.dx, 0, up); P.head = lerp(P.head, -0.12 * k, up);
+    P.pist = up > 0.5;
+  }
+
   function solve(o, m, side) {
     OB = o;
     var t = o.t || 0, br = Math.sin(t * TAU / 2.7), idle = (1 - m.walk) * (1 - m.ready), q, k;
@@ -189,7 +198,7 @@
     K = side ? CH.keys.side : CH.keys.front;
     P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2; P.ba = K.idle[5] == null ? -90 : K.idle[5];
     P.lean = 0; P.dx = 0; P.dy = br * 0.22 * idle; P.head = 0; P.step = 0; P.trail = 0; P.eyes = ''; P.shout = false; P.crouch = 0;
-    P.rod = false; P.free = false; P.aiming = 0; P.both = false;
+    P.rod = false; P.free = false; P.aiming = 0; P.both = false; P.pist = false;
     if (CH.hunch) { P.lean += CH.hunch; P.head -= CH.hunch * 0.6; }      // encorvado de fábrica
     if (CH.ram && o.ram >= 0) idle = 0;
     if (CH.gun && (o.aimUp > 0 || o.reload >= 0)) idle = 0;
@@ -230,6 +239,7 @@
       P.trail = 1 - q / 0.2; P.shout = q < 0.35;
     }
     if (CH.gun && !o.down) gun(o, side);
+    if (CH.pistol && side && !o.down && o.pistol > 0) pistol(o);
     // a dos manos sobre la herramienta del cañón: va y viene (solo de perfil)
     if (CH.ram && side && !o.down && o.ram >= 0) {
       var R2 = CH.ram, ra = (R2.level ? (R2.down || 0) : (o.ramA || 0)), va = Math.sin(o.ram * TAU), rc = Math.cos(ra), rs = Math.sin(ra);
@@ -534,6 +544,12 @@
     if (p) piece('poncho', p[6], p[7], 0, 1 + k * 0.04, 1);
   }
   function lanceAndArm(o, m, x, y, ang, dir) {
+    if (P.pist) {
+      var v = VW; VW = R.cur.side;
+      piece(CH.pistol.piece, x, y, ang * DEG - HALF);
+      VW = v;
+      return;
+    }
     trail(x, y, ang, P.trail);
     weaponAt(x, y, ang);
     if (o.flag || CH.weapon.flag) cloth(x, y, ang, dir, o.flag || CH.weapon, o, m);
@@ -543,6 +559,7 @@
   function riderSide(o, m, mounted) {
     var w = m.walk, hip = py('muslo-a'), k = CH.horse.rider, fl = w * (0.42 + Math.sin(m.cyc * TAU) * 0.16) + Math.sin((o.t || 0) * 2) * 0.03;
     rest('poncho-vuelo', fl);
+    if (CH.oficial) rest('capa', fl * 0.9 - 0.06);
     arm('b', px('brazo-b'), py('brazo-b'), P.bx, P.by, 1);
     if (!mounted) { rest('muslo-b', -0.25); rest('pantorrilla-b', -0.25); rest('bota-b'); rest('muslo-a'); rest('pantorrilla-a'); rest('bota-a'); }
     rest('torso');
@@ -555,6 +572,7 @@
     headPieces(o, true);
     lanceAndArm(o, m, P.fx, P.fy, P.fa, -1);
     arm('a', px('brazo-a'), py('brazo-a'), P.fx, P.fy, 1);
+    if (CH.oficial) rest('charretera', P.fy < -24 ? -0.3 : 0);
   }
 
   function mountSide(o, m) {
@@ -651,10 +669,15 @@
         ctx.restore();
       }
       if (v < 0) weapon();
+      else if (CH.oficial) rest('capa', Math.sin(ph) * 0.09 * w);
       rest('torso'); poncho(w);
       if (v > 0) { headPieces(o, false); weapon(); }
       arm('b', px('brazo-b'), py('brazo-b'), -ws * P.bx, P.by, P.by < -24 ? -ws : ws);
       arm('a', px('brazo-a'), py('brazo-a'), ws * P.fx, P.fy, P.fy < -24 ? ws : -ws);
+      if (CH.oficial) {
+        if (v < 0) rest('capa', Math.sin(ph) * 0.09 * w);
+        rest('charretera-a', P.fy < -24 ? -ws * 0.35 : 0); rest('charretera-b', P.by < -24 ? ws * 0.35 : 0);
+      }
       if (v < 0) headPieces(o, false);
     }
     ctx.save();
