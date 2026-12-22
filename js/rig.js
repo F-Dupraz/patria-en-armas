@@ -176,6 +176,7 @@
   }
 
   function solve(o, m, side) {
+    OB = o;
     var t = o.t || 0, br = Math.sin(t * TAU / 2.7), idle = (1 - m.walk) * (1 - m.ready), q, k;
     var wind = o.wind || 0, atk = o.atk || 0, hurt = o.hurt || 0;
     K = side ? CH.keys.side : CH.keys.front;
@@ -252,10 +253,48 @@
 
   /* ---------------- dibujo ---------------- */
   function weaponAt(x, y, dir) {
+    if (CH.weapon.bolas) { bolas(x, y); return; }
     // en reposo el arma apunta hacia abajo
     var v = VW; VW = R.cur.side;
     piece(CH.weapon.piece, x, y, dir * DEG - HALF);
     VW = v;
+  }
+
+  /* Boleadoras: se dibujan acá porque revolean. La fase sale de `wind` (o de `cast`), así el
+   * tiro suelta justo cuando la lógica crea el proyectil y el cuadro se puede cachear. */
+  var OB;                                // el `o` que se está dibujando
+  function cord(x0, y0, x1, y1) {
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 2.1; ctx.stroke();
+    ctx.strokeStyle = '#a9743d'; ctx.lineWidth = 0.9; ctx.stroke();
+  }
+  function ball(x, y) {
+    ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU);
+    ctx.fillStyle = '#e2d2a6'; ctx.fill(); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x - 0.7, y - 0.7, 0.8, 0, TAU); ctx.fillStyle = '#f6f2e4'; ctx.fill();
+  }
+  function bolas(x, y) {
+    var wind = OB.wind || 0, atk = OB.atk || 0, cast = OB.cast >= 0 && OB.cast < 0.9 ? OB.cast : -1, i, a, bx, by;
+    if (atk > 0.3 && !wind) return;                            // ya las soltó
+    ctx.save();
+    ctx.lineCap = 'round';
+    if (wind >= 0.8) {                                         // salen de la mano hacia adelante
+      for (i = -1; i <= 1; i++) { bx = x + 13 - Math.abs(i) * 3; by = y + i * 5 - 1; cord(x, y, bx, by); ball(bx, by); }
+    } else if (wind > 0 || cast >= 0) {                        // revoleo sobre la cabeza
+      var th = (cast >= 0 ? cast * 3 : wind * 2.6) * TAU, up = ramp(cast >= 0 ? cast : wind, 0, 0.18);
+      var cx = lerp(x, x * 0.3, up), cy = lerp(y, Math.min(y - 17, -50), up), r = 13;
+      ctx.strokeStyle = 'rgba(246,242,228,0.55)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(cx, cy, r + 1, (r + 1) * 0.36, 0, th - 2.4, th); ctx.stroke();
+      for (i = 0; i < 3; i++) {
+        a = th + i * TAU / 3; bx = cx + Math.cos(a) * r; by = cy + Math.sin(a) * r * 0.36;
+        cord(x, y, bx, by); ball(bx, by);
+      }
+    } else {                                                   // en reposo: dos cuelgan y una va en el puño
+      var sw = Math.sin((OB.t || 0) * TAU / 2.7) * 0.8;
+      for (i = -1; i <= 1; i += 2) { bx = x + i * 3 + sw; by = y + 9 + i; cord(x, y, bx, by); ball(bx, by); }
+      ball(x, y);
+    }
+    ctx.restore();
   }
   /* Lo que lleva en la mano libre (CH.off): el asta es una pieza y el paño se dibuja acá para
    * que flamee. (x, y) = puño, ang en grados, dir = hacia qué lado vuela el paño. */
@@ -294,7 +333,7 @@
 
   // Estela del tajo: una medialuna detrás de la hoja
   function trail(x, y, dir, k) {
-    if (k <= 0) return;
+    if (k <= 0 || CH.weapon.bolas) return;
     if (k > 1) k = 1;
     var a1 = dir * DEG, c1 = Math.cos(a1), s1 = Math.sin(a1);
     if (!CH.weapon.trail) {          // arma de punta: rayas de estocada en vez de medialuna
@@ -358,9 +397,11 @@
     leg('a', 0);
     ctx.save(); upper();
     rest('torso');
+    poncho(w);
     headPieces(o, true);
     trail(P.fx, P.fy, P.fa, P.trail);
     weaponAt(P.fx, P.fy, P.fa);
+    if (o.flag) cloth(P.fx, P.fy, P.fa, 1, o.flag, o, m);
     if (P.rod) ramrod(P.bx, P.by);
     armAt('a', P.fx, P.fy);
     // la mano izquierda (en el caño o en la baqueta) va por delante del fusil
@@ -408,6 +449,7 @@
       trail(P.fx, P.fy, P.fa, P.trail);
       if (P.free) { weaponAt(P.gx, P.gy, P.ga); ramrod(P.fx, P.fy); }
       else weaponAt(P.fx, P.fy, P.fa);
+      if (o.flag) cloth(P.fx, P.fy, P.fa, 1, o.flag, o, m);
       ctx.restore();
     }
     function arms() {
@@ -422,7 +464,7 @@
       ctx.save(); upper(); rest('faldon', sway); rest('vaina', sway - 0.1 * w); ctx.restore();
       legs();
       ctx.save(); upper();
-      rest('torso'); headPieces(o, false);
+      rest('torso'); poncho(0); headPieces(o, false);
       // el sable pasa entre el brazo y el puño
       weapon(); arms();
       ctx.restore();
@@ -430,7 +472,7 @@
       ctx.save(); upper(); weapon(); ctx.restore();
       legs();
       ctx.save(); upper();
-      rest('vaina', sway + 0.1 * w); rest('torso'); rest('faldon', sway); arms();
+      rest('vaina', sway + 0.1 * w); rest('torso'); rest('faldon', sway); arms(); poncho(0);
       headPieces(o, false);
       ctx.restore();
     }
@@ -472,7 +514,7 @@
   function lanceAndArm(o, m, x, y, ang, dir) {
     trail(x, y, ang, P.trail);
     weaponAt(x, y, ang);
-    if (CH.weapon.flag) cloth(x, y, ang, dir, CH.weapon, o, m);
+    if (o.flag || CH.weapon.flag) cloth(x, y, ang, dir, o.flag || CH.weapon, o, m);
   }
 
   // Jinete de perfil, ya en sus coordenadas. `mounted` es falso cuando cayó.
@@ -631,14 +673,15 @@
   /* ---------------- tropa en masa (o.lote) ----------------
    * Armar un soldado cuesta unas 25 imágenes rotadas; con 50 en pantalla se nota. Con `lote` la
    * pose se redondea a cuadros fijos, cada cuadro se arma una sola vez y después es un único
-   * drawImage. Héroes, jinetes y caídos se dibujan siempre pieza por pieza. */
+   * drawImage. Héroes y caídos se dibujan siempre pieza por pieza, y los jinetes también salvo
+   * que su rig declare `box` (la caja del cuadro, en u). */
   var CUADROS = new Map(), pixeles = 0, TOPE = 16e6;              // ~64 MB, se van los más viejos
   var BOX = { x: -48, y: -80, w: 96, h: 102 };                    // u: entra el arma en alto, al frente y abajo
   var QO = {}, QM = {};
   function step(v, n) { return Math.round(v * n) / n; }
   function up(v, n) { return Math.ceil(v * n) / n; }              // lo que empezó no vuelve a cero
   function frame(o, m, v, res, gear) {
-    var t = o.t || 0, per;
+    var t = o.t || 0, per, pasos = 6, B = CH.box || BOX, pano = o.flag;
     QM.walk = step(m.walk, 2); QM.ready = step(m.ready, 2); QM.cheer = step(m.cheer, 2); QM.dizzy = step(m.dizzy, 2); QM.cast = step(m.cast, 2);
     QM.cyc = QM.walk ? Math.floor((m.cyc - Math.floor(m.cyc)) * 12) / 12 : 0;
     QO.wind = up(o.wind || 0, 12); QO.atk = up(o.atk || 0, 8); QO.hurt = up(o.hurt || 0, 3);
@@ -648,20 +691,23 @@
     var quieto = !(QM.walk || QM.ready || QM.cheer || QM.dizzy || QM.cast || QO.wind || QO.atk || QO.hurt || QO.aimUp || QO.reload >= 0);
     // el tiempo solo mueve la respiración (quieto) y el tambaleo (aturdido)
     per = QM.dizzy ? TAU / 5 : quieto ? 2.7 : 0;
-    QO.t = per ? Math.floor((t % per) / per * 6) * per / 6 : 0;
+    // con paño, el ciclo es el del flameo; al galope, una onda por zancada
+    if (pano && quieto) { per = TAU / 4; pasos = 8; }
+    QO.t = per ? Math.floor((t % per) / per * pasos) * per / pasos : pano ? QM.cyc * TAU / (4 + QM.walk * 5) : 0;
     QO.blink = blinks(t); QO.look = quieto ? Math.round(glance(t)) : 0;
-    QO.noHat = !!o.noHat; QO.down = false;
-    var key = [o.rig, gear ? gear.join('') : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
+    QO.noHat = !!o.noHat; QO.down = false; QO.flag = o.flag || null;
+    var key = [o.rig, gear ? gear.join('') : '', pano ? pano.colors[0] + pano.cloth[0] : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
       QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload].join();
     var cv = CUADROS.get(key);
     if (cv) return cv;
     cv = document.createElement('canvas');
-    cv.width = Math.ceil(BOX.w * res); cv.height = Math.ceil(BOX.h * res);
+    cv.width = Math.ceil(B.w * res); cv.height = Math.ceil(B.h * res);
     var x = cv.getContext('2d'), fuera = ctx;
-    x.setTransform(res, 0, 0, res, -BOX.x * res, -BOX.y * res);
+    x.setTransform(res, 0, 0, res, -B.x * res, -B.y * res);
     ctx = x;
     solve(QO, QM, !v);
-    if (v) drawFront(QO, QM, v); else drawSide(QO, QM);
+    if (CH.horse) { if (v) mountFront(QO, QM, v); else mountSide(QO, QM); }
+    else if (v) drawFront(QO, QM, v); else drawSide(QO, QM);
     ctx = fuera;
     CUADROS.set(key, cv);
     pixeles += cv.width * cv.height;
@@ -680,7 +726,7 @@
     var m = memo(o);
     VW = v ? (v > 0 ? R.cur.front : R.cur.back) : R.cur.side;
     var cuadro = null;
-    if (o.lote && !o.down && !CH.horse && c.getTransform) {
+    if (o.lote && !o.down && (!CH.horse || CH.box) && c.getTransform) {
       var mt = c.getTransform(), res = Math.ceil(Math.sqrt(mt.a * mt.a + mt.b * mt.b) * s * 20) / 20;      // casi 1:1, sin borronear
       cuadro = frame(o, m, v, res, GEAR);
     } else solve(o, m, !v);
@@ -694,7 +740,7 @@
       kx *= lerp(g, 1, 0.5) * (2 - g); ky *= g;
     }
     c.scale((v ? 1 : f) * s * fw * kx, s * ky);
-    if (cuadro) c.drawImage(cuadro, BOX.x, BOX.y, BOX.w, BOX.h);
+    if (cuadro) { var B = CH.box || BOX; c.drawImage(cuadro, B.x, B.y, B.w, B.h); }
     else if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
     else if (v) drawFront(o, m, v); else drawSide(o, m);
     c.restore();

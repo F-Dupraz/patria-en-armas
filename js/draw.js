@@ -1050,7 +1050,18 @@
   // La carga: granaderos a caballo, o Patricios a la bayoneta si la pide un cuartel del Acto I
   var RIDER_FX = { kind: 'cav', rig: 'granaderoCab', coat: '#1f3a6e', pants: '#1f3a6e', hat: 'morrion', plume: '#cf2b2b', trim: '#e0ae32', horse: '#6b4423', weapon: 'sable', walk: true, t: 0, atk: 0, face: 1, alpha: 1 };
   var FOOT_FX = { kind: 'inf', rig: 'patricio', lote: true, coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', plume: '#cf2b2b', trim: '#f6f2e4', weapon: 'sable', walk: true, ready: true, t: 0, atk: 0, face: 1, alpha: 1 };
-  var GAUCHO_FX = { kind: 'cav', coat: '#8a5a2b', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', horse: '#4a2f1c', weapon: 'lanza', poncho: '#b3142a', walk: true, t: 0, atk: 0, face: 1, alpha: 1 };
+  var GAUCHO_FX = {};
+  // Un gaucho a caballo de un efecto: mira y se dibuja según hacia dónde galopa (`ang`)
+  function gauchoFx(ctx, look, x, y, ang) {
+    var o = GAUCHO_FX, k, sy = Math.sin(ang), a = o.alpha;
+    for (k in look) if (Object.prototype.hasOwnProperty.call(look, k)) o[k] = look[k];
+    o.alpha = a; o.rs = null;
+    o.view = sy > 0.8 ? 1 : sy < -0.8 ? -1 : 0;
+    o.face = Math.cos(ang) >= 0 ? 1 : -1;
+    ctx.save(); ctx.globalAlpha *= a; D.shadow(ctx, x, y + 1, 17, 6); ctx.restore();
+    D.unit(ctx, x, y, o);
+  }
+  var GUEMES_GAUCHOS = null;                  // los del grito de Güemes: poncho punzó
 
   D.fx = function (ctx, f) {
     var p = f.t / f.dur, i, a, r;
@@ -1121,11 +1132,13 @@
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r || 16, (f.ang || 0) - 0.9 + p * 0.6, (f.ang || 0) + 0.9 + p * 0.6); ctx.stroke();
         break;
       case 'ambush':
+        // sale al galope, arma el lanzazo y pega justo en `at`, cuando la lógica hace el daño
+        var go = 10 * Math.min(1, p * 3), ang = f.ang != null ? f.ang : (f.face < 0 ? Math.PI : 0);
         GAUCHO_FX.alpha = p < 0.2 ? p / 0.2 : (p > 0.7 ? (1 - p) / 0.3 : 1);
-        GAUCHO_FX.face = f.face; GAUCHO_FX.t = f.t; GAUCHO_FX.walk = false;
-        GAUCHO_FX.atk = p < 0.6 ? 1 - p / 0.6 : 0;
-        GAUCHO_FX.s = 0.95;
-        D.rider(ctx, f.x + f.face * 8 * Math.min(1, p * 3), f.y, GAUCHO_FX);
+        GAUCHO_FX.t = f.t; GAUCHO_FX.walk = f.t < f.at; GAUCHO_FX.ready = f.t >= f.at; GAUCHO_FX.dist = f.t * 150;
+        GAUCHO_FX.wind = f.t < f.at ? f.t / f.at : 0;
+        GAUCHO_FX.atk = f.t >= f.at ? Math.max(0, 1 - (f.t - f.at) / 0.3) : 0;
+        gauchoFx(ctx, f.look, f.x + Math.cos(ang) * go, f.y + Math.sin(ang) * go, ang);
         break;
       case 'charge':
         var cf = f.foot ? FOOT_FX : RIDER_FX, reach = f.foot ? 100 : 150;
@@ -1138,11 +1151,15 @@
         }
         break;
       case 'riders':
-        for (i = 0; i < 6; i++) {
+        if (!GUEMES_GAUCHOS) GUEMES_GAUCHOS = window.TD.gauchoLook(1, 1, 2, true);
+        // en ronda: primero los del fondo, así los de adelante los tapan
+        for (var fondo = 1; fondo >= 0; fondo--) for (i = 0; i < 6; i++) {
           a = f.t * 4.5 + i * TAU / 6;
+          if ((Math.sin(a) < 0) !== !!fondo) continue;
           GAUCHO_FX.alpha = Math.min(1, Math.sin(p * Math.PI) * 2.5);
-          GAUCHO_FX.t = f.t + i; GAUCHO_FX.walk = true; GAUCHO_FX.face = -Math.sin(a) >= 0 ? 1 : -1; GAUCHO_FX.atk = 0; GAUCHO_FX.s = 0.95;
-          D.rider(ctx, f.x + Math.cos(a) * f.r * 0.8, f.y + Math.sin(a) * f.r * 0.5, GAUCHO_FX);
+          GAUCHO_FX.t = f.t + i; GAUCHO_FX.walk = true; GAUCHO_FX.ready = false; GAUCHO_FX.wind = 0; GAUCHO_FX.atk = 0;
+          GAUCHO_FX.dist = f.t * 4.5 * f.r * 0.65 + i * 13;
+          gauchoFx(ctx, GUEMES_GAUCHOS, f.x + Math.cos(a) * f.r * 0.8, f.y + Math.sin(a) * f.r * 0.5, Math.atan2(Math.cos(a) * 0.5, -Math.sin(a) * 0.8));
         }
         break;
       case 'heal':
@@ -1174,7 +1191,7 @@
         }
         break;
       case 'desarme':
-        // tablas y dos shakos que saltan y se desvanecen (sin azar: es el mismo siempre)
+        // tablas y dos sombreros que saltan y se desvanecen (sin azar: es el mismo siempre)
         ctx.globalAlpha = 1 - p * p;
         for (i = 0; i < 9; i++) {
           a = -2.75 + i * 0.3;
@@ -1183,7 +1200,12 @@
           ctx.translate(f.x + Math.cos(a) * r * p, f.y - 24 - (i % 4) * 9 + Math.sin(a) * r * p + 90 * p * p);
           ctx.rotate(a + p * (i % 2 ? 7 : -7));
           ctx.fillStyle = i % 4 === 0 ? '#2a1c12' : '#8a6238'; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.2;
-          if (i % 4 === 0) { ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(-5, -5); ctx.lineTo(5, -5); ctx.lineTo(4, 4); ctx.closePath(); }
+          if (i % 4 === 0 && f.gaucho) {                          // sombrero de ala
+            ctx.fillStyle = '#8a5a2b';
+            ctx.beginPath(); ctx.ellipse(0, 2, 9, 2.8, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-4.4, 1.6); ctx.quadraticCurveTo(-4.4, -5.6, 0, -5.6); ctx.quadraticCurveTo(4.4, -5.6, 4.4, 1.6); ctx.closePath();
+          }
+          else if (i % 4 === 0) { ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(-5, -5); ctx.lineTo(5, -5); ctx.lineTo(4, 4); ctx.closePath(); }
           else { ctx.beginPath(); ctx.rect(-7, -1.8, 14, 3.6); }
           ctx.fill(); ctx.stroke();
           ctx.restore();

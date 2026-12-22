@@ -765,12 +765,18 @@
       ctx.beginPath(); ctx.arc(this.x, this.y, r, 0, TAU); ctx.fill();
       if (this.o.fire) { ctx.fillStyle = 'rgba(255,220,120,0.8)'; ctx.beginPath(); ctx.arc(this.x, this.y, r * 0.55, 0, TAU); ctx.fill(); }
     } else if (k === 'bola') {
-      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1;
-      var a = this.spin;
-      ctx.beginPath(); ctx.moveTo(this.x + Math.cos(a) * 6, this.y + Math.sin(a) * 6); ctx.lineTo(this.x - Math.cos(a) * 6, this.y - Math.sin(a) * 6); ctx.stroke();
-      ctx.fillStyle = '#e8e2d2';
-      ctx.beginPath(); ctx.arc(this.x + Math.cos(a) * 6, this.y + Math.sin(a) * 6, 2.6, 0, TAU); ctx.arc(this.x - Math.cos(a) * 6, this.y - Math.sin(a) * 6, 2.6, 0, TAU); ctx.fill();
-      ctx.strokeStyle = D.INK; ctx.lineWidth = 0.7; ctx.stroke();
+      // las tres bolas girando: tientos de cuero y contorno de tinta, como las que revolea el gaucho
+      var a = this.spin, j, bx, by;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (j = 0; j < 3; j++) { ctx.moveTo(this.x, this.y); ctx.lineTo(this.x + Math.cos(a + j * TAU / 3) * 7, this.y + Math.sin(a + j * TAU / 3) * 7); }
+      ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 2.1; ctx.stroke();
+      ctx.strokeStyle = '#a9743d'; ctx.lineWidth = 0.9; ctx.stroke();
+      for (j = 0; j < 3; j++) {
+        bx = this.x + Math.cos(a + j * TAU / 3) * 7; by = this.y + Math.sin(a + j * TAU / 3) * 7;
+        ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, TAU); ctx.fillStyle = '#e2d2a6'; ctx.fill();
+        ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
+      }
     } else {
       var dx = this.tx - this.x, dy = this.ty - this.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       ctx.strokeStyle = k === 'eshot' ? 'rgba(255,200,160,0.95)' : 'rgba(255,246,200,0.95)';

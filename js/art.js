@@ -342,78 +342,6 @@
     }
   }
 
-  function towerGauchos(ctx, tw, b, L, t) {
-    var i;
-    // ombú (rama Boleadoras 2+), detrás del rancho
-    if (b === 0 && L >= 2) {
-      ctx.fillStyle = '#5a3b22';
-      ctx.beginPath(); ctx.moveTo(-26, 2); ctx.quadraticCurveTo(-22, -20, -24, -34); ctx.lineTo(-15, -34); ctx.quadraticCurveTo(-15, -18, -10, 2); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#4f7a34';
-      ctx.beginPath(); ctx.arc(-20, -44, 17 + L * 2, 0, TAU); ctx.arc(-6, -50, 12 + L * 2, 0, TAU); ctx.arc(-32, -38, 11 + L, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,220,0.14)';
-      ctx.beginPath(); ctx.arc(-24, -50, 9 + L, 0, TAU); ctx.fill();
-    }
-    // lanzas apiladas (Emboscada 2+)
-    if (b === 1 && L >= 2) {
-      ctx.lineCap = 'round';
-      for (i = 0; i < (L >= 3 ? 4 : 2); i++) {
-        ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(-22 + i * 3, 4); ctx.lineTo(-26 + i * 5, -46 - (i % 2) * 5); ctx.stroke();
-        ctx.fillStyle = D.PUNZO;
-        ctx.beginPath(); ctx.moveTo(-26 + i * 5, -44 - (i % 2) * 5); ctx.lineTo(-17 + i * 5, -41 - (i % 2) * 5 + Math.sin(t * 5 + i) * 1.5); ctx.lineTo(-25.5 + i * 5, -37 - (i % 2) * 5); ctx.closePath(); ctx.fill();
-      }
-    }
-    // rancho de adobe
-    ctx.fillStyle = b === 1 && L >= 3 ? '#a8845a' : '#c9a36b';
-    ctx.fillRect(-16, -18, 32, 23);
-    ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 1.3; ctx.strokeRect(-16, -18, 32, 23);
-    ctx.fillStyle = '#3d2a1c'; ctx.fillRect(-4, -9, 8, 14);
-    ctx.fillRect(7, -12, 5, 5);
-    // techo de paja
-    ctx.fillStyle = b === 1 && L >= 3 ? '#8a7a3e' : '#b89a4e';
-    ctx.beginPath(); ctx.moveTo(-21, -17); ctx.lineTo(0, -36); ctx.lineTo(21, -17); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#6b5a22'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.lineWidth = 0.8;
-    ctx.beginPath(); for (i = -16; i <= 16; i += 5) { ctx.moveTo(i, -17); ctx.lineTo(i * 0.4, -29); } ctx.stroke();
-    // palenque
-    ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(19, 6); ctx.lineTo(19, -7); ctx.moveTo(30, 6); ctx.lineTo(30, -7); ctx.moveTo(17, -5); ctx.lineTo(32, -5); ctx.stroke();
-    if (b === 0 && L >= 1) {
-      // boleadoras colgadas
-      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 0.9;
-      for (i = 0; i < L; i++) {
-        var bx = 21 + i * 4.5;
-        ctx.beginPath(); ctx.moveTo(bx, -5); ctx.lineTo(bx - 1.5, 2); ctx.moveTo(bx, -5); ctx.lineTo(bx + 1.5, 3); ctx.stroke();
-        ctx.fillStyle = '#cfc8b8';
-        ctx.beginPath(); ctx.arc(bx - 1.5, 2.5, 1.8, 0, TAU); ctx.arc(bx + 1.5, 3.5, 1.8, 0, TAU); ctx.fill();
-      }
-    }
-    if (b === 0 && L >= 3) {
-      // cráneo de vaca sobre la puerta y banderín celeste
-      ctx.fillStyle = D.BLANCO; ctx.beginPath(); ctx.ellipse(0, -14, 3, 3.6, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = D.BLANCO; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-3, -15); ctx.quadraticCurveTo(-8, -16, -8, -20); ctx.moveTo(3, -15); ctx.quadraticCurveTo(8, -16, 8, -20); ctx.stroke();
-      D.flagPole(ctx, 0, -35, 14, D.natFlag(), t, 13, 8, 1);
-    }
-    if (b === 1) {
-      // pajonal para esconderse
-      ctx.lineCap = 'round';
-      for (i = 0; i < 6 + L * 4; i++) {
-        var gx = -30 + (i * 53 % 62), gh = 9 + (i * 17 % 9) + L * 2;
-        ctx.strokeStyle = i % 2 ? '#8a9a45' : '#b3a84f'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(gx, 8); ctx.quadraticCurveTo(gx + Math.sin(t * 2 + i) * 2, 8 - gh * 0.6, gx + Math.sin(t * 2 + i) * 4, 8 - gh); ctx.stroke();
-      }
-    }
-    // gaucho de guardia
-    var look = TD.LOOKS.gauchoPie;
-    var o = setFig(look, tw.face, t, tw.recoil, 0.95);
-    // revolea las boleadoras justo antes de tirarlas
-    o.wind = tw.tgt && tw.cd != null && tw.cd < 0.55 && tw.disT <= 0 ? 1 - Math.max(0, tw.cd) / 0.55 : 0;
-    if (b === 1) { o.weapon = 'lanza'; o.poncho = '#7a1f1f'; o.ready = !!tw.tgt; }
-    if (b === 0 && L >= 2) o.poncho = D.CELESTE;
-    D.figure(ctx, 25, 9, o);
-  }
-
   /* ---------- Mangrullo de Tiradores (docs/ESTILO.md). La rama cambia la forma: Precisión es una
    * torre alta y angosta, con techo y zócalo de piedra; Cadencia, un reducto ancho y bajo, con
    * estacas, bolsas de arena y fusiles de repuesto. La dotación son los rigs `tirador*`.
@@ -425,6 +353,7 @@
   }
   // Alto ocupado sobre el solar: para la barra de vida y el aviso de habilidad
   D.towerTop = function (tw) {
+    if (tw.key === 'gauchos') return tw.branch === 0 ? [62, 66, 92, 106][tw.level] : tw.branch === 1 ? [62, 64, 68, 84][tw.level] : 66;
     if (tw.key !== 'tiradores') return 70;
     var d = towerDims(tw.branch, tw.level);
     return d.H + (tw.branch === 0 && tw.level >= 1 ? 62 : 56);
@@ -589,17 +518,19 @@
 
   var MANGRULLOS = {};
   var MBOX = { x: -48, y: -118, w: 96, h: 132 };
-  function mangrullo(ctx, key, res, paintIt) {
+  var PBOX = { x: -62, y: -118, w: 124, h: 132 };           // el puesto de gauchos es más ancho (copas)
+  function mangrullo(ctx, key, res, paintIt, B) {
     var cv = MANGRULLOS[key];
+    B = B || MBOX;
     if (!cv) {
       cv = MANGRULLOS[key] = document.createElement('canvas');
-      cv.width = Math.ceil(MBOX.w * res); cv.height = Math.ceil(MBOX.h * res);
+      cv.width = Math.ceil(B.w * res); cv.height = Math.ceil(B.h * res);
       var x = cv.getContext('2d');
-      x.setTransform(res, 0, 0, res, -MBOX.x * res, -MBOX.y * res);
+      x.setTransform(res, 0, 0, res, -B.x * res, -B.y * res);
       x.lineCap = 'round'; x.lineJoin = 'round';
       paintIt(x);
     }
-    ctx.drawImage(cv, MBOX.x, MBOX.y, MBOX.w, MBOX.h);
+    ctx.drawImage(cv, B.x, B.y, B.w, B.h);
   }
 
   /* Dotación: cada tirador guarda su `o` (rig.js suaviza ahí el paso entre poses). Todo lo que
@@ -653,6 +584,248 @@
     [-14, d.F + 12].forEach(function (y) { line(ctx, [-W - 3, y, W + 3, y], 4.4); line(ctx, [-W - 3, y, W + 3, y], 2.4, PAJA[1]); });
     line(ctx, [-W, 4, W, d.F + 12], 2.4); line(ctx, [-W, 4, W, d.F + 12], 0.9, PAJA[0]);
     ctx.restore();
+  }
+
+  /* ---------- Puesto de Gauchos (docs/ESTILO.md). La rama cambia la forma: Boleadoras crece a lo
+   * alto y redondo (enramada, ombú, rancho encalado); Emboscada es baja y brava (tapera,
+   * palo a pique, pajonal, lanzas y un jinete esperando). La dotación son los rigs `gaucho*`.
+   * El de guardia va en (25, 6): de ahí salen las boleadoras (towers.js, throwBolas). ---- */
+  var ADOBE = ['#dcb47c', '#c9a36b', '#9c7b4c'], FOLLAJE = ['#5f8a3a', '#4a6e30', '#2f5a3a'], CUERO = ['#a9743d', '#8a5a2b', '#5f3d1d'];
+
+  // Techo de paja: triángulo o faldón, con flecos en el alero. p = [x izq, y, x cumbre, y cumbre, x der]
+  function thatch(ctx, x0, y, xm, top, x1) {
+    var i, n = Math.max(4, Math.round((x1 - x0) / 5)), w = (x1 - x0) / n;
+    function p() {
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xm, top); ctx.lineTo(x1, y);
+      for (i = n; i > 0; i--) { ctx.lineTo(x0 + (i - 0.5) * w, y + 4); ctx.lineTo(x0 + (i - 1) * w, y + 0.5); }
+      ctx.closePath();
+    }
+    p(); paint(ctx, PAJA[1]);
+    shape(ctx, [x0, y, xm, top, xm - (xm - x0) * 0.35, y + 1], PAJA[0], 0);
+    shape(ctx, [x1, y, xm, top, xm + (x1 - xm) * 0.45, y + 1], PAJA[2], 0);
+    for (i = 1; i < n; i++) line(ctx, [x0 + i * w, y + 1, x0 + i * w + (xm - x0 - i * w) * 0.4, y - (y - top) * 0.45], 0.8, PAJA[2]);
+    p(); ink(ctx, 1.6);
+  }
+  function rancho(ctx, x0, w, h, cal, stripe) {
+    var t = cal ? CAL : ADOBE;
+    wall(ctx, x0, -h, w, h + 6, t);
+    if (stripe) { ctx.fillStyle = stripe[0]; ctx.fillRect(x0 + 0.8, -1, w - 1.6, 5); ctx.fillStyle = stripe[1]; ctx.fillRect(x0 + 0.8, 0.6, w - 1.6, 1.8); }
+    var cx = x0 + w * 0.42;
+    box(ctx, cx - 5.5, -12, 11, 18, MADERA[2], 1.4); box(ctx, cx - 3.6, -10, 7.2, 16, '#2a1c12', 0);
+    box(ctx, x0 + w - 9, -13, 6, 6, '#2a1c12', 1.3); line(ctx, [x0 + w - 6, -13, x0 + w - 6, -7], 0.9, MADERA[0]);
+    thatch(ctx, x0 - 5, -h, x0 + w / 2, -h - 19, x0 + w + 5);
+  }
+  // Enramada: dos horcones y un techito plano de paja
+  function enramada(ctx, x0, x1, y) {
+    var i;
+    for (i = 0; i < 2; i++) { var x = i ? x1 : x0; pole(ctx, [x, 7, x, y], 2.6, MADERA); line(ctx, [x, y + 5, x + (i ? -4 : 4), y], 2.6); line(ctx, [x, y + 5, x + (i ? -4 : 4), y], 1, MADERA[0]); }
+    shape(ctx, [x0 - 5, y + 1, x0 - 2, y - 6, x1 + 2, y - 6, x1 + 5, y + 1], PAJA[1], 1.6);
+    ctx.fillStyle = PAJA[0]; ctx.fillRect(x0 - 2, y - 5, (x1 - x0) * 0.5, 2.4);
+    for (i = x0 - 2; i < x1 + 3; i += 4.5) line(ctx, [i, y - 2.5, i - 1, y + 3.2], 1.1, PAJA[2]);
+  }
+  // Boleadoras colgadas a secar (una por nivel, más una)
+  function colgadas(ctx, x0, y, n) {
+    var i;
+    for (i = 0; i < n; i++) {
+      var x = x0 + i * 5.2, a = y + 9 + (i % 2) * 3;
+      line(ctx, [x, y, x - 2, a], 2); line(ctx, [x, y, x - 2, a], 0.8, CUERO[0]);
+      line(ctx, [x, y, x + 2, a + 2], 2); line(ctx, [x, y, x + 2, a + 2], 0.8, CUERO[0]);
+      ctx.beginPath(); ctx.arc(x - 2, a, 2.2, 0, TAU); paint(ctx, BOLSA[0], 0.9);
+      ctx.beginPath(); ctx.arc(x + 2, a + 2, 2.2, 0, TAU); paint(ctx, BOLSA[1], 0.9);
+    }
+  }
+  // Copa hecha de círculos, con un solo contorno para toda la mata
+  function copa(ctx, c) {
+    var i;
+    for (i = 0; i < c.length; i += 3) { ctx.beginPath(); ctx.arc(c[i], c[i + 1], c[i + 2] + 1.6, 0, TAU); paint(ctx, INK); }
+    for (i = 0; i < c.length; i += 3) { ctx.beginPath(); ctx.arc(c[i], c[i + 1], c[i + 2], 0, TAU); paint(ctx, FOLLAJE[1]); }
+    for (i = 0; i < c.length; i += 3) {
+      var r = c[i + 2];
+      ctx.beginPath(); ctx.ellipse(c[i] + r * 0.15, c[i + 1] + r * 0.5, r * 0.65, r * 0.3, 0, 0, TAU); paint(ctx, FOLLAJE[2]);
+      ctx.beginPath(); ctx.ellipse(c[i] - r * 0.25, c[i + 1] - r * 0.35, r * 0.5, r * 0.34, -0.4, 0, TAU); paint(ctx, FOLLAJE[0]);
+    }
+  }
+  function ombu(ctx) {
+    var p = [-33, 7, -25, 1, -23, -14, -25, -32, -23, -48, -14, -48, -11, -32, -10, -12, -6, 0, 3, 7, -9, 5, -14, 8, -21, 5];
+    shape(ctx, p, MADERA[1], 0);
+    shape(ctx, [-33, 7, -25, 1, -23, -14, -25, -32, -23, -48, -20, -48, -20, -14, -22, 2], MADERA[0], 0);
+    shape(ctx, [-14, -48, -11, -32, -10, -12, -6, 0, 3, 7, -9, 5, -15, -14], MADERA[2], 0);
+    path(ctx, p); ink(ctx, 1.6);
+    copa(ctx, [-36, -52, 13, -20, -62, 17, -2, -56, 14, -13, -73, 12, -28, -70, 11]);
+  }
+  // Cuero estaqueado al sol
+  function cuero(ctx, x, y) {
+    var s;
+    for (s = -1; s <= 1; s += 2) pole(ctx, [x + s * 8.5, y + 9, x + s * 8.5, y - 10], 1.6, MADERA);
+    line(ctx, [x - 9, y - 9, x + 9, y - 9], 2.6); line(ctx, [x - 9, y - 9, x + 9, y - 9], 1, MADERA[0]);
+    shape(ctx, [x - 8, y - 8, x - 3, y - 6, x, y - 8, x + 3, y - 6, x + 8, y - 8, x + 5, y - 1, x + 8, y + 6, x + 2, y + 4, x, y + 7, x - 2, y + 4, x - 8, y + 6, x - 5, y - 1], CUERO[0], 1.4);
+    ctx.beginPath(); ctx.ellipse(x - 2, y - 2, 2.6, 2, 0.5, 0, TAU); paint(ctx, CAL[1]);
+    ctx.beginPath(); ctx.ellipse(x + 2.6, y + 1.4, 2, 2.6, 0, 0, TAU); paint(ctx, CUERO[2]);
+  }
+  function craneo(ctx, x, y) {
+    function cuerno(s) { line(ctx, [x + s * 2.5, y - 2, x + s * 8, y - 3, x + s * 9, y - 8], 3.4); line(ctx, [x + s * 2.5, y - 2, x + s * 8, y - 3, x + s * 9, y - 8], 1.5, CAL[1]); }
+    cuerno(-1); cuerno(1);
+    shape(ctx, [x - 3.6, y - 4, x + 3.6, y - 4, x + 2.4, y + 1, x + 1.6, y + 5.5, x - 1.6, y + 5.5, x - 2.4, y + 1], CAL[0], 1.3);
+    ctx.beginPath(); ctx.arc(x - 1.6, y - 0.8, 0.9, 0, TAU); ctx.arc(x + 1.6, y - 0.8, 0.9, 0, TAU); paint(ctx, '#1a1008');
+  }
+  // Tapera: pared de adobe a medio caer con un alero de paja
+  function tapera(ctx) {
+    var p = [-34, 7, -34, -17, -28, -22, -23, -16, -17, -18, -12, -11, -6, -13, -3, -6, -3, 7];
+    shape(ctx, p, ADOBE[1], 0);
+    ctx.fillStyle = ADOBE[0]; ctx.fillRect(-34, -16, 5, 23);
+    shape(ctx, [-12, -11, -6, -13, -3, -6, -3, 7, -11, 7], ADOBE[2], 0);
+    var i;
+    for (i = 0; i < 3; i++) { line(ctx, [-33, -11 + i * 6, -4, -11 + i * 6], 0.8, ADOBE[2]); line(ctx, [-28 + i * 8 + (i % 2) * 4, -11 + i * 6, -28 + i * 8 + (i % 2) * 4, -5 + i * 6], 0.8, ADOBE[2]); }
+    path(ctx, p); ink(ctx, 1.6);
+    box(ctx, -24, -9, 8, 8, '#2a1c12', 1.4); line(ctx, [-25, -1, -15, -1], 2.6); line(ctx, [-25, -1, -15, -1], 1.1, MADERA[0]);
+    pole(ctx, [-35, 4, -35, -19], 2.2, MADERA);
+    thatch(ctx, -41, -20, -27, -33, -5);
+  }
+  function paloAPique(ctx) {
+    var h = [17, 22, 15, 21, 18, 14], i;
+    line(ctx, [-4, -6, 29, -9], 3.6); line(ctx, [-4, -6, 29, -9], 1.6, MADERA[2]);
+    for (i = 0; i < h.length; i++) {
+      var x = -3 + i * 5.6;
+      shape(ctx, [x, 6, x, -h[i], x + 2, -h[i] - 3, x + 4, -h[i] + 0.6, x + 4, 6], i % 2 ? MADERA[2] : MADERA[1], 1.3);
+      line(ctx, [x + 1.2, 4, x + 1.2, -h[i] + 1], 0.9, MADERA[0]);
+    }
+    line(ctx, [-4, -2, 29, -3], 2.4); line(ctx, [-4, -2, 29, -3], 0.9, CUERO[0]);
+  }
+  function lanzaClavada(ctx, x, top) {
+    pole(ctx, [x, 5, x + 2, top], 1.3, PAJA);
+    shape(ctx, [x + 2, top - 10, x + 4.4, top - 3, x + 2.4, top + 1, x - 0.2, top - 3], '#d9d9de', 1.2);
+  }
+  function espinillo(ctx) {
+    line(ctx, [-26, 4, -28, -22, -36, -40], 5.6); line(ctx, [-26, 4, -28, -22, -36, -40], 3.4, MADERA[2]);
+    line(ctx, [-28, -20, -16, -42], 4.4); line(ctx, [-28, -20, -16, -42], 2.4, MADERA[2]);
+    copa(ctx, [-44, -44, 9, -32, -50, 12, -18, -54, 11, -6, -48, 9, -22, -44, 10]);
+    var i, f = [-44, -46, -36, -56, -28, -48, -20, -60, -13, -50, -6, -47, -39, -40, -24, -41];
+    for (i = 0; i < f.length; i += 2) { ctx.beginPath(); ctx.arc(f[i], f[i + 1], 1.4, 0, TAU); paint(ctx, ORO[1]); }
+  }
+  // Mata de cortadera: hojas que se mecen y dos penachos
+  function cortadera(ctx, x, y, h, t, s) {
+    var i, w = Math.sin(t * 1.9 + s) * 2;
+    ctx.beginPath();
+    for (i = -3; i <= 3; i++) { ctx.moveTo(x + i * 1.6, y); ctx.quadraticCurveTo(x + i * 2.6, y - h * 0.75, x + i * 4.2 + w, y - h * (0.82 - Math.abs(i) * 0.14)); }
+    ink(ctx, 3.2); ink(ctx, 1.5, s % 2 ? '#8f9a4e' : '#b89a4e');
+    for (i = -1; i <= 1; i += 2) {
+      var px = x + i * 3.5 + w * 1.3, py = y - h - (i > 0 ? 3 : 0);
+      line(ctx, [x + i, y - 3, px, py + 4], 2.2); line(ctx, [x + i, y - 3, px, py + 4], 0.9, '#d6bc6c');
+      ctx.beginPath(); ctx.ellipse(px, py, 2.4, 5.6, i * 0.25 + w * 0.05, 0, TAU); paint(ctx, CAL[1], 1.1);
+    }
+  }
+  function fogon(ctx, x, y) {
+    var i;
+    for (i = -1; i <= 1; i++) { ctx.beginPath(); ctx.ellipse(x + i * 4.4, y + 1.5, 3, 2.2, 0, 0, TAU); paint(ctx, PIEDRA[1], 1.1); }
+    line(ctx, [x - 4, y - 1, x + 4, y + 1], 3.2); line(ctx, [x - 4, y - 1, x + 4, y + 1], 1.4, MADERA[1]);
+    // la pava colgada de su gancho
+    line(ctx, [x - 8, y + 2, x - 6, y - 17, x + 2, y - 15], 2.4); line(ctx, [x - 8, y + 2, x - 6, y - 17, x + 2, y - 15], 0.9, MADERA[0]);
+    ctx.beginPath(); ctx.arc(x + 2, y - 9, 3.8, 0, TAU); paint(ctx, '#4a3626', 1.3);
+    line(ctx, [x + 4.6, y - 10, x + 8, y - 13], 2.2); line(ctx, [x - 0.4, y - 12, x + 2, y - 15, x + 4.4, y - 12], 1.1);
+    ctx.beginPath(); ctx.arc(x + 0.8, y - 10.2, 1, 0, TAU); paint(ctx, '#d9d9de');
+  }
+  function llama(ctx, x, y, t) {
+    var f = Math.sin(t * 11) * 1.2, g = Math.sin(t * 17) * 0.8;
+    ctx.beginPath(); ctx.moveTo(x - 3.6, y); ctx.quadraticCurveTo(x - 4, y - 4, x + f * 0.5, y - 7.5 - g); ctx.quadraticCurveTo(x + 4, y - 4, x + 3.6, y); ctx.closePath(); paint(ctx, '#e0ae32', 1);
+    ctx.beginPath(); ctx.moveTo(x - 1.8, y); ctx.quadraticCurveTo(x - 1.6, y - 2.6, x + g * 0.4, y - 4 - g); ctx.quadraticCurveTo(x + 2, y - 2.4, x + 1.8, y); ctx.closePath(); paint(ctx, '#f7dc8a');
+  }
+
+  // Lo quieto (se pinta una vez y se guarda)
+  function puestoQuieto(ctx, pat, b, L, dis) {
+    if (b < 0) {
+      rancho(ctx, -18, 30, 22);
+      pole(ctx, [-36, 7, -36, -8], 2.4, MADERA); pole(ctx, [-24, 7, -24, -8], 2.4, MADERA);
+      line(ctx, [-39, -6, -21, -6], 3.4); line(ctx, [-39, -6, -21, -6], 1.5, MADERA[0]);
+      fogon(ctx, -28, 9);
+    } else if (b === 0) {
+      if (L >= 2) ombu(ctx);
+      rancho(ctx, -12, 30, 22, L >= 3, L >= 3 ? (pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]]) : null);
+      if (L >= 3) craneo(ctx, 3, -28);
+      enramada(ctx, -37, -16, -18);
+      colgadas(ctx, -33, -16, Math.min(4, L + 1));
+      if (L >= 2) cuero(ctx, -38, 0);
+    } else {
+      if (L >= 3) espinillo(ctx);
+      if (L >= 2) { lanzaClavada(ctx, 3, -40); lanzaClavada(ctx, 11, -44); }
+      if (L >= 3) lanzaClavada(ctx, 18, -38);
+      tapera(ctx);
+      paloAPique(ctx);
+    }
+    if (dis) {                                           // fuera de combate: grietas y escombros
+      line(ctx, [-6, -18, -2, -12, -5, -6], 1.3); line(ctx, [8, -16, 12, -9, 9, -3], 1.3);
+      var i;
+      for (i = 0; i < 4; i++) shape(ctx, [-24 + i * 13, 11, -21 + i * 13, 6 + (i % 2) * 2, -16 + i * 13, 11], i % 2 ? MADERA[1] : ADOBE[2], 1);
+      line(ctx, [-14, 8, 4, 12], 4); line(ctx, [-14, 8, 4, 12], 2, MADERA[1]);
+    }
+  }
+
+  /* Dotación: un `o` por gaucho (rig.js suaviza ahí el paso entre poses). Todo sale del estado de
+   * la torre; acá no se decide nada. */
+  function gang(tw, b, L) {
+    var act = tw.g ? tw.g.lvl.act : 0, key = act + '.' + b + '.' + L;
+    if (tw.crewKey === key) return tw.crew;
+    function copia(look) { var c = {}, k; for (k in look) c[k] = look[k]; return c; }
+    tw.crewKey = key;
+    tw.crew = [copia(TD.gauchoLook(act, b, L))];                                        // el de guardia
+    if (b === 0 && L >= 3) tw.crew.push(copia(TD.gauchoLook(act, b, L)));                // su compañero
+    if (b === 1 && L === 2) { var a = copia(TD.gauchoLook(act, b, L)); a.flag = null; tw.crew.push(a); }   // el agazapado
+    if (b === 1 && L >= 3) tw.crew.push(copia(TD.gauchoLook(act, b, L, true)));          // ...que en el III ya está a caballo
+    return tw.crew;
+  }
+  function gaucho(ctx, tw, i, x, y, t) {
+    var o = tw.crew[i], dis = tw.disT > 0, built = tw.buildT > 0 ? (0.35 - tw.buildT) / 0.35 : 1;
+    if (built < 0) return;                                       // todavía están llegando
+    var cheer = !dis && tw.cheerT > 0 && !(tw.since < 0.4) ? 1 - tw.cheerT / 1.2 : -1;
+    var cast = !dis && tw.castT > 0 && tw.castT < 0.4 ? 1 - tw.castT / 0.4 : -1;
+    var busy = cheer >= 0 || cast >= 0 || dis;
+    var cerca = !busy && tw.tgt && tw.st && TD.dist(tw.x, tw.y - 8, tw.tgt.x, tw.tgt.y) <= tw.st.range;
+    o.t = t + i * 0.9; o.walk = false; o.fw = 1; o.view = 0;
+    o.face = tw.face;
+    o.spawn = built < 1 ? built : -1; o.cast = cast; o.cheer = cheer; o.dizzy = dis;
+    o.sq = dis ? 0.22 : 0;                                       // agachado
+    // solo el de guardia tira: revolea (o levanta la lanza) antes, y pega justo cuando sale el tiro
+    o.wind = i === 0 && cerca && tw.cd < 0.55 ? 1 - Math.max(0, tw.cd) / 0.55 : 0;
+    o.atk = i === 0 && !busy && tw.since < 0.29 ? 1 - tw.since / 0.29 : 0;
+    o.ready = !busy && tw.branch === 1 && !!tw.tgt;
+    // sin blancos hace rato, cada uno se da vuelta a mirar el campo
+    var q = ((t + i * 2.9) / 8) % 1;
+    if (!busy && tw.g && !tw.tgt && tw.since > 3 && q > 0.62 && q < 0.86) o.view = 1;
+    D.unit(ctx, x, y, o);
+  }
+
+  function towerGauchos(ctx, tw, b, L, t) {
+    var pat = !(tw.g && tw.g.lvl.act > 0);                       // sin partida (menús): Acto I
+    var cols = pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]], rojo = [PUNZO[1], PUNZO[2]];
+    var dis = tw.disT > 0, crew = gang(tw, b, L);
+    var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
+
+    if (b === 0 && L >= 3) D.flagPole(ctx, -16, -76, 20, D.natFlag(), t, 16, 10, 1);      // en lo alto del ombú
+    if (b === 1 && L >= 3) D.flagPole(ctx, -1, -26, 40, 'punzo', t, 17, 11, 1);
+    mangrullo(ctx, ['g', pat, b, L, dis, res].join(), res, function (x) { puestoQuieto(x, pat, b, L, dis); }, PBOX);
+
+    if (b < 0) {
+      if (!dis) llama(ctx, -28, 8, t);
+      line(ctx, [-3, -40, -3, -54], 2.4); line(ctx, [-3, -40, -3, -54], 0.9, MADERA[0]); pennant(ctx, -3, -54, t, cols);
+    } else if (b === 0) {
+      if (L < 3) { line(ctx, [3, -40, 3, -52 - L * 3], 2.4); line(ctx, [3, -40, 3, -52 - L * 3], 0.9, MADERA[0]); pennant(ctx, 3, -52 - L * 3, t, cols); }
+      if (L >= 3) gaucho(ctx, tw, 1, -23, 11, t);
+    } else {
+      if (L < 2) { pole(ctx, [1, -10, 3, -42], 1.3, PAJA); pennant(ctx, 3, -42, t, rojo); }
+      else { pennant(ctx, 5, -38, t, rojo); pennant(ctx, 13, -42, t + 0.7, rojo); }
+      if (L >= 3) pennant(ctx, 20, -36, t + 2, rojo);
+      if (L === 2) {                                            // agazapado: el pajonal lo tapa hasta la cintura
+        ctx.save(); ctx.beginPath(); ctx.rect(-60, -90, 120, 100); ctx.clip();
+        gaucho(ctx, tw, 1, -9, 18, t);
+        ctx.restore();
+      }
+      if (L < 3) cortadera(ctx, -40, 9, 13 + L * 3, t, 1);
+      cortadera(ctx, L === 2 ? -20 : -5, 11, 8 + L, t, 2);
+      if (L >= 2) cortadera(ctx, 5, 12, 7 + L, t, 3);
+      // el jinete espera a un costado, por delante de todo lo suyo
+      if (L >= 3) { gaucho(ctx, tw, 1, -37, 13, t); cortadera(ctx, -56, 14, 12, t, 1); }
+    }
+    gaucho(ctx, tw, 0, 25, 6, t);
+    if (tw.buildT > 0) andamio(ctx, { Wd: 24, F: -30 }, Math.min(1, tw.buildT / 0.2));
   }
 
   function towerTiradores(ctx, tw, b, L, t) {
@@ -723,6 +896,7 @@
   D.towerPreview = function (ctx, key, branch, level, x, y, s, t) {
     var fake = { x: 0, y: 0, key: key, branch: branch, level: level, anim: t || 0, aim: -0.4, face: 1, recoil: 0, shots: 0, disT: 0, buffT: 0, hp: 1, maxHp: 1 };
     if (key === 'tiradores') s *= 0.9;          // con el penacho, a tamaño pleno se metería en el renglón de arriba
+    if (key === 'gauchos') s *= 0.9;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     D.tower(ctx, fake);
     ctx.restore();

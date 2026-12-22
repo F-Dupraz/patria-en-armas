@@ -15,6 +15,7 @@
  *          (u del eje a la boca), grip y fore (u del eje a cada mano) y load (puño que sostiene el
  *          fusil al recargar, por vista). x+len debe coincidir con muzzle() de towers.js
  *   weapon.reach  hasta dónde llegan las rayas de estocada (u desde el puño)
+ *   box       caja del cuadro en caché (`lote`), en u, si no alcanza la común (rig.js)
  *   grip   u desde la muñeca (pivote de la mano) hasta el centro del puño
  *   keys   puntos clave de las poses: [puño x, puño y, ángulo del arma, puño libre x, y]
  *          x + hacia adelante (o el lado del arma), y negativa hacia arriba, desde los pies.
@@ -121,6 +122,56 @@
         }
       }
     },
+    // Gauchos de la torre de boleadoras: las boleadoras las dibuja rig.js (revolean)
+    gaucho: {
+      weapon: { bolas: true, trail: null },
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [9, -14, 0, -2, -11], walk: [8, -15, 0, 9, -16], guard: [9.5, -17, 0, 9, -15],
+          raise: [10, -31, 0, 10, -18], hit: [9, -31, 0, -4, -16], follow: [11, -17, 0, -6, -15],
+          up: [10, -31, 0, -5, -20], point: [10.8, -23, 0, -6, -15], cheerB: [-7, -28], limp: [5, -10.6, 0, 4.6, -10.8],
+          down: [-5.5, -30, 0, 11, -28]
+        },
+        front: {
+          idle: [10, -14, 0, 8, -10.6], walk: [10, -14.5, 0, 8, -11], guard: [11, -17, 0, 9, -15],
+          raise: [13.5, -29, 0, 11, -15], hit: [9, -30, 0, 11, -17], follow: [11, -18, 0, 11, -16],
+          up: [13.5, -30, 0, 11, -15], point: [12, -28, 0, 12, -15], cheerB: [13, -29], limp: [8, -10, 0, 7, -10],
+          down: [14, -28, 0, 14, -27]
+        }
+      }
+    },
+    // Gaucho de a pie con lanza de tacuara (torre de emboscada). Usa la hoja del gaucho
+    gauchoLanza: {
+      sheet: 'gaucho',
+      weapon: { piece: 'lanza', trail: null, reach: 38 },
+      box: { x: -53, y: -82, w: 112, h: 114 },                     // la estocada llega lejos y abajo
+      twoHand: true,
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [10, -15, -86, -2, -11], walk: [8, -15, -62, 11, -18], guard: [5, -16, -14, 12.5, -18],
+          raise: [-5, -18.5, -8, 6, -19], hit: [12, -18, 2, 14, -19], follow: [10, -17, 6, 13, -18],
+          up: [4, -33, -80, -5, -27], point: [10, -23, -14, 12.5, -24], cheerB: [-7, -28], limp: [5, -12, 36, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11.5, -15, -90, 8, -10.6], walk: [11.5, -15.5, -94, 8, -11], guard: [11, -15, -70, -3, -18],
+          raise: [11, -22, -74, 0, -23], hit: [7, -15, 100, 2, -18], follow: [8, -14, 98, 1, -17],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 2, -24], cheerB: [10, -30], limp: [8, -10, 46, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
+    // Montonera y emboscada: gaucho a caballo con lanza. Las poses de Güemes
+    gauchoCab: {
+      sheet: 'gaucho',
+      weapon: { piece: 'lanza', trail: null, reach: 38 },
+      horse: { stride: 34, seat: -27, rider: 0.9 },
+      box: { x: -50, y: -92, w: 100, h: 98 },                      // con `box`, el jinete también va en caché
+      grip: 2.2,
+      keys: null
+    },
     // Tiradores de la torre: fusil largo. Apuntan, retroceden y recargan (rig.js)
     tirador: {
       weapon: { piece: 'fusil', trail: null, reach: 27 },
@@ -162,4 +213,13 @@
     }
   };
   window.TD.RIG_CHARS.tiradorAzul = window.TD.RIG_CHARS.tirador;      // Acto I: mismo tirador, otra casaca
+  var C = window.TD.RIG_CHARS;
+  C.gauchoCab.keys = C.guemes.keys;
+  // Acto I: los mismos gauchos con otra hoja (azul y rojo en vez de celeste y blanco)
+  ['gaucho', 'gauchoLanza', 'gauchoCab'].forEach(function (n) {
+    var a = {}, k;
+    for (k in C[n]) a[k] = C[n][k];
+    a.sheet = 'gauchoAzul';
+    C[n + 'Azul'] = a;
+  });
 })();

@@ -165,6 +165,7 @@ No se agregan colores sin sumarlos acá.
 | Teja | `#c4654a` | `#a8513a` | `#7f3a28` |
 | Paja (techo de mangrullo, andamio) | `#d6bc6c` | `#b89a4e` | `#8a7a3e` |
 | Bolsa de arena | `#e2d2a6` | `#cdb98a` | `#a08453` |
+| Adobe (rancho y tapera) | `#dcb47c` | `#c9a36b` | `#9c7b4c` |
 
 ### Terreno
 
@@ -175,7 +176,7 @@ No se agregan colores sin sumarlos acá.
 | Montaña | `#b9b2a8` → `#9d968c` | `#cfc5b4` / `#6f675e` |
 | Río | `#8fb3b4` → `#5d8fa0`, barranca `#a08453` → `#6f5836` | |
 
-Follaje `#4a6e30` `#5f8a3a` · pasto `#7d9146` `#8f9a4e` · piedra `#8e877d` `#4f4a44` · nieve `#f4f4f0`
+Follaje `#4a6e30` `#5f8a3a` (sombra de las copas: `#2f5a3a`) · pasto `#7d9146` `#8f9a4e` · piedra `#8e877d` `#4f4a44` · nieve `#f4f4f0`
 
 Los uniformes tienen que contrastar contra el camino: por eso la silueta oscura.
 
@@ -266,8 +267,8 @@ Se conserva `steer()` (`js/entities.js`): `dirA` (ángulo que gira de a poco), `
 - Se mantiene la histéresis (entra a frente/espalda con |sen| > 0,8 y sale con < 0,64).
 - La media vuelta pasa por el frente.
 - Nadie camina de costado ni para atrás. El retroceso al recibir daño es un empujón, no caminata.
-- A revisar: los efectos `riders`, `charge` y `ambush` solo usan `face`; los gauchos que giran en
-  círculo hoy pueden verse moviéndose de costado. Tienen que usar la vista según su movimiento.
+- Los efectos `riders` y `ambush` ya usan la vista según su movimiento (`gauchoFx` en `js/draw.js`).
+- A revisar: el efecto `charge` solo usa `face` (va en horizontal, así que no se nota).
 
 ---
 
@@ -315,7 +316,7 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 | Deshabilitada | transparencia y humo | dotación agachada, daños |
 | Venta | desaparece | **nuevo:** efecto que no ocupa el solar |
 
-Tiradores ya tiene todos estos estados; las otras torres, todavía no.
+Tiradores y Gauchos ya tienen todos estos estados; el Cuartel y la Artillería, todavía no.
 
 ### Cuartel (Patricios y Granaderos)
 
@@ -366,6 +367,40 @@ Lo quieto se pinta una vez, en dos capas (detrás y delante de la dotación). La
   blancos hace rato, se dan vuelta a mirar el campo; fuera de combate, agachados; al venderla,
   las tablas vuelan y se desvanecen (efecto `desarme` en `js/draw.js`).
 
+### Gauchos (puesto)
+
+Torre por código (`towerGauchos` en `js/art.js`). Lo quieto se pinta una vez (`puestoQuieto`); en
+cada cuadro, la dotación, los paños, el fuego y el pajonal. La rama se lee por la **silueta**
+(alta y redonda contra baja y brava) y el nivel por lo que se suma.
+
+```
+              I                        II                        III
+ Base        rancho de adobe, palenque y fogón con pava
+ Boleadoras  rancho + enramada con     + ombú y cuero            + rancho encalado con franja, cráneo
+ (alta y     boleadoras colgadas         estaqueado                de vaca, bandera en el ombú y un
+  redonda)                                                         segundo gaucho
+ Emboscada   tapera, palo a pique      + lanzas clavadas y un    el agazapado ya está a caballo,
+ (baja y     y cortaderas                gaucho agazapado en       + espinillo y estandarte punzó
+  brava)                                 el pajonal
+```
+
+| Gaucho | I | II | III |
+|---|---|---|---|
+| Boleadoras | poncho celeste y blanco (azul y rojo en el Acto I) y cinta en el sombrero | barba, rastra de plata y boleadoras cruzadas y al cinto | poncho largo con flecos, ala levantada con escarapela, penacho de ñandú, espuelas |
+| Emboscada | poncho punzó, cinta y banderola en la lanza | barba, serenero punzó y facón | poncho largo punzó, penacho punzó y banderola más grande |
+
+- Rigs: `gaucho` (boleadoras), `gauchoLanza` (a pie con lanza) y `gauchoCab` (a caballo), y los
+  mismos con sufijo `Azul` para el Acto I (`gauchoAzul.png`, `de` + `tinte` al exportar). La
+  elección está en `TD.gauchoLook(acto, rama, nivel, montado)`.
+- Los montados son los de la **montonera**, los de la **emboscada**, el que espera en Emboscada III
+  y los del «¡Guerra gaucha!» de Güemes.
+- El de guardia va en (25, 6): de ahí salen las boleadoras (`throwBolas` en `js/towers.js`).
+- El revoleo sale de `wind` y la mano queda vacía justo después del tiro, así coincide con el
+  proyectil. En la emboscada, el jinete pega en `at`, cuando la lógica aplica el daño.
+- Estados solo visuales: `buildT` (andamio), `castT` (montonera), `cheerT`; sin blancos hace rato,
+  se dan vuelta a mirar; fuera de combate, agachados y con escombros; al venderla, vuelan tablas y
+  sombreros.
+
 ---
 
 ## 5. Técnica
@@ -411,8 +446,10 @@ root (pies)
 - **Resolución:** 3 px por `u` (incluido su `s`); héroes además un retrato a 6 px por `u`.
 - **Tropa en masa (`lote: true` en el `look`):** la pose se redondea a cuadros fijos, cada cuadro
   se arma una vez y queda en caché (`frame()` en `rig.js`). Es obligatorio para todo lo que
-  aparezca de a decenas: pieza por pieza son ~25 imágenes por soldado. Héroes, jinetes y caídos no
-  usan caché. El dibujo tiene que entrar en `BOX`; si un arma nueva es más larga, se agranda.
+  aparezca de a decenas: pieza por pieza son ~25 imágenes por soldado. Héroes y caídos no usan
+  caché; los jinetes, solo si su rig declara `box` (hoy, los gauchos). El dibujo tiene que entrar
+  en `BOX`; si no entra (lanza, caballo), el rig declara su propia `box`, medida y sin sobrantes:
+  el caché tiene un tope de píxeles.
   Lo mismo con edificios: lo quieto se pinta una vez (`cuartelQuieto` en `art.js`) y en cada
   cuadro solo lo que se mueve.
 - **Datos:** archivos `.js`, nunca JSON con `fetch` (no anda con `file://`). No usar
@@ -425,8 +462,8 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
-- **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados) y
-  Tiradores.
+- **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados),
+  Tiradores y Gauchos (a pie y montados).
 
 ### Lámina de referencia: San Martín
 
@@ -464,6 +501,16 @@ dibujo, hay que volver a sacarla.
 y recarga, solo aparecen en rigs con `gun`.
 
 ![Tiradores: vistas y animaciones](img/tirador.png)
+
+### Lámina de referencia: Gauchos
+
+`tools/preview.html?rig=gaucho&zoom=1.5&t=0.82` y `?rig=gaucho-montado`. Las mejoras son los looks
+`gaucho-boleadoras1` … `gaucho-emboscada3` (cada uno también `-montado`, y lo mismo con
+`gauchoAzul`).
+
+![Gauchos: vistas y animaciones](img/gaucho.png)
+
+![Gauchos montados: vistas y animaciones](img/gaucho-montado.png)
 
 ### Qué va en cada archivo
 
@@ -540,7 +587,8 @@ de su centro:
 | perfil | `h-cuerpo`, `h-cuello`, `h-cabeza`, `h-cola`, `h-montura`, `h-pata-` y `h-cana-` (`del`, `tras`, y sus `-b` del lado lejano) |
 | frente y espalda | `h-cuerpo`, `h-cabeza`, `h-montura`, `h-pata`, `h-pata-b` (y `h-cola` de espaldas) |
 
-Además: `poncho` (y `poncho-vuelo` de perfil, que se levanta al galopar).
+Además: `poncho` (también se dibuja en los de a pie que la traen) y `poncho-vuelo` de perfil, que
+se levanta al galopar.
 
 | Campo de `horse` | Qué es |
 |---|---|
@@ -550,7 +598,8 @@ Además: `poncho` (y `poncho-vuelo` de perfil, que se levanta al galopar).
 
 - La habilidad y el festejo encabritan el caballo; no hace falta nada en `keys`.
 - Al caer, el jinete va al piso y el caballo se va al trote. `juice.js` le pasa `fallT`.
-- `weapon.flag` pone una banderola en la lanza (mismos campos que `off`, más `point`).
+- `weapon.flag` pone una banderola en la lanza (mismos campos que `off`, más `point`). Si el `look`
+  trae `flag`, manda ese: sirve para que cambie con la rama, a pie o montado.
 - Un arma con `trail: null` pincha: dibuja rayas de estocada en vez de medialuna.
 - `granadero.svg` trae sus piezas `h-*`: `granaderoCab` es el mismo dibujo, montado
   (`sheet: 'granadero'`). La caballería realista es otro SVG con las mismas piezas.
@@ -565,8 +614,8 @@ Una mejora no redibuja al soldado: apoya piezas encima.
  look: { gear: ['g1', 'g2'] }   qué claves se prenden, de abajo hacia arriba
 ```
 
-Claves de hoy: `g1`–`g3` (Guardia), `a1`–`a3` (Asalto), `p1`–`p3` (Precisión) y `c1`–`c3`
-(Cadencia). Cada nivel suma sobre el anterior. Si una capa reemplaza algo (un penacho por otro),
+Claves de hoy: `g1`–`g3` (Guardia), `a1`–`a3` (Asalto), `p1`–`p3` (Precisión), `c1`–`c3`
+(Cadencia), `b1`–`b3` (Boleadoras) y `e1`–`e3` (Emboscada). Cada nivel suma sobre el anterior. Si una capa reemplaza algo (un penacho por otro),
 tiene que taparlo entero.
 
 ### Otros campos de `rig-chars.js`
@@ -576,6 +625,7 @@ tiene que taparlo entero.
 | `sheet` | usa el dibujo de otro personaje (mismo SVG, distintas poses o caballo) |
 | `twoHand` | arma a dos manos: el brazo libre casi no se mece |
 | `weapon.reach` | u desde el puño hasta la punta, para las rayas de estocada |
+| `weapon.bolas` | boleadoras: las dibuja `rig.js` (cuelgan, revolean con `wind` y `cast`, y salen con el golpe) |
 | `gun` | arma de fuego: activa apuntar, retroceso y recarga (ver abajo) |
 
 `gun` es `{ x, y, len, grip, fore, load }`: pivote del hombro (`x`, `y`), largo hasta la boca,
@@ -592,7 +642,7 @@ distancia de cada mano sobre el fusil (`grip`, `fore`) y dónde se sostiene al r
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** capas sueltas (el poncho solo está en los jinetes) y barcos.
+**Lo que `rig.js` todavía no resuelve:** capas sueltas (aparte del poncho) y barcos.
 Fuera de los rigs con `gun`, la mano libre tampoco sigue al arma cuadro a cuadro (va por las
 `keys`). El primer personaje que necesite alguno de esos tiene que sumarlo al motor.
 

@@ -371,6 +371,25 @@
     return look;
   };
 
+  /* Gauchos de la torre (a pie: boleadoras o lanza) y de la montonera y la emboscada (a
+   * caballo). La rama y el nivel suman piezas encima; en el Acto I los colores son azul y rojo. */
+  TD.gauchoLook = function (act, branch, level, mounted) {
+    var base = mounted ? TD.LOOKS.gaucho : TD.LOOKS.gauchoPie;
+    var look = {}, k, pre = branch === 0 ? 'b' : 'e', i, lanza = mounted || branch === 1;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) look[k] = base[k];
+    look.rig = (mounted ? 'gauchoCab' : lanza ? 'gauchoLanza' : 'gaucho') + (act === 0 ? 'Azul' : '');
+    look.gear = [];
+    for (i = 1; branch >= 0 && i <= level; i++) look.gear.push(pre + i);
+    look.lote = true;                                             // la montonera son muchos: en caché
+    if (mounted) { look.k = TD.ESCALA.tropa; look.hBar = 66; }
+    else look.s = TD.ESCALA.torre;
+    if (lanza && level > 0) {
+      var c = branch === 1 ? ['#d43a4a', '#b3142a', '#800d20'] : act === 0 ? ['#35569b', '#cf2b2b', '#1f3a6e'] : ['#74acdf', '#f6f2e4', '#74acdf'];
+      look.flag = { top: 30, cloth: [10 + level * 2, 8], colors: c, point: true };
+    }
+    return look;
+  };
+
   /* Soldado del cuartel: Patricios en el Acto I, Granaderos después. La rama y el nivel suman
    * piezas encima (`gear`, ver art-src/). Lo demás del look es el dibujo por código que se ve
    * mientras carga el PNG. */
