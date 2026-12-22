@@ -8,9 +8,11 @@
  *   dist   distancia recorrida (u del mundo): marca el paso, así no patina
  *   cast   0→1 grito de la habilidad · cheer 0→1 festejo · spawn 0→1 aparición (<0 = no)
  *   down   caído
+ *   gear   mejoras que se ven: por cada una se dibuja encima la pieza <pieza>_<mejora>
  * Todo es visual: nada de acá toca tiempos, daño ni posiciones.
  * Los jinetes (CH.horse en rig-chars.js) suman las piezas h-* del caballo y `fallT`, los
- * segundos desde que cayeron.
+ * segundos desde que cayeron. CH.sheet permite usar la hoja de otro personaje (el granadero
+ * montado usa la de a pie).
  * Mientras la imagen no cargó (o si falla) dibuja la versión por código de draw.js.
  * ============================================================ */
 (function () {
@@ -53,7 +55,8 @@
   }
   for (var n in TD.RIG) if (Object.prototype.hasOwnProperty.call(TD.RIG, n)) load(n);
 
-  R.ready = function (o) { return !!(o.rig && SHEETS[o.rig] && SHEETS[o.rig].length); };
+  function sheetName(rig) { var c = TD.RIG_CHARS[rig]; return (c && c.sheet) || rig; }
+  R.ready = function (o) { var l = o.rig && SHEETS[sheetName(o.rig)]; return !!(l && l.length); };
   function sheetFor(name, ppu) {
     var l = SHEETS[name], i;
     for (i = 0; i < l.length; i++) if (l[i].ppu >= ppu * 0.95) return l[i];
@@ -61,20 +64,27 @@
   }
 
   /* ---------------- piezas ---------------- */
-  var ctx, SH, VW, CH;                   // lienzo, hoja, vista y personaje en curso
+  var ctx, SH, VW, CH, GEAR;             // lienzo, hoja, vista, personaje y mejoras en curso
+  function blit(p) { var q = SH.ppu; ctx.drawImage(SH.img, p[0] * q, p[1] * q, p[2] * q, p[3] * q, p[4], p[5], p[2], p[3]); }
+  // La pieza, o la primera mejora que la trae (hay piezas que solo existen como mejora)
+  function pieceDef(k) {
+    var p = VW[k], i;
+    for (i = 0; !p && GEAR && i < GEAR.length; i++) p = VW[k + '_' + GEAR[i]];
+    return p;
+  }
   function piece(k, x, y, ang, sx, sy) {
-    var p = VW[k];
-    if (!p) return;
-    var q = SH.ppu;
+    var p = VW[k], i;
+    if (!p && !pieceDef(k)) return;
     ctx.save();
     ctx.translate(x, y);
     if (ang) ctx.rotate(ang);
     if (sx != null) ctx.scale(sx, sy == null ? 1 : sy);
-    ctx.drawImage(SH.img, p[0] * q, p[1] * q, p[2] * q, p[3] * q, p[4], p[5], p[2], p[3]);
+    if (p) blit(p);
+    for (i = 0; GEAR && i < GEAR.length; i++) if (VW[k + '_' + GEAR[i]]) blit(VW[k + '_' + GEAR[i]]);
     ctx.restore();
   }
   // Pieza en su lugar de reposo (con giro opcional)
-  function rest(k, ang, dx, dy) { var p = VW[k]; if (p) piece(k, p[6] + (dx || 0), p[7] + (dy || 0), ang || 0); }
+  function rest(k, ang, dx, dy) { var p = pieceDef(k); if (p) piece(k, p[6] + (dx || 0), p[7] + (dy || 0), ang || 0); }
 
   // Dos segmentos de (sx,sy) a (hx,hy). Deja en IK el codo/rodilla y los ángulos (0 = hacia abajo).
   var IK = { ex: 0, ey: 0, hx: 0, hy: 0, a1: 0, a2: 0 };
@@ -149,7 +159,7 @@
       key(m.walk, 'walk');
       P.fa += sw * 4 * m.walk; P.fy += Math.cos(m.cyc * 2 * TAU) * 0.5 * m.walk;
       // con algo en la mano libre el brazo casi no se mece
-      var free = CH.horse ? 0 : CH.off ? 0.22 : 1;            // a caballo esa mano tiene las riendas
+      var free = CH.horse ? 0 : CH.off || CH.twoHand ? 0.22 : 1;   // a caballo esa mano tiene las riendas
       if (side) { P.bx += sw * 5.4 * free * m.walk; P.by -= Math.abs(sw) * 1.2 * free * m.walk; }
       else P.by += sw * 1.7 * free * m.walk;
       P.dy += (0.85 + Math.cos((m.cyc - STANCE / 2) * 2 * TAU) * 0.85) * m.walk;
@@ -201,11 +211,12 @@
       P.eyes = '-mareo'; P.shout = false;
     }
     if (o.down) { key(1, 'down'); P.eyes = '-cerrados'; P.shout = false; P.head = -0.12; P.lean = 0; P.crouch = 0; P.step = 0.5; P.dx = 0; P.dy = 0; }
-    if (!P.eyes && ((t * 0.37 + 0.6) % 1.35) < 0.05) P.eyes = '-cerrados';       // parpadeo
+    if (!P.eyes && (o.blink != null ? o.blink : blinks(t))) P.eyes = '-cerrados';       // parpadeo
     // mirar alrededor (solo quieto)
-    q = (t / 9) % 1;
-    P.look = (ramp(q, 0.3, 0.34) - ramp(q, 0.45, 0.49) - ramp(q, 0.62, 0.66) + ramp(q, 0.78, 0.82)) * idle * (o.down || m.dizzy > 0 ? 0 : 1);
+    P.look = (o.look != null ? o.look : glance(t)) * idle * (o.down || m.dizzy > 0 ? 0 : 1);
   }
+  function blinks(t) { return ((t * 0.37 + 0.6) % 1.35) < 0.05; }
+  function glance(t) { var q = (t / 9) % 1; return ramp(q, 0.3, 0.34) - ramp(q, 0.45, 0.49) - ramp(q, 0.62, 0.66) + ramp(q, 0.78, 0.82); }
 
   /* ---------------- dibujo ---------------- */
   function weaponAt(x, y, dir) {
@@ -257,8 +268,8 @@
     if (!CH.weapon.trail) {          // arma de punta: rayas de estocada en vez de medialuna
       ctx.save(); ctx.globalAlpha *= 0.65 * k; ctx.strokeStyle = '#f6f2e4'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
       for (var i = -1; i <= 1; i++) {
-        var ox = -s1 * i * 4.5, oy = c1 * i * 4.5;
-        ctx.beginPath(); ctx.moveTo(x + c1 * 34 + ox, y + s1 * 34 + oy); ctx.lineTo(x + c1 * (34 - 17 * k) + ox, y + s1 * (34 - 17 * k) + oy); ctx.stroke();
+        var ox = -s1 * i * 4.5, oy = c1 * i * 4.5, r = CH.weapon.reach || 34;       // hasta la punta del arma
+        ctx.beginPath(); ctx.moveTo(x + c1 * r + ox, y + s1 * r + oy); ctx.lineTo(x + c1 * (r - 17 * k) + ox, y + s1 * (r - 17 * k) + oy); ctx.stroke();
       }
       ctx.restore();
       return;
@@ -563,8 +574,51 @@
 
   function begin(c, o, s) {
     var m = c.getTransform ? c.getTransform() : null, q = m ? Math.sqrt(m.a * m.a + m.b * m.b) : 1;
-    ctx = c; R.cur = TD.RIG[o.rig]; CH = TD.RIG_CHARS[o.rig]; SH = sheetFor(o.rig, q * s);
+    var sheet = sheetName(o.rig);
+    ctx = c; R.cur = TD.RIG[sheet]; CH = TD.RIG_CHARS[o.rig]; SH = sheetFor(sheet, q * s); GEAR = o.gear || null;
     measure();
+  }
+
+  /* ---------------- tropa en masa (o.lote) ----------------
+   * Armar un soldado cuesta unas 25 imágenes rotadas; con 50 en pantalla se nota. Con `lote` la
+   * pose se redondea a cuadros fijos, cada cuadro se arma una sola vez y después es un único
+   * drawImage. Héroes, jinetes y caídos se dibujan siempre pieza por pieza. */
+  var CUADROS = new Map(), pixeles = 0, TOPE = 16e6;              // ~64 MB, se van los más viejos
+  var BOX = { x: -48, y: -80, w: 96, h: 102 };                    // u: entra el arma en alto, al frente y abajo
+  var QO = {}, QM = {};
+  function step(v, n) { return Math.round(v * n) / n; }
+  function up(v, n) { return Math.ceil(v * n) / n; }              // lo que empezó no vuelve a cero
+  function frame(o, m, v, res, gear) {
+    var t = o.t || 0, per;
+    QM.walk = step(m.walk, 2); QM.ready = step(m.ready, 2); QM.cheer = step(m.cheer, 2); QM.dizzy = step(m.dizzy, 2); QM.cast = step(m.cast, 2);
+    QM.cyc = QM.walk ? Math.floor((m.cyc - Math.floor(m.cyc)) * 12) / 12 : 0;
+    QO.wind = up(o.wind || 0, 12); QO.atk = up(o.atk || 0, 8); QO.hurt = up(o.hurt || 0, 3);
+    QO.cast = o.cast >= 0 ? step(o.cast, 10) : -1; QO.cheer = QM.cheer && o.cheer >= 0 ? step(o.cheer, 10) : -1;
+    var quieto = !(QM.walk || QM.ready || QM.cheer || QM.dizzy || QM.cast || QO.wind || QO.atk || QO.hurt);
+    // el tiempo solo mueve la respiración (quieto) y el tambaleo (aturdido)
+    per = QM.dizzy ? TAU / 5 : quieto ? 2.7 : 0;
+    QO.t = per ? Math.floor((t % per) / per * 6) * per / 6 : 0;
+    QO.blink = blinks(t); QO.look = quieto ? Math.round(glance(t)) : 0;
+    QO.noHat = !!o.noHat; QO.down = false;
+    var key = [o.rig, gear ? gear.join('') : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
+      QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look].join();
+    var cv = CUADROS.get(key);
+    if (cv) return cv;
+    cv = document.createElement('canvas');
+    cv.width = Math.ceil(BOX.w * res); cv.height = Math.ceil(BOX.h * res);
+    var x = cv.getContext('2d'), fuera = ctx;
+    x.setTransform(res, 0, 0, res, -BOX.x * res, -BOX.y * res);
+    ctx = x;
+    solve(QO, QM, !v);
+    if (v) drawFront(QO, QM, v); else drawSide(QO, QM);
+    ctx = fuera;
+    CUADROS.set(key, cv);
+    pixeles += cv.width * cv.height;
+    if (pixeles > TOPE) {
+      var it = CUADROS.keys(), k;
+      while (pixeles > TOPE * 0.75) { k = it.next().value; var c0 = CUADROS.get(k); pixeles -= c0.width * c0.height; CUADROS.delete(k); }
+    }
+    return cv;
   }
 
   // Dibuja la unidad con los pies en (x, y). Devuelve false si todavía no hay imagen.
@@ -574,7 +628,11 @@
     begin(c, o, s);
     var m = memo(o);
     VW = v ? (v > 0 ? R.cur.front : R.cur.back) : R.cur.side;
-    solve(o, m, !v);
+    var cuadro = null;
+    if (o.lote && !o.down && !CH.horse && c.getTransform) {
+      var mt = c.getTransform(), res = Math.ceil(Math.sqrt(mt.a * mt.a + mt.b * mt.b) * s * 4) / 4;
+      cuadro = frame(o, m, v, res, GEAR);
+    } else solve(o, m, !v);
     c.save();
     c.translate(x, y);
     if (o.alpha != null) c.globalAlpha = o.alpha;
@@ -585,7 +643,8 @@
       kx *= lerp(g, 1, 0.5) * (2 - g); ky *= g;
     }
     c.scale((v ? 1 : f) * s * fw * kx, s * ky);
-    if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
+    if (cuadro) c.drawImage(cuadro, BOX.x, BOX.y, BOX.w, BOX.h);
+    else if (CH.horse) { if (v) mountFront(o, m, v); else mountSide(o, m); }
     else if (v) drawFront(o, m, v); else drawSide(o, m);
     c.restore();
     return true;

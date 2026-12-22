@@ -198,75 +198,217 @@
     else if (b < 0) { ctx.fillStyle = D.CELESTE; ctx.fillRect(-24, -17, 6, 3); }
   }
 
-  function towerGranaderos(ctx, tw, b, L, t) {
-    var W = 22 + (b === 0 ? L * 2 : 0);
-    var Ht = 30 + (b === 0 ? L * 4 : 0);
+  /* ---------- Cuartel (docs/ESTILO.md): contorno de tinta, tres tonos planos [luz, base,
+   * sombra] con la luz arriba a la izquierda. Acto I, Patricios (azul, rojo y blanco); después,
+   * Granaderos (celeste y blanco). La rama cambia la forma: Guardia es piedra y torreones,
+   * Asalto es tejado, armas y banderas punzó. ---------- */
+  var INK = '#2a1a10';
+  var CAL = ['#f6f2e4', '#f1ecdc', '#cfc6ad'], PIEDRA = ['#cfc5b4', '#b9b2a8', '#8e877d'], TEJA = ['#c4654a', '#a8513a', '#7f3a28'],
+    MADERA = ['#8a6238', '#6b4a2b', '#4a3320'], AZUL = ['#35569b', '#1f3a6e', '#152850'], PUNZO = ['#d43a4a', '#b3142a', '#800d20'],
+    ORO = ['#f7dc8a', '#e0ae32', '#8a6412'];
+
+  function path(ctx, p) {
     var i;
-    // establo lateral (Asalto 3)
-    if (b === 1 && L >= 3) {
-      ctx.fillStyle = '#d8c9a8'; ctx.fillRect(W - 2, -20, 16, 24);
-      ctx.strokeStyle = D.INK2; ctx.lineWidth = 1.2; ctx.strokeRect(W - 2, -20, 16, 24);
-      ctx.fillStyle = '#a8452f'; ctx.beginPath(); ctx.moveTo(W - 4, -20); ctx.lineTo(W + 16, -20); ctx.lineTo(W + 14, -26); ctx.lineTo(W - 2, -27); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#3d2a1c'; D.rr(ctx, W + 1, -13, 10, 17, 4); ctx.fill();
-      ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.ellipse(W + 6, -7, 3, 4.5, 0.3, 0, TAU); ctx.fill();   // cabeza de caballo
-    }
-    // muro
-    var g = ctx.createLinearGradient(-W, 0, W, 0);
-    g.addColorStop(0, '#f3ead2'); g.addColorStop(1, '#d9caa6');
-    ctx.fillStyle = g;
-    ctx.fillRect(-W, -Ht, W * 2, Ht + 5);
-    ctx.strokeStyle = D.INK2; ctx.lineWidth = 1.5; ctx.strokeRect(-W, -Ht, W * 2, Ht + 5);
-    ctx.fillStyle = 'rgba(107,82,54,0.35)'; ctx.fillRect(-W, 0, W * 2, 5);
-    // puerta
-    ctx.fillStyle = '#5a3b22';
-    ctx.beginPath(); ctx.moveTo(-6, 5); ctx.lineTo(-6, -9); ctx.quadraticCurveTo(0, -17, 6, -9); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
-    // ventanas con reja
-    ctx.fillStyle = '#3d2a1c';
-    ctx.fillRect(-W + 5, -Ht + 9, 6, 8); ctx.fillRect(W - 11, -Ht + 9, 6, 8);
-    ctx.strokeStyle = '#1a1008'; ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.moveTo(-W + 8, -Ht + 9); ctx.lineTo(-W + 8, -Ht + 17); ctx.moveTo(W - 8, -Ht + 9); ctx.lineTo(W - 8, -Ht + 17); ctx.stroke();
-    if (b === 0) {
-      // Guardia: almenas, torreones, escudo
-      ctx.fillStyle = '#e6dabb'; ctx.strokeStyle = D.INK2; ctx.lineWidth = 1;
-      for (i = -W; i < W - 2; i += 8) { ctx.fillRect(i, -Ht - 5, 5, 5); ctx.strokeRect(i, -Ht - 5, 5, 5); }
-      if (L >= 2) {
-        ctx.fillStyle = '#d9caa6'; ctx.fillRect(W - 9, -Ht - 16, 13, 16 + Ht * 0.3); ctx.strokeRect(W - 9, -Ht - 16, 13, 16 + Ht * 0.3);
-        ctx.fillStyle = '#e6dabb';
-        for (i = 0; i < 3; i++) { ctx.fillRect(W - 9 + i * 5, -Ht - 20, 3, 4); ctx.strokeRect(W - 9 + i * 5, -Ht - 20, 3, 4); }
-        ctx.fillStyle = '#3d2a1c'; ctx.fillRect(W - 4, -Ht - 10, 3, 6);
-      }
-      if (L >= 3) {
-        ctx.fillStyle = '#d9caa6'; ctx.fillRect(-W - 4, -Ht - 16, 13, 16 + Ht * 0.3); ctx.strokeRect(-W - 4, -Ht - 16, 13, 16 + Ht * 0.3);
-        ctx.fillStyle = '#e6dabb';
-        for (i = 0; i < 3; i++) { ctx.fillRect(-W - 4 + i * 5, -Ht - 20, 3, 4); ctx.strokeRect(-W - 4 + i * 5, -Ht - 20, 3, 4); }
-        // escudo celeste y blanco sobre la puerta
-        ctx.fillStyle = D.CELESTE;
-        ctx.beginPath(); ctx.moveTo(-6, -Ht + 6); ctx.lineTo(6, -Ht + 6); ctx.lineTo(6, -Ht + 14); ctx.quadraticCurveTo(0, -Ht + 21, -6, -Ht + 14); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = D.BLANCO; ctx.fillRect(-6, -Ht + 10, 12, 3.5);
-        ctx.strokeStyle = D.INK; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(-6, -Ht + 6); ctx.lineTo(6, -Ht + 6); ctx.lineTo(6, -Ht + 14); ctx.quadraticCurveTo(0, -Ht + 21, -6, -Ht + 14); ctx.closePath(); ctx.stroke();
-      }
-    } else if (b === 1) {
-      // Asalto: techo de tejas, sables cruzados, banderín rojo
-      ctx.fillStyle = '#a8452f';
-      ctx.beginPath(); ctx.moveTo(-W - 4, -Ht); ctx.lineTo(0, -Ht - 13 - L * 2); ctx.lineTo(W + 4, -Ht); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#5a2418'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.lineWidth = 0.8;
-      ctx.beginPath(); for (i = -W; i <= W; i += 7) { ctx.moveTo(i, -Ht); ctx.lineTo(i * 0.45, -Ht - (13 + L * 2) * 0.55); } ctx.stroke();
-      if (L >= 2) {
-        ctx.strokeStyle = '#e4e4ea'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-7, -Ht + 18); ctx.quadraticCurveTo(1, -Ht + 13, 7, -Ht + 5); ctx.moveTo(7, -Ht + 18); ctx.quadraticCurveTo(-1, -Ht + 13, -7, -Ht + 5); ctx.stroke();
-        ctx.strokeStyle = D.GOLD; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(-8, -Ht + 16); ctx.lineTo(-5.5, -Ht + 19); ctx.moveTo(8, -Ht + 16); ctx.lineTo(5.5, -Ht + 19); ctx.stroke();
-      }
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+    for (i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.closePath();
+  }
+  function ink(ctx, w, c) { ctx.strokeStyle = c || INK; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
+  function paint(ctx, c, w) { ctx.fillStyle = c; ctx.fill(); if (w) ink(ctx, w); }
+  function shape(ctx, p, c, w) { path(ctx, p); paint(ctx, c, w); }
+  function box(ctx, x, y, w, h, c, lw) { shape(ctx, [x, y, x + w, y, x + w, y + h, x, y + h], c, lw); }
+  function line(ctx, p, w, c) {
+    var i;
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+    for (i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ink(ctx, w, c);
+  }
+  // Pared: luz en el canto izquierdo y arriba, sombra ancha a la derecha y abajo
+  function wall(ctx, x, y, w, h, t) {
+    box(ctx, x, y, w, h, t[1]);
+    ctx.fillStyle = t[0]; ctx.fillRect(x, y, w * 0.16, h);
+    ctx.fillStyle = t[2]; ctx.fillRect(x + w * 0.74, y, w * 0.26, h); ctx.fillRect(x, y + h - 3, w, 3);
+    path(ctx, [x, y, x + w, y, x + w, y + h, x, y + h]); ink(ctx, 1.6);
+  }
+  function merlons(ctx, x, y, w, n, t) {
+    var i, mw = w / (n * 2 - 1);
+    for (i = 0; i < n; i++) { box(ctx, x + i * mw * 2, y - 5, mw, 5, i === 0 ? t[0] : t[1], 1.2); }
+  }
+  function cornice(ctx, x, y, w, t) { box(ctx, x - 2, y - 3, w + 4, 4, t[0], 1.3); ctx.fillStyle = t[2]; ctx.fillRect(x - 1, y - 0.6, w + 2, 1); }
+  // Ventana colonial con reja
+  function reja(ctx, x, y) {
+    box(ctx, x - 3.5, y, 7, 9, '#2a1c12', 1.2);
+    line(ctx, [x - 1.2, y + 0.8, x - 1.2, y + 8.2], 0.7, '#9a9a9e'); line(ctx, [x + 1.2, y + 0.8, x + 1.2, y + 8.2], 0.7, '#9a9a9e');
+    line(ctx, [x - 3, y + 4.5, x + 3, y + 4.5], 0.7, '#9a9a9e');
+    box(ctx, x - 4.5, y + 9, 9, 2, MADERA[1], 0.9);
+  }
+  function door(ctx, studs) {
+    ctx.beginPath(); ctx.moveTo(-7, 5); ctx.lineTo(-7, -8); ctx.arc(0, -8, 7, Math.PI, 0); ctx.lineTo(7, 5); ctx.closePath(); paint(ctx, CAL[2], 1.3);
+    ctx.beginPath(); ctx.moveTo(-5, 5); ctx.lineTo(-5, -8); ctx.arc(0, -8, 5, Math.PI, 0); ctx.lineTo(5, 5); ctx.closePath(); paint(ctx, MADERA[1], 1.2);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(-4.4, -8, 2.4, 12.4);
+    line(ctx, [0, -12.6, 0, 5], 0.9); line(ctx, [-4.6, -5, 4.6, -5], 0.7, MADERA[2]); line(ctx, [-4.6, 0, 4.6, 0], 0.7, MADERA[2]);
+    ctx.fillStyle = ORO[1];
+    if (studs) [[-2.8, -7.5], [2.8, -7.5], [-2.8, -2.5], [2.8, -2.5], [-2.8, 2.5], [2.8, 2.5]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 0.8, 0, TAU); ctx.fill(); });
+    else { ctx.beginPath(); ctx.arc(1.8, -1, 1, 0, TAU); ctx.fill(); }
+  }
+  // Escudo del regimiento sobre la puerta
+  function escudo(ctx, y, pat, gold) {
+    function p() { ctx.beginPath(); ctx.moveTo(-6, y); ctx.lineTo(6, y); ctx.lineTo(6, y + 6); ctx.quadraticCurveTo(5.4, y + 10.5, 0, y + 12.5); ctx.quadraticCurveTo(-5.4, y + 10.5, -6, y + 6); ctx.closePath(); }
+    p(); ctx.fillStyle = pat ? AZUL[1] : '#74acdf'; ctx.fill();
+    if (pat) { ctx.fillStyle = PUNZO[1]; ctx.fillRect(-6, y + 3.6, 12, 3.6); ctx.fillStyle = CAL[0]; ctx.fillRect(-6, y + 5, 12, 0.9); }
+    else { ctx.fillStyle = CAL[0]; ctx.fillRect(-6, y + 3.6, 12, 3.8); ctx.beginPath(); ctx.arc(0, y + 5.5, 1.7, 0, TAU); ctx.fillStyle = ORO[1]; ctx.fill(); }
+    p(); ink(ctx, gold ? 3 : 1.4);
+    if (gold) { p(); ink(ctx, 1.4, ORO[1]); }
+  }
+  // Banderín de dos puntas; los colores salen del regimiento
+  function pennant(ctx, x, y, t, cols) {
+    var w = Math.sin(t * 4 + x) * 1.4;
+    shape(ctx, [x, y, x + 12, y + 1.5 + w, x + 8, y + 4 + w * 0.6, x + 12, y + 7 + w, x, y + 7], cols[0], 0);
+    shape(ctx, [x, y + 2.4, x + 9.4, y + 3.3 + w * 0.7, x + 9.4, y + 4.9 + w * 0.7, x, y + 4.8], cols[1], 0);
+    path(ctx, [x, y, x + 12, y + 1.5 + w, x + 8, y + 4 + w * 0.6, x + 12, y + 7 + w, x, y + 7]); ink(ctx, 1.1);
+  }
+  // Fusiles en pabellón (Patricios) o sables en su armero (Granaderos)
+  function rack(ctx, x, pat) {
+    var i;
+    if (pat) {
+      [[-5, 3.6], [5, -3.6], [0.4, -0.4]].forEach(function (g) {
+        line(ctx, [x + g[0], 6, x + g[1] * 0.4, -13], 3.4); line(ctx, [x + g[0], 6, x + g[1] * 0.4, -13], 1.7, MADERA[0]);
+        line(ctx, [x + g[1] * 0.4, -13, x + g[1] * 0.75, -19], 2.6); line(ctx, [x + g[1] * 0.4, -13, x + g[1] * 0.75, -19], 0.9, '#d9d9de');
+      });
+      box(ctx, x - 2, -12, 4, 2.4, ORO[1], 0.9);
     } else {
-      ctx.fillStyle = '#c9b78f'; ctx.fillRect(-W - 2, -Ht - 3, W * 2 + 4, 4);
-      ctx.strokeStyle = D.INK2; ctx.lineWidth = 1; ctx.strokeRect(-W - 2, -Ht - 3, W * 2 + 4, 4);
+      line(ctx, [x - 6, 6, x - 6, -6], 2.8, INK); line(ctx, [x + 6, 6, x + 6, -6], 2.8, INK);
+      line(ctx, [x - 7, -4, x + 7, -4], 3.4); line(ctx, [x - 7, -4, x + 7, -4], 1.6, MADERA[0]);
+      for (i = -1; i <= 1; i++) {
+        var sx = x + i * 4;
+        ctx.beginPath(); ctx.moveTo(sx, -7); ctx.quadraticCurveTo(sx - 1, 1, sx + 3, 6); ink(ctx, 3.2); ink(ctx, 1.4, '#d9d9de');
+        line(ctx, [sx - 2, -7, sx + 2, -7], 2.8); line(ctx, [sx - 2, -7, sx + 2, -7], 1.2, ORO[1]);
+        line(ctx, [sx, -7, sx, -11], 2.6); line(ctx, [sx, -7, sx, -11], 1, MADERA[0]);
+      }
     }
-    // bandera
-    var top = b === 1 ? -Ht - 13 - L * 2 : -Ht - (b === 0 ? 5 : 3);
-    D.flagPole(ctx, b === 1 ? 0 : -W + 4, top, 18 + L * 2, b === 1 && L >= 3 ? 'punzo' : D.natFlag(), t, 14 + L, 9 + L * 0.5, 1);
+  }
+  function drum(ctx, x, y, pat) {
+    var c = pat ? PUNZO : AZUL;
+    box(ctx, x - 6, y - 8, 12, 9, c[1], 0);
+    ctx.fillStyle = c[0]; ctx.fillRect(x - 6, y - 8, 3, 9); ctx.fillStyle = c[2]; ctx.fillRect(x + 2.5, y - 8, 3.5, 9);
+    line(ctx, [x - 6, y - 6.5, x - 3, y - 0.5, x, y - 6.5, x + 3, y - 0.5, x + 6, y - 6.5], 0.8, ORO[1]);
+    path(ctx, [x - 6, y - 8, x + 6, y - 8, x + 6, y + 1, x - 6, y + 1]); ink(ctx, 1.4);
+    ctx.beginPath(); ctx.ellipse(x, y - 8, 6, 2.4, 0, 0, TAU); paint(ctx, CAL[0], 1.2);
+  }
+  function torreon(ctx, x, Ht) {
+    wall(ctx, x, -Ht - 12, 14, Ht + 18, PIEDRA);
+    line(ctx, [x, -Ht + 2, x + 14, -Ht + 2], 0.8, PIEDRA[2]); line(ctx, [x, -Ht + 14, x + 14, -Ht + 14], 0.8, PIEDRA[2]);
+    box(ctx, x + 5.5, -Ht - 7, 3, 7, '#2a1c12', 0.8);
+    cornice(ctx, x, -Ht - 12, 14, PIEDRA);
+    merlons(ctx, x - 2, -Ht - 15, 18, 3, PIEDRA);
+  }
+
+  function cuartelQuieto(ctx, pat, b, L, W, Ht, dis) {
+    var i;
+    // Asalto III: galpón al costado (caballeriza o armería)
+    if (b === 1 && L >= 3) {
+      wall(ctx, W - 2, -17, 17, 23, CAL);
+      shape(ctx, [W - 3, -16, W + 17, -16, W + 14, -24, W - 3, -25], TEJA[1], 1.5);
+      line(ctx, [W - 1, -20, W + 15, -20], 0.8, TEJA[2]);
+      ctx.beginPath(); ctx.moveTo(W + 1, 6); ctx.lineTo(W + 1, -7); ctx.arc(W + 7, -7, 6, Math.PI, 0); ctx.lineTo(W + 13, 6); ctx.closePath(); paint(ctx, '#2a1c12', 1.3);
+      if (pat) { line(ctx, [W + 5, 5, W + 9, -10], 1.6, MADERA[0]); line(ctx, [W + 9, -10, W + 10, -13], 1, '#d9d9de'); box(ctx, W + 7, 0, 7, 6, MADERA[1], 1.1); line(ctx, [W + 7, 3, W + 14, 3], 0.7, MADERA[2]); }
+    }
+
+    // cuerpo del cuartel
+    wall(ctx, -W, -Ht, W * 2, Ht + 6, CAL);
+    reja(ctx, -W + 8, -Ht + 7); reja(ctx, W - 8, -Ht + 7);
+
+    if (b === 1 && L >= 1) {
+      // tejado a dos aguas
+      shape(ctx, [-W - 4, -Ht + 1, 0, -Ht - 12 - L, W + 4, -Ht + 1], TEJA[1], 0);
+      shape(ctx, [-W - 4, -Ht + 1, 0, -Ht - 12 - L, 0, -Ht - 8 - L, -W + 3, -Ht + 1], TEJA[0], 0);
+      shape(ctx, [W + 4, -Ht + 1, 0, -Ht - 12 - L, 0, -Ht - 8 - L, W - 3, -Ht + 1], TEJA[2], 0);
+      for (i = -W + 6; i < W - 3; i += 7) line(ctx, [i, -Ht + 0.5, i * 0.55, -Ht + 0.5 - (12 + L) * 0.42], 0.8, TEJA[2]);
+      path(ctx, [-W - 4, -Ht + 1, 0, -Ht - 12 - L, W + 4, -Ht + 1]); ink(ctx, 1.8);
+      box(ctx, -W - 4, -Ht + 0.5, W * 2 + 8, 2.6, TEJA[2], 1.2);
+    } else {
+      cornice(ctx, -W, -Ht, W * 2, CAL);
+    }
+
+    if (b === 0 && L >= 1) {
+      // zócalo de piedra y almenas
+      wall(ctx, -W - 2, -4, W * 2 + 4, 10, PIEDRA);
+      for (i = -W + 6; i < W; i += 9) line(ctx, [i, -4, i, 1], 0.8, PIEDRA[2]);
+      line(ctx, [-W - 2, 1, W + 2, 1], 0.8, PIEDRA[2]);
+      merlons(ctx, -W, -Ht - 3, W * 2, 5, PIEDRA);
+    }
+    door(ctx, b === 0 && L >= 3);
+
+    if (b === 0 && L >= 2) torreon(ctx, W - 7, Ht);
+    if (b === 0 && L >= 3) torreon(ctx, -W - 7, Ht);
+    if (b === 0 && L >= 2) escudo(ctx, -Ht + 1, pat, L >= 3);
+    if (b === 0 && L >= 3) { line(ctx, [W, -Ht - 20, W, -Ht - 36], 2.4); line(ctx, [W, -Ht - 20, W, -Ht - 36], 0.9, MADERA[0]); }
+
+    if (b === 1 && L >= 1) {
+      // colgadura punzó sobre la puerta
+      shape(ctx, [-8, -Ht + 3, 8, -Ht + 3, 8, -Ht + 9, 4, -Ht + 7, 0, -Ht + 10, -4, -Ht + 7, -8, -Ht + 9], PUNZO[1], 1.2);
+      line(ctx, [-7, -Ht + 4.6, 7, -Ht + 4.6], 0.9, ORO[1]);
+    }
+    if (b === 1 && L >= 2) {
+      // en el frontis, las armas cruzadas
+      var gy = -Ht - 4 - L * 0.5;
+      ctx.beginPath(); ctx.arc(0, gy, 5.6, 0, TAU); paint(ctx, pat ? AZUL[1] : '#74acdf', 1.4);
+      [-1, 1].forEach(function (s) {
+        ctx.beginPath(); ctx.moveTo(s * 4, gy + 4); ctx.quadraticCurveTo(-s * 1, gy + 1, -s * 4.5, gy - 4.5); ink(ctx, 2.6); ink(ctx, 1.1, '#f2f2f6');
+        line(ctx, [s * 2.2, gy + 4.6, s * 5, gy + 2], 2.2); line(ctx, [s * 2.2, gy + 4.6, s * 5, gy + 2], 0.9, ORO[1]);
+      });
+    }
+
+    // armas y tambor junto a la puerta
+    if (b < 0) rack(ctx, W - 1, pat);
+    else if (b === 1) {
+      rack(ctx, -W + 1, pat);
+      if (L >= 2) drum(ctx, W - 5, 7, pat);
+    }
+    // mástil del banderín del regimiento
+    if (b < 0) { line(ctx, [W - 4, -Ht - 2, W - 4, -Ht - 17], 2.4); line(ctx, [W - 4, -Ht - 2, W - 4, -Ht - 17], 0.9, MADERA[0]); }
+
+    if (dis) {                                           // fuera de combate: rajaduras y escombros
+      line(ctx, [-W + 9, -Ht, -W + 13, -Ht + 8, -W + 10, -Ht + 13, -W + 15, -Ht + 20], 1.3);
+      line(ctx, [W - 6, -6, W - 11, -11, W - 9, -16], 1.1);
+      for (i = 0; i < 5; i++) shape(ctx, [-20 + i * 9, 8, -17 + i * 9, 3 + (i % 2) * 2, -13 + i * 9, 8], i % 2 ? PIEDRA[1] : CAL[2], 1);
+    }
+  }
+
+  /* Lo quieto del cuartel se pinta una sola vez por variante (son muchos paths); en cada cuadro
+   * solo se dibuja lo que se mueve: la bandera (detrás), los banderines y el caballo. */
+  var CUARTELES = {};
+  var CBOX = { x: -46, y: -72, w: 92, h: 88 };              // entra el mástil del III
+  function towerGranaderos(ctx, tw, b, L, t) {
+    var pat = !(tw.g && tw.g.lvl.act > 0);                       // sin partida (menús): Patricios
+    var cols = pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]];
+    var W = b === 0 ? 23 + L : 22, Ht = b === 0 ? 25 + L * 2 : (b === 1 ? 24 + L : 24);
+    var tejado = b === 1 && L >= 1, top = tejado ? -Ht - 12 - L : -Ht, dis = tw.disT > 0;
+    var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
+
+    // bandera detrás del tejado (Asalto) o sobre la azotea
+    D.flagPole(ctx, tejado ? 0 : -W + 5, top - (tejado ? -1 : 2), 18 + L * 3, b === 1 && L >= 3 ? 'punzo' : D.natFlag(), t, 14 + L, 9 + L * 0.5, 1);
+
+    var key = [pat, b, L, dis, res].join(), cv = CUARTELES[key];
+    if (!cv) {
+      cv = CUARTELES[key] = document.createElement('canvas');
+      cv.width = Math.ceil(CBOX.w * res); cv.height = Math.ceil(CBOX.h * res);
+      var x = cv.getContext('2d');
+      x.setTransform(res, 0, 0, res, -CBOX.x * res, -CBOX.y * res);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      cuartelQuieto(x, pat, b, L, W, Ht, dis);
+    }
+    ctx.drawImage(cv, CBOX.x, CBOX.y, CBOX.w, CBOX.h);
+
+    if (b === 0 && L >= 3) pennant(ctx, W, -Ht - 36, t, cols);
+    if (b < 0) pennant(ctx, W - 4, -Ht - 17, t, cols);
+    if (b === 1 && L >= 3 && !pat) {                             // un caballo asoma la cabeza
+      var nod = Math.sin(t * 1.7) * 1.2;
+      shape(ctx, [W + 3, 3, W + 5, -8 + nod, W + 6, -12 + nod, W + 8, -9 + nod, W + 11, -8 + nod, W + 15, -1 + nod, W + 12, 1 + nod, W + 10, -2 + nod, W + 10, 3], '#8a5a2b', 1.3);
+      ctx.beginPath(); ctx.arc(W + 8.5, -5.5 + nod, 0.9, 0, TAU); paint(ctx, '#1a1008');
+      line(ctx, [W + 5, -9 + nod, W + 3.5, 0], 2, '#2a1c12');
+      box(ctx, W, 1, 15, 5, MADERA[1], 1.2);
+    }
   }
 
   function towerGauchos(ctx, tw, b, L, t) {

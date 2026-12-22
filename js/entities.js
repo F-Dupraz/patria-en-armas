@@ -472,6 +472,7 @@
   Soldier.prototype.topH = function () { return this.o.hBar && TD.Rig.ready(this.o) ? this.o.hBar * (this.o.s || 1) : this.h; };
 
   Soldier.prototype.cheer = function () { if (!this.dead) this.cheerT = CHEER; };
+  Soldier.prototype.cast = function () { if (!this.dead) this.castT = CAST; };
 
   // Hacia dónde mira cuando está quieto: al enemigo más cercano o hacia donde vienen.
   Soldier.prototype.idleLook = function () {

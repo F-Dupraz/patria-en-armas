@@ -36,7 +36,7 @@
       this.syncSoldierStats();
       this.rally = { x: this.near.x, y: this.near.y };
       for (i = 0; i < 3; i++) {
-        var s = new TD.Soldier(g, this, this.x, this.y + 8, this.sst, TD.LOOKS.granadero);
+        var s = new TD.Soldier(g, this, this.x, this.y + 8, this.sst, TD.barracksLook(g.lvl.act, -1, 0));
         s.hx = this.rally.x + FORMATION[i][0]; s.hy = this.rally.y + FORMATION[i][1];
         s.idleA = idleA;
         this.soldiers.push(s);
@@ -48,7 +48,7 @@
   Tower.prototype.syncSoldierStats = function () {
     var st = this.st, s = this.sst, i;
     s.hp = st.sHp; s.dmg = st.sDmg; s.rate = st.sRate; s.armor = st.sArmor; s.type = st.type;
-    var look = this.branch === 0 ? TD.LOOKS.guardia : (this.branch === 1 ? TD.LOOKS.asalto : TD.LOOKS.granadero);
+    var look = TD.barracksLook(this.g.lvl.act, this.branch, this.level);
     for (i = 0; i < this.soldiers.length; i++) {
       var sd = this.soldiers[i];
       var frac = sd.maxHp > 0 ? sd.hp / sd.maxHp : 1;
@@ -386,8 +386,9 @@
       }
       for (i = 0; i < this.soldiers.length; i++) {
         if (!this.soldiers[i].dead) this.soldiers[i].hp = Math.min(this.soldiers[i].maxHp, this.soldiers[i].hp + this.soldiers[i].maxHp * 0.5);
+        this.soldiers[i].cast();
       }
-      g.addFx({ k: 'charge', x: rx, y: ry, face: this.face, dur: 0.8 });
+      g.addFx({ k: 'charge', x: rx, y: ry, face: this.face, dur: 0.8, foot: g.lvl.act === 0 });
       g.addFx({ k: 'ring', x: rx, y: ry, r: 120, color: D.BLANCO, dur: 0.5, w: 4 });
       g.addFx({ k: 'dust', x: rx, y: ry, r: 80, dur: 0.8, seed: 3 });
       g.addText(rx, ry - 56, '¡A la carga!', '#ffffff', 17);

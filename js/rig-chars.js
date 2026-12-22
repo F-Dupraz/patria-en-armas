@@ -9,6 +9,9 @@
  *          el ángulo del asta
  *   horse  solo jinetes: stride (u por ciclo de galope), seat (altura de la montura, negativa)
  *          y rider (escala del jinete). weapon.flag = banderola, como `off`; sin trail, estocada
+ *   sheet  opcional: usa las piezas de otro personaje
+ *   twoHand  la otra mano también agarra el arma (fusil): casi no se mece al caminar
+ *   weapon.reach  hasta dónde llegan las rayas de estocada (u desde el puño)
  *   grip   u desde la muñeca (pivote de la mano) hasta el centro del puño
  *   keys   puntos clave de las poses: [puño x, puño y, ángulo del arma, puño libre x, y]
  *          x + hacia adelante (o el lado del arma), y negativa hacia arriba, desde los pies.
@@ -52,6 +55,66 @@
           raise: [8.6, -32.6, -112, 12.5, -16, -90], hit: [11, -13.4, 28, 13, -17, -84], follow: [4.4, -11.2, 98, 13, -16, -84],
           up: [9.4, -32.8, -84, 13, -26, -90], point: [12.4, -30, -62, 13.5, -29, -86], cheerB: [13, -28, -90], limp: [7.4, -9.8, 38, 11, -10.5, -68],
           down: [14, -28, -20, 13, -26, -55]
+        }
+      }
+    },
+    // Patricios (Acto I): fusil con bayoneta a dos manos
+    patricio: {
+      weapon: { piece: 'fusil', trail: null, reach: 27 },
+      twoHand: true,
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [9.6, -15.5, -87, -1.5, -11], walk: [7.5, -15, -52, 12, -19], guard: [4.5, -16, -10, 12.5, -18],
+          raise: [-4, -18.5, -5, 6, -19], hit: [11, -18, 0, 13.5, -19.5], follow: [9, -16.5, 8, 13, -18],
+          up: [4, -33, -82, -5, -27], point: [10, -23, -16, 12.5, -24], cheerB: [-7, -28], limp: [5, -12, 36, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11, -15, -90, 8, -10.6], walk: [11, -15.5, -94, 8, -11], guard: [9.5, -12.5, -148, -3, -18],
+          raise: [11, -17, -122, 0, -23], hit: [7, -15, 108, 2, -18], follow: [8, -14, 102, 1, -17],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 2, -24], cheerB: [10, -30], limp: [8, -10, 46, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
+    // Granaderos a pie: sable corvo (las poses de San Martín)
+    granadero: {
+      weapon: { piece: 'sable', trail: [23, 14] },
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [8, -14.2, -56, 2.2, -10.4], walk: [7.6, -14.8, -50, 3, -11.5], guard: [8.4, -16.6, -42, -5.5, -14.5],
+          raise: [-3.6, -32.6, -152, 9, -16.5], hit: [10.2, -18, 6, -5.5, -17], follow: [8.4, -12.6, 40, -7, -15],
+          up: [-5, -32.6, -88, 6.5, -15], point: [10.8, -21.5, -4, -6, -15.5], cheerB: [8.5, -29.5], limp: [3.2, -10.6, 22, 4.6, -10.8],
+          down: [-5.5, -32, -150, 11, -28]
+        },
+        front: {
+          idle: [9.2, -13, -58, 7.6, -10.4], walk: [9.2, -13.8, -56, 7.8, -11.2], guard: [10, -15.8, -50, 11.2, -14],
+          raise: [8.6, -32.6, -112, 11, -13], hit: [11, -13.4, 28, 12, -16.5], follow: [4.4, -11.2, 98, 12.4, -17],
+          up: [9.4, -32.8, -84, 11.4, -14.5], point: [12.4, -30, -62, 12, -15], cheerB: [10.6, -31.6], limp: [7.4, -9.8, 38, 7.2, -9.8],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
+    // Granadero a caballo: solo para la carga. Usa la hoja del de a pie
+    granaderoCab: {
+      sheet: 'granadero',
+      weapon: { piece: 'sable', trail: [23, 14] },
+      horse: { stride: 34, seat: -27, rider: 0.9 },
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [7.5, -16, -70, 8, -14], walk: [9, -24, -30, 8.5, -14], guard: [9, -24, -20, 8, -14],
+          raise: [-3, -31, -140, 8.5, -15], hit: [11, -18, 10, 8, -14], follow: [9, -14, 45, 8, -14],
+          up: [3, -32.5, -84, 8, -14], point: [11, -23, -8, 8, -14], cheerB: [8, -15], limp: [5, -12.5, 30, 6, -12],
+          down: [9, -27, -40, 9, -25]
+        },
+        front: {
+          idle: [11.5, -16, -80, 5, -13], walk: [11.5, -24, -70, 5, -13], guard: [12, -22, -60, 5, -13],
+          raise: [11, -31, -100, 5, -13], hit: [12, -14, 55, 5, -13], follow: [12, -13, 70, 5, -13],
+          up: [10, -33, -88, 5, -13], point: [12, -28, -58, 5, -13], cheerB: [5, -14], limp: [9.5, -11, 40, 5, -12],
+          down: [13, -27, -40, 13, -25]
         }
       }
     },
