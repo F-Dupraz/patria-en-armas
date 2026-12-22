@@ -404,7 +404,7 @@
       if (!tg.length) { g.addText(this.x, this.y - 70, 'Sin blancos a tiro', '#f0d8c8', 13); return false; }
       e = tg[0];
       this.aim = Math.atan2(e.y - (this.y - 20), e.x - this.x);
-      this.recoil = 1;
+      this.recoil = 1; this.castT = 0.6;
       var R = this.branch === 1 ? 150 : 130;
       g.addFx({ k: 'pellets', x: this.x, y: this.y - 20, x2: e.x, y2: e.y - 8, dur: 0.35 });
       g.addFx({ k: 'flash', x: this.x + Math.cos(this.aim) * 24, y: this.y - 20 + Math.sin(this.aim) * 24, ang: this.aim, dur: 0.15, s: 2.6 });
