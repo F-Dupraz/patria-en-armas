@@ -540,41 +540,55 @@
   /* Medalla con su cinta celeste y blanca. (x, y) es el centro del disco; a escala 1
    * ocupa de y-48 (cinta) a y+19 (y+25 la de oro, por los rayos). El metal da la
    * forma: bronce redonda, plata de canto dentado, oro con rayos de sol.
-   * on = false: apagada, todavía sin ganar. */
-  L.medal = function (ctx, x, y, s, tier, icon, on) {
-    var T = L.TIERS[tier] || L.TIERS[0], g;
-    var edge = on ? D.INK : '#7d7054', flat = '#c6ba97';
-    ctx.save();
-    ctx.translate(x, y); ctx.scale(s, s);
-    ctx.lineJoin = 'round';
-    // cinta
+   * on = false: apagada, todavía sin ganar.
+   * Como los personajes (docs/ESTILO.md): contorno de tinta, tres tonos planos y la luz
+   * arriba a la izquierda. */
+  var INK = '#2a1a10';
+  var APAGADA = { hi: '#d8c28c', mid: '#c4a96e', lo: '#a9946a' };
+
+  function cinta(ctx) {
     ctx.beginPath();
     ctx.moveTo(-11, -48); ctx.lineTo(11, -48); ctx.lineTo(11, -28); ctx.lineTo(0, -19.5); ctx.lineTo(-11, -28);
     ctx.closePath();
-    ctx.fillStyle = on ? D.CELESTE : '#b6aa8c'; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = on ? D.BLANCO : '#d2c7a8'; ctx.fillRect(-3.7, -50, 7.4, 34); ctx.restore();
-    ctx.strokeStyle = edge; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  function circulo(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); }
+
+  L.medal = function (ctx, x, y, s, tier, icon, on) {
+    var T = on ? (L.TIERS[tier] || L.TIERS[0]) : APAGADA;
+    var borde = on ? INK : '#6b5236';
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // cinta: paño con el costado de la derecha en sombra
+    cinta(ctx);
+    ctx.fillStyle = on ? '#74acdf' : '#c4a96e'; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = on ? '#9cc6ea' : '#d8c28c'; ctx.fillRect(-11, -50, 3, 34);
+    ctx.fillStyle = on ? '#f6f2e4' : '#ead9ad'; ctx.fillRect(-3.7, -50, 7.4, 34);
+    ctx.fillStyle = on ? '#cfc6ad' : '#d8c28c'; ctx.fillRect(1.6, -50, 2.1, 34);
+    ctx.fillStyle = on ? '#5285b8' : '#a9946a'; ctx.fillRect(7.4, -50, 3.6, 34);
+    ctx.restore();
+    cinta(ctx); ctx.strokeStyle = borde; ctx.lineWidth = 1.6; ctx.stroke();
     // anilla
-    ctx.strokeStyle = on ? T.lo : edge; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, -19, 3, 0, TAU); ctx.stroke();
+    circulo(ctx, 0, -19, 3); ctx.strokeStyle = borde; ctx.lineWidth = 3.8; ctx.stroke();
+    ctx.strokeStyle = T.mid; ctx.lineWidth = 1.6; ctx.stroke();
     // canto según el metal
     if (tier > 0) {
-      if (tier === 1) burst(ctx, 16, 17.2, 20.4); else burst(ctx, 12, 16.5, 25);
-      ctx.fillStyle = on ? T.mid : flat; ctx.fill();
-      ctx.strokeStyle = on ? T.lo : edge; ctx.lineWidth = 1.4; ctx.stroke();
+      var canto = function () { if (tier === 1) burst(ctx, 16, 17.2, 20.4); else burst(ctx, 12, 16.5, 25); };
+      canto(); ctx.fillStyle = T.lo; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.translate(-1.6, -1.8); canto(); ctx.fillStyle = T.mid; ctx.fill(); ctx.restore();
+      canto(); ctx.strokeStyle = borde; ctx.lineWidth = 1.6; ctx.stroke();
     }
-    // disco
-    ctx.beginPath(); ctx.arc(0, 0, 17, 0, TAU);
+    // disco: sombra abajo a la derecha, filo de luz arriba a la izquierda
+    circulo(ctx, 0, 0, 17); ctx.fillStyle = T.lo; ctx.fill();
+    circulo(ctx, -1.1, -1.3, 15.4); ctx.fillStyle = T.mid; ctx.fill();
+    ctx.beginPath(); ctx.arc(-0.6, -0.8, 13.9, 2.75, 4.95); ctx.strokeStyle = T.hi; ctx.lineWidth = 2.4; ctx.stroke();
+    circulo(ctx, 0, 0, 17); ctx.strokeStyle = borde; ctx.lineWidth = 1.8; ctx.stroke();
+    // emblema grabado: primero el filo de luz, corrido; encima la tinta
     if (on) {
-      g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 18);
-      g.addColorStop(0, T.hi); g.addColorStop(0.55, T.mid); g.addColorStop(1, T.lo);
-      ctx.fillStyle = g;
-    } else ctx.fillStyle = flat;
-    ctx.fill();
-    ctx.strokeStyle = edge; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.strokeStyle = on ? 'rgba(40,25,12,0.4)' : 'rgba(125,112,84,0.5)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(0, 0, 13.6, 0, TAU); ctx.stroke();
-    emblem(ctx, icon, on ? 'rgba(46,30,14,0.92)' : 'rgba(96,82,58,0.5)', on ? T.hi : flat);
+      ctx.save(); ctx.translate(0.7, 0.9); emblem(ctx, icon, T.hi, T.hi); ctx.restore();
+      emblem(ctx, icon, INK, T.hi);
+    } else emblem(ctx, icon, 'rgba(107,82,54,0.6)', T.mid);
     ctx.restore();
   };
 })();

@@ -3,7 +3,6 @@
  * Mismo idioma que los personajes ilustrados: contorno de tinta, tres tonos planos (luz, base,
  * sombra) con la luz arriba a la izquierda, sin degradados, y detalles de uniforme (galón y
  * botones de bronce). Todo por código: se ve nítido a cualquier tamaño.
- * El libro de condecoraciones y el mapa de campaña NO usan esto: siguen con draw.js.
  * ============================================================ */
 (function () {
   'use strict';
@@ -94,19 +93,36 @@
   };
 
   /* ---------------- paneles ---------------- */
-  // Pliego de pergamino en marco de madera. o: sel (marco de oro), alpha
+  // Pliego de pergamino en marco de madera. o: sel (marco de oro), frame (marco de otro tono),
+  // f (ancho del marco), alpha
   S.panel = function (ctx, x, y, w, h, o) {
     o = o || {};
-    var f = Math.min(w, h) < 90 ? 4 : 7;
+    var f = o.f || (Math.min(w, h) < 90 ? 4 : 7);
     ctx.save();
     if (o.alpha != null) ctx.globalAlpha *= o.alpha;
     D.rr(ctx, x + 3, y + 5, w, h, 12); fill(ctx, 'rgba(30,20,10,0.35)');
-    face(ctx, x, y, w, h, 12, o.sel ? T.oro : T.madera, 3);
+    face(ctx, x, y, w, h, 12, o.frame || (o.sel ? T.oro : T.madera), 3);
     D.rr(ctx, x, y, w, h, 12); ink(ctx, 2.6);
     face(ctx, x + f, y + f, w - f * 2, h - f * 2, 7, T.hoja, 3);
     D.rr(ctx, x + f, y + f, w - f * 2, h - f * 2, 7); ink(ctx, 1.6);
     if (f >= 7) [[x + 6.5, y + 6.5], [x + w - 6.5, y + 6.5], [x + 6.5, y + h - 6.5], [x + w - 6.5, y + h - 6.5]].forEach(function (p) { S.brass(ctx, p[0], p[1], 3.6); });
     ctx.restore();
+  };
+
+  // Tarjeta apagada: plana, sin marco ni sombra (lo que todavía no se ganó)
+  S.ghost = function (ctx, x, y, w, h) {
+    face(ctx, x, y, w, h, 10, T.off, 2);
+    D.rr(ctx, x, y, w, h, 10); ink(ctx, 1.6, D.INK2);
+  };
+
+  // Globito punzó con la cantidad de cosas sin mirar
+  S.badge = function (ctx, x, y, n) {
+    disc(ctx, x + 1, y + 2, 11); fill(ctx, SOMBRA);
+    disc(ctx, x, y, 11); fill(ctx, T.punzo[2]);
+    disc(ctx, x - 0.9, y - 1, 9.4); fill(ctx, T.punzo[1]);
+    ctx.beginPath(); ctx.arc(x, y, 7.8, 3.4, 4.9); ink(ctx, 1.8, T.punzo[0]);
+    disc(ctx, x, y, 11); ink(ctx, 2);
+    S.label(ctx, String(n), x, y + 4.5, 18, 12, D.BLANCO, 'center', true);
   };
 
   // Placa oscura para lo que flota sobre el mapa (tarjeta del héroe, jefe, ayudas)
@@ -135,9 +151,9 @@
   };
 
   // Barra de vida / experiencia
-  S.bar = function (ctx, x, y, w, h, frac, color) {
+  S.bar = function (ctx, x, y, w, h, frac, color, track) {
     var r = h / 2;
-    D.rr(ctx, x, y, w, h, r); fill(ctx, T.cuero[2]);
+    D.rr(ctx, x, y, w, h, r); fill(ctx, track || T.cuero[2]);
     frac = TD.clamp(frac, 0, 1);
     if (frac > 0) {
       D.rr(ctx, x, y, Math.max(h, w * frac), h, r); fill(ctx, color);

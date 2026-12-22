@@ -183,7 +183,26 @@ dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
 
 - Los dibujos que acompañan (héroe en la portada y junto a los carteles) son los rigs, no una
   versión aparte.
-- El libro de condecoraciones conserva el estilo anterior (`js/draw.js`).
+- El libro de condecoraciones y el aviso de medalla nueva usan las mismas piezas: la tarjeta
+  ganada va enmarcada en su metal, la pendiente va plana y apagada (`TD.Skin.ghost`).
+
+### Medallas
+
+Se dibujan por código en `TD.Logros.medal` (`js/logros.js`). El metal se reconoce por la
+**forma** además del color, y el emblema va en tinta con un filo de luz (grabado).
+
+```
+ cinta celeste y blanca ─ anilla ─ disco ─┬─ bronce: redonda
+                                          ├─ plata:  canto dentado
+                                          └─ oro:    rayos de sol
+```
+
+| Metal | Luz | Base | Sombra |
+|---|---|---|---|
+| Bronce | `#f0c08a` | `#b87a3d` | `#74461b` |
+| Plata | `#f8fafc` | `#bfc5cd` | `#6f7682` |
+| Oro | `#fff0a6` | `#e0ae32` | `#8a6412` |
+| Sin ganar | `#d8c28c` | `#c4a96e` | `#a9946a` (contorno `#6b5236`) |
 
 ### Mapa de campaña
 

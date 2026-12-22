@@ -44,16 +44,11 @@
   UI.button = function (ctx, x, y, w, h, label, cb, o) {
     o = o || {};
     var hov = !o.disabled && UI.hover(x, y, w, h), size = o.size || 18;
-    if (UI.screen === 'logros') {                       // el libro de condecoraciones conserva su aspecto
-      D.button(ctx, x, y, w, h, hov, o);
-      if (label) fit(ctx, label, x + w / 2, y + h / 2 + size * 0.34, w - 14, size, o.disabled ? '#8b7a5c' : (o.color || D.INK), 'center', true);
-    } else {
-      K.button(ctx, x, y, w, h, hov, o);
-      if (label) {
-        var light = K.dark(o);
-        K.label(ctx, label, x + w / 2, y + h / 2 + size * 0.34 - (h >= 30 ? 1.5 : 0) - (hov ? 1 : 0), w - (K.studs(w, h, o) ? 56 : 14), size,
-          o.disabled ? D.INK2 : (o.color || (light ? D.BLANCO : D.INK)), 'center', light);
-      }
+    K.button(ctx, x, y, w, h, hov, o);
+    if (label) {
+      var light = K.dark(o);
+      K.label(ctx, label, x + w / 2, y + h / 2 + size * 0.34 - (h >= 30 ? 1.5 : 0) - (hov ? 1 : 0), w - (K.studs(w, h, o) ? 56 : 14), size,
+        o.disabled ? D.INK2 : (o.color || (light ? D.BLANCO : D.INK)), 'center', light);
     }
     UI.zone(x, y, w, h, o.disabled ? null : cb);
     return hov;
@@ -806,40 +801,32 @@
    *                        CONDECORACIONES
    * ================================================================ */
   // Globito rojo con la cantidad de medallas sin mirar
-  function badge(ctx, x, y, n) {
-    ctx.fillStyle = D.PUNZO; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
-    ctx.strokeStyle = D.BLANCO; ctx.lineWidth = 2; ctx.stroke();
-    D.text(ctx, String(n), x, y + 4.5, 12, '#ffffff', 'center', true);
-  }
+  function badge(ctx, x, y, n) { K.badge(ctx, x, y, n); }
+
+  // Los tres tonos del metal de cada medalla
+  function metal(T) { return [T.hi, T.mid, T.lo]; }
 
   function logroCard(ctx, a, x, y, w, h) {
     var L = TD.Logros, T = L.TIERS[a.tier], on = L.has(a.id), p = L.progress(a);
-    var s = TD.clamp(h / 86, 0.98, 1.3), x0 = x + 28 + 50 * s, tw = w - (x0 - x) - 14, ty = y + h / 2 - 21, sy = ty + 54, g;
-    D.rr(ctx, x, y, w, h, 8);
-    if (on) {
-      g = ctx.createLinearGradient(0, y, 0, y + h);
-      g.addColorStop(0, '#fbf1cf'); g.addColorStop(1, '#ecd9a4');
-      ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = T.lo; ctx.lineWidth = 2; ctx.stroke();
-    } else {
-      ctx.fillStyle = 'rgba(107,82,54,0.10)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(107,82,54,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
-    }
-    L.medal(ctx, x + 14 + 25 * s, y + h / 2 + 13 * s, s, a.tier, a.icon, on);
-    fit(ctx, a.name, x0, ty, tw, 17, on ? D.INK : '#5d4a32', 'left', true);
+    var s = TD.clamp(h / 92, 0.92, 1.3), x0 = x + 28 + 50 * s, tw = w - (x0 - x) - 16, ty = y + h / 2 - 23, sy = ty + 52;
+    if (on) K.panel(ctx, x, y, w, h - 3, { frame: metal(T), f: 4 });
+    else K.ghost(ctx, x, y, w, h - 3);
+    L.medal(ctx, x + 14 + 25 * s, y + h / 2 + 13 * s - 1, s, a.tier, a.icon, on);
+    fit(ctx, a.name, x0, ty, tw, 17, on ? D.INK : D.INK2, 'left', true);
     D.wrap(ctx, a.desc, x0, ty + 18, tw, 15, 12.5, D.INK2, 'left');
     if (on) {
-      D.star(ctx, x0 + 6, sy - 4, 6, true);
-      D.text(ctx, 'Obtenida', x0 + 17, sy, 12.5, D.GREEN, 'left', true);
-      if (UI.logNew[a.id]) D.text(ctx, '¡Nueva!', x0 + tw, sy, 12.5, D.PUNZO, 'right', true);
+      K.star(ctx, x0 + 7, sy - 4, 6.5, true);
+      D.text(ctx, 'Obtenida', x0 + 19, sy, 12.5, K.T.verde[1], 'left', true);
+      if (UI.logNew[a.id]) {
+        K.chip(ctx, x0 + tw - 58, sy - 13, 58, 17, K.T.punzo);
+        K.label(ctx, '¡Nueva!', x0 + tw - 29, sy - 0.5, 52, 11.5, D.BLANCO, 'center', true);
+      }
     } else if (p) {
       var bw = tw - 88;
-      ctx.fillStyle = 'rgba(59,42,26,0.22)'; D.rr(ctx, x0, sy - 8, bw, 7, 3.5); ctx.fill();
-      if (p[0] > 0) { ctx.fillStyle = T.mid; D.rr(ctx, x0, sy - 8, Math.max(7, bw * p[0] / p[1]), 7, 3.5); ctx.fill(); }
-      ctx.strokeStyle = 'rgba(59,42,26,0.6)'; ctx.lineWidth = 1; D.rr(ctx, x0, sy - 8, bw, 7, 3.5); ctx.stroke();
+      K.bar(ctx, x0, sy - 9, bw, 9, p[0] / p[1], T.mid, K.T.parch[2]);   // carril claro: en el libro hay muchas en cero
       D.text(ctx, L.fmt(p[0]) + ' / ' + L.fmt(p[1]), x0 + tw, sy, 12.5, D.INK2, 'right', true);
     } else {
-      D.text(ctx, 'Pendiente', x0, sy, 12.5, '#8b7a5c', 'left', false, true);
+      D.text(ctx, 'Pendiente', x0, sy, 12.5, D.INK2, 'left', false, true);
     }
   }
 
@@ -855,9 +842,9 @@
 
   function drawLogros(ctx) {
     var L = TD.Logros, tab = UI.logTab, T = L.TIERS[tab], all = L.total(), n, items = [], per = 12;
-    D.parchment(ctx);
+    K.backdrop(ctx, W, H);
     UI.button(ctx, 40, 34, 120, 38, '← Volver', function () { UI.go(UI.logBack); }, { size: 16 });
-    D.text(ctx, 'Condecoraciones', 180, 66, 34, D.INK, 'left', true);
+    K.title(ctx, 'Condecoraciones', 396, 53, 30);
     // una pestaña por metal: bronce (fáciles), plata (normales) y oro (difíciles)
     L.TIERS.forEach(function (tr, k) {
       var c = L.count(k), x = 632 + k * 206;
@@ -867,15 +854,15 @@
       if (c.fresh) badge(ctx, x + 192, 38, c.fresh);
     });
 
-    D.panel(ctx, 40, 92, 1200, 598);
+    K.panel(ctx, 40, 92, 1200, 598);
     D.text(ctx, 'Medallas ' + T.of + ': las ' + T.kind, 60, 120, 16, D.INK, 'left', true);
     D.text(ctx, 'Foja de servicios: ' + all.got + ' de ' + all.total + ' condecoraciones', 1220, 120, 14, D.INK2, 'right', false, true);
     for (n = 0; n < L.list.length; n++) if (L.list[n].tier === tab) items.push(L.list[n]);
     var pp = logPaging(items, per), pg = pp.pg;
     if (pp.pages > 1) {
-      UI.button(ctx, 560, 98, 44, 30, '‹', pg > 0 ? function () { UI.logPage = pg - 1; } : null, { size: 22, disabled: pg <= 0 });
+      UI.button(ctx, 560, 100, 44, 28, '‹', pg > 0 ? function () { UI.logPage = pg - 1; } : null, { size: 22, disabled: pg <= 0 });
       D.text(ctx, 'Página ' + (pg + 1) + ' de ' + pp.pages, 668, 120, 15, D.INK, 'center', true);
-      UI.button(ctx, 732, 98, 44, 30, '›', pg < pp.pages - 1 ? function () { UI.logPage = pg + 1; } : null, { size: 22, disabled: pg >= pp.pages - 1 });
+      UI.button(ctx, 732, 100, 44, 28, '›', pg < pp.pages - 1 ? function () { UI.logPage = pg + 1; } : null, { size: 22, disabled: pg >= pp.pages - 1 });
     }
     var rows = Math.ceil(Math.min(per, items.length) / 3), gap = 8, y0 = 132, ch = Math.min(124, (546 - (rows - 1) * gap) / rows), cw = 382;
     items.slice(pg * per, pg * per + per).forEach(function (a, i) {
@@ -908,13 +895,15 @@
     }
     ctx.save();
     ctx.globalAlpha = TD.clamp((L.TOAST - c.t) / 0.4, 0, 1);
-    ctx.fillStyle = 'rgba(30,20,10,0.35)'; D.rr(ctx, x + 3, y + 4, w, h, 10); ctx.fill();
-    ctx.fillStyle = 'rgba(46,32,18,0.96)'; D.rr(ctx, x, y, w, h, 10); ctx.fill();
-    ctx.strokeStyle = T.mid; ctx.lineWidth = 2.2; ctx.stroke();
-    L.medal(ctx, x + 38, y + h / 2 + 11, 0.9 + 0.12 * Math.sin(Math.min(1, c.t / 0.45) * Math.PI), a.tier, a.icon, true);
-    D.text(ctx, 'CONDECORACIÓN ' + T.of.toUpperCase(), x + 76, y + 24, 12, T.mid, 'left', true);
-    fit(ctx, a.name, x + 76, y + 46, w - 90, 20, D.PARCH, 'left', true);
-    fit(ctx, a.desc, x + 76, y + 63, w - 90, 12.5, 'rgba(234,217,173,0.8)', 'left', false, true);
+    // pliego de pergamino con el marco del metal de la medalla
+    K.panel(ctx, x, y, w, h, { frame: metal(T), f: 5 });
+    L.medal(ctx, x + 40, y + h / 2 + 11, 0.84 + 0.1 * Math.sin(Math.min(1, c.t / 0.45) * Math.PI), a.tier, a.icon, true);
+    var rotulo = 'CONDECORACIÓN ' + T.of.toUpperCase();
+    D.font(ctx, 10.5, true);
+    K.chip(ctx, x + 74, y + 10, ctx.measureText(rotulo).width + 16, 17, metal(T));
+    D.text(ctx, rotulo, x + 82, y + 22.5, 10.5, D.INK, 'left', true);
+    fit(ctx, a.name, x + 76, y + 47, w - 90, 19, D.INK, 'left', true);
+    fit(ctx, a.desc, x + 76, y + 64, w - 90, 12.5, D.INK2, 'left', false, true);
     ctx.restore();
     if (clip) ctx.restore();
   }
@@ -1917,7 +1906,7 @@
   // tanto W pasa a ser el ancho «virtual» que le corresponde a esa escala.
   function inFrame(ctx, body, m, top, bot) {
     var fi = frameInset(), s = (H - 2 * fi.y) / (bot - top), realW = W;
-    if (body === drawLogrosCBody) D.parchment(ctx); else K.backdrop(ctx, W, H);
+    K.backdrop(ctx, W, H);
     W = (realW - 2 * fi.x) / s + 2 * m;
     push(ctx, s, fi.x - m * s, fi.y - top * s);
     try { body(ctx); } finally { pop(ctx); W = realW; }
@@ -2017,7 +2006,7 @@
   function drawLogrosCBody(ctx) {
     var L = TD.Logros, tab = UI.logTab, T = L.TIERS[tab], all = L.total(), n, items = [], per = 8;
     UI.button(ctx, 10, 7, 108, 38, '← Volver', function () { UI.go(UI.logBack); }, { size: 15 });
-    if (W >= 1000) D.text(ctx, 'Condecoraciones', 132, 35, 24, D.INK, 'left', true);
+    if (W >= 900) K.title(ctx, 'Condecoraciones', (118 + W - 520) / 2, 26, 20, K.T.azul, W - 700);
     L.TIERS.forEach(function (tr, k) {
       var c = L.count(k), x = W - 10 - (3 - k) * 172 + 6;
       UI.button(ctx, x, 7, 166, 38, '', function () { UI.logTab = k; UI.logPage = 0; }, { active: tab === k });
@@ -2028,7 +2017,7 @@
 
     for (n = 0; n < L.list.length; n++) if (L.list[n].tier === tab) items.push(L.list[n]);
     var pp = logPaging(items, per), pages = pp.pages, pg = pp.pg;
-    D.panel(ctx, 10, 52, W - 20, 420);
+    K.panel(ctx, 10, 52, W - 20, 420);
     fit(ctx, 'Medallas ' + T.of + ': las ' + T.kind + ' · ' + all.got + ' de ' + all.total + ' en total', 26, 80, W - 250, 15, D.INK, 'left', true);
     // paginador
     UI.button(ctx, W - 196, 60, 48, 32, '‹', pg > 0 ? function () { UI.logPage = pg - 1; } : null, { size: 24, disabled: pg <= 0 });

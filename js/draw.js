@@ -96,39 +96,6 @@
     ctx.fill();
   };
 
-  /* ---------------- Widgets de pergamino ---------------- */
-  D.panel = function (ctx, x, y, w, h, alpha) {
-    ctx.save();
-    if (alpha != null) ctx.globalAlpha = alpha;
-    var g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, '#f0e2bb');
-    g.addColorStop(1, '#dcc793');
-    ctx.fillStyle = 'rgba(30,20,10,0.35)';
-    D.rr(ctx, x + 3, y + 4, w, h, 10); ctx.fill();
-    ctx.fillStyle = g;
-    D.rr(ctx, x, y, w, h, 10); ctx.fill();
-    ctx.strokeStyle = D.INK; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.strokeStyle = 'rgba(107,82,54,0.55)'; ctx.lineWidth = 1;
-    D.rr(ctx, x + 5, y + 5, w - 10, h - 10, 7); ctx.stroke();
-    ctx.restore();
-  };
-
-  D.button = function (ctx, x, y, w, h, hov, o) {
-    o = o || {};
-    var g = ctx.createLinearGradient(0, y, 0, y + h);
-    if (o.disabled) { g.addColorStop(0, '#cfc3a4'); g.addColorStop(1, '#bdb08e'); }
-    else if (o.danger) { g.addColorStop(0, hov ? '#e9b7a0' : '#e0a890'); g.addColorStop(1, hov ? '#d79478' : '#c98568'); }
-    else if (o.primary) { g.addColorStop(0, hov ? '#b9d8f2' : '#a5cbea'); g.addColorStop(1, hov ? '#8dbde4' : '#74acdf'); }
-    else { g.addColorStop(0, hov ? '#fbf0cf' : '#f0e2bb'); g.addColorStop(1, hov ? '#e6d29f' : '#d6bf88'); }
-    ctx.fillStyle = 'rgba(30,20,10,0.3)';
-    D.rr(ctx, x + 2, y + 3, w, h, 8); ctx.fill();
-    ctx.fillStyle = g;
-    D.rr(ctx, x, y, w, h, 8); ctx.fill();
-    ctx.lineWidth = o.active ? 3.5 : 2;
-    ctx.strokeStyle = o.active ? '#2f6ea8' : (o.disabled ? '#8b7a5c' : D.INK);
-    ctx.stroke();
-  };
-
   D.star = function (ctx, x, y, r, filled) {
     var i;
     ctx.beginPath();
