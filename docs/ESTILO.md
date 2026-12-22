@@ -71,7 +71,6 @@ Se aplican al rehacer cada personaje. Son solo visuales.
 | Francés con `kepi` | shako |
 | Cirujano con `cross` (cruz roja) | delantal y maletín, sin cruz |
 | Coraza en pesados, veterano y guardia | correajes cruzados y más volumen (`armor` no cambia) |
-| Bandera celeste con sol en 1845 | azul oscuro y blanca, sol rojo, gorros frigios |
 | Morrión de granadero en el Acto I | Patricios: casaca azul, vivos rojos, copa alta con penacho |
 | Celeste y blanco en el Acto I (banderines, escudo, tiradores) | azul, rojo y blanco |
 | Bandera británica sin aspa roja | sumar el aspa roja |
@@ -259,10 +258,10 @@ sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa,
 
 ### Escenarios de batalla
 
-El terreno de cada batalla se compone a mano en `js/escenario.js` (el motor, las piezas y el Acto I)
-y `js/escenario-acto2.js` (Acto II), con el `escena` del nivel en
-`js/levels.js`. Cuenta **dónde** se pelea: geografía, hitos y ambiente. Los niveles sin `escena`
-(Acto III y Resistencia) siguen en `D.background` (`js/art.js`).
+El terreno de cada batalla se compone a mano en `js/escenario.js` (el motor, las piezas y el Acto I),
+`js/escenario-acto2.js` y `js/escenario-acto3.js`, con el `escena` del nivel en
+`js/levels.js`. Cuenta **dónde** se pelea: geografía, hitos y ambiente. La Resistencia, sin `escena`, sigue en
+`D.background` (`js/art.js`).
 
 ```
  suelo y aguadas ─► descampado de cada solar ─► camino enemigo ─► edificios, apagados ─► lo vivo
@@ -279,6 +278,10 @@ y `js/escenario-acto2.js` (Acto II), con el `escena` del nivel en
 | El Cruce de los Andes | `andes` | cordillera y Aconcagua, campamento con mulas y cañón en zorra, casucha, arroyo, neveros | cóndores, mulas, arroyo, humo |
 | Chacabuco | `chacabuco` | lomas de la cuesta, espinos y quiscos, las casas de Chacabuco | caranchos, bandera, humo |
 | Maipú | `maipu` | cordillera, Cerrillos, chacras, acequia, álamos, viña, Lo Espejo | caballos, caranchos, agua, bandera, humo |
+| Las cadenas del Paraná | `cadenas` | tres cadenas sobre barcazas, campamento, ombú, parapetos en la barranca, isla de enfrente | agua, gaviotas, caranchos, bandera, humo |
+| El desembarco | `desembarco` | bajada con playa y botes, puesto de Mansilla, caballería criolla | banderas, agua, humo |
+| Las baterías de la barranca | `baterias` | horno de bala roja, carretas de munición, pirámides de balas, baterías rotuladas | fuego del horno, humo, agua |
+| La flota anglo-francesa | `flota` | la tarde del cañoneo: cráteres, tocones, cureñas rotas, fuegos, las cadenas | fuegos, humo, banderas, agua |
 
 Cada nivel del Acto I suma además su temática (`clima`, en `js/clima.js`):
 
@@ -304,12 +307,15 @@ Reglas:
   (`huerto`), nunca sobre una fachada.
 - En las azoteas, **nada de rojo**: se confundiría con un casaca roja.
 - En los niveles con escena el solar es un cerco de piedras (`solar`, en `js/art.js`) con banderín
-  azul y rojo en el Acto I, celeste y blanco en el Acto II.
+  azul y rojo en el Acto I, celeste y blanco en el Acto II, azul oscuro y blanco en el III.
+- En el río, los barcos son del enemigo: el fondo no lleva nada que parezca un barco navegando
+  (solo botes varados). La barranca (y 394–415) y la orilla del agua no se mueven: de ahí sale la
+  lógica (`CLIFF_Y`, `WATER_Y`), y las cadenas van en `chainX`.
 - Los paños de cultivo quedan limpios: ni árboles sueltos ni banderas encima (solo su propio
   cultivo, como la viña).
 - Un arroyo que viene del horizonte arranca en punta y se ensancha (`nace`, en `arroyo`).
 - Las montañas van en el borde de arriba, fuera del área de juego, con su piedemonte (`pie`) para
-  que no queden como calcomanías.
+  que no queden como calcomanías. En el río, ahí va la arboleda (`monteLejano`).
 - Carteles de pergamino como los del mapa de campaña, pocos y lejos de los solares.
 
 ---
@@ -716,7 +722,7 @@ mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul).
 |---|---|---|
 | `art-src/<personaje>.svg` | dibujo de las piezas y pivotes | a mano |
 | `js/rig-chars.js` | arma, agarre y puntos clave de las poses | a mano |
-| `js/escenario.js`, `js/escenario-acto2.js` | el terreno ilustrado de cada batalla | a mano |
+| `js/escenario.js`, `js/escenario-acto2.js`, `js/escenario-acto3.js` | el terreno ilustrado de cada batalla | a mano |
 | `js/rig.js` | caminata, golpe, gestos y orden de dibujo, comunes a todos | solo para cambiar todos |
 | `js/rig-data.js`, `img/*.png` | recortes, pivotes y hojas | no, se generan |
 

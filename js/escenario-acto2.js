@@ -588,6 +588,10 @@
     return { calle: { borde: '#8c7046', relleno: '#d2b47c', piedra: 200 }, claro: '#c9a36b' };
   }
 
+  // piezas que también usa el Acto III
+  K.copa = copa; K.roca = roca; K.caballo = caballo; K.carancho = carancho; K.carpa = carpa; K.lancha = lancha;
+  K.sembrar = sembrar; K.hierbas = hierbas;
+
   var e = TD.Escenario.escenas;
   e.tucuman = tucuman; e.sanlorenzo = sanlorenzo; e.andes = andes; e.chacabuco = chacabuco; e.maipu = maipu;
 })();

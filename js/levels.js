@@ -255,7 +255,7 @@
 
     /* =================== ACTO III =================== */
     {
-      act: 2, name: 'Las cadenas del Paraná', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'Las cadenas del Paraná', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'cadenas',
       gold: 450, lives: 20, hpMul: 1.55, chainX: 430, mapPos: [606, 462],
       slots: [[190, 370], [360, 372], [540, 370], [730, 372], [910, 370], [1090, 372]],
       paths: [
@@ -284,7 +284,7 @@
       ]
     },
     {
-      act: 2, name: 'El desembarco', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'El desembarco', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'desembarco',
       gold: 480, lives: 20, hpMul: 1.6, mapPos: [662, 500],
       slots: [[150, 372], [460, 372], [650, 370], [840, 372], [1040, 370]],
       paths: [
@@ -314,7 +314,7 @@
       ]
     },
     {
-      act: 2, name: 'Las baterías de la barranca', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'Las baterías de la barranca', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'baterias',
       gold: 520, lives: 20, hpMul: 1.35, mapPos: [648, 430],
       slots: [[170, 372], [350, 370], [530, 372], [710, 370], [890, 372], [1080, 370]],
       paths: [
@@ -344,7 +344,7 @@
       ]
     },
     {
-      act: 2, name: 'La flota anglo-francesa', year: '1845', place: 'Vuelta de Obligado', theme: 'rio',
+      act: 2, name: 'La flota anglo-francesa', year: '1845', place: 'Vuelta de Obligado', theme: 'rio', escena: 'flota',
       gold: 600, lives: 20, hpMul: 1.32, chainX: 760, mapPos: [584, 410],
       slots: [[150, 372], [330, 370], [500, 372], [760, 370], [930, 372], [1100, 370]],
       paths: [
@@ -400,9 +400,11 @@
   };
 
   /* Bandera de cada época: 'es' (1806-07, bandera española), 'cb' (celeste y blanca
-   * sin sol, 1812-1817) y 'arg' (con Sol de Mayo, incorporado en 1818). */
+   * sin sol, 1812-1817), 'arg' (con Sol de Mayo, incorporado en 1818) y 'fed' (la de la
+   * Confederación en 1845: azul oscuro y blanca, sol rojo y gorros frigios). */
   TD.flagFor = function (lvl) {
     if (lvl.act === 0) return 'es';
+    if (lvl.act === 2) return 'fed';
     return parseInt(lvl.year, 10) < 1818 ? 'cb' : 'arg';
   };
 

@@ -21,6 +21,7 @@
   D.CELESTE = '#74acdf';
   D.BLANCO = '#f6f2e4';
   D.PUNZO = '#b3142a';
+  D.AZUL_FED = '#1f3a6e';
   D.SCARLET = '#cf2b2b';
   D.FRBLUE = '#2b4a9a';
   D.GOLD = '#e0ae32';
@@ -155,7 +156,7 @@
   // Bandera patria de la batalla en curso (la fija el Game al empezar; ver TD.flagFor).
   D.natFlag = function () { return window.TD.curFlag || 'arg'; };
 
-  // Banderas: 'arg' (con sol), 'cb' (celeste y blanca sin sol), 'uk', 'fr', 'es', 'punzo'.
+  // Banderas: 'arg' (con sol), 'cb' (celeste y blanca sin sol), 'fed' (1845), 'uk', 'fr', 'es', 'punzo'.
   // (x, y) = esquina superior del paño junto al asta.
   D.flag = function (ctx, x, y, w, h, kind, t, dir) {
     dir = dir < 0 ? -1 : 1;
@@ -177,6 +178,14 @@
       if (kind === 'arg') {   // el Sol de Mayo se incorporó en 1818
         ctx.fillStyle = D.GOLD; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5 + wave * 0.5, h * 0.12, 0, TAU); ctx.fill();
       }
+    } else if (kind === 'fed') {       // Confederación: azul oscuro y blanca, sol rojo y cuatro gorros frigios
+      band(0, h / 3, D.AZUL_FED); band(h / 3, 2 * h / 3, D.BLANCO); band(2 * h / 3, h, D.AZUL_FED);
+      ctx.fillStyle = D.PUNZO; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5 + wave * 0.5, h * 0.14, 0, TAU); ctx.fill();
+      var g = Math.max(1, h * 0.11);
+      [[0.17, 0.17], [0.83, 0.17], [0.17, 0.83], [0.83, 0.83]].forEach(function (q) {
+        var gx = w * q[0], gy = h * q[1] + wave * (q[0] < 0.5 ? 0.5 : -0.2);
+        ctx.beginPath(); ctx.moveTo(gx - g, gy + g * 0.8); ctx.quadraticCurveTo(gx - g * 0.6, gy - g * 1.2, gx + g, gy - g * 0.5); ctx.lineTo(gx + g * 0.7, gy + g * 0.8); ctx.closePath(); ctx.fill();
+      });
     } else if (kind === 'fr') {
       for (i = 0; i < 3; i++) {
         ctx.fillStyle = [D.FRBLUE, D.BLANCO, D.SCARLET][i];

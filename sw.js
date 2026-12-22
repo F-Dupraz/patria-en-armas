@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v23';
+var CACHE = 'patria-en-armas-v24';
 
 var ARCHIVOS = [
   './',
@@ -37,6 +37,7 @@ var ARCHIVOS = [
   'js/towers.js',
   'js/escenario.js',
   'js/escenario-acto2.js',
+  'js/escenario-acto3.js',
   'js/clima.js',
   'js/game.js',
   'js/ui.js',

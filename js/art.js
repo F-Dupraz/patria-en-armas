@@ -27,9 +27,9 @@
       ctx.beginPath(); ctx.moveTo(x, y - 21 * fk); ctx.lineTo(x + 13 * fk, y - 19 * fk + w); ctx.lineTo(x + 9 * fk, y - 15.5 * fk + w * 0.6);
       ctx.lineTo(x + 13 * fk, y - 12 * fk + w); ctx.lineTo(x, y - 10 * fk); ctx.closePath();
     }
-    // banderín de época: azul y rojo en el Acto I, celeste y blanco después
+    // banderín de época: azul y rojo en el Acto I, celeste y blanco en el II, azul oscuro y blanco en 1845
     var es = TD.curFlag === 'es';
-    pano(); paint(ctx, armed ? '#e0ae32' : (es ? '#1f3a6e' : '#74acdf'));
+    pano(); paint(ctx, armed ? '#e0ae32' : (es || TD.curFlag === 'fed' ? '#1f3a6e' : '#74acdf'));
     if (!armed) line(ctx, [x + 1, y - 15.5 * fk, x + 9 * fk, y - 15.5 * fk + w * 0.6], 3 * fk, es ? '#b3142a' : '#f6f2e4');
     pano(); ink(ctx, 1.1);
     ov(x, y - 21.6 * fk, 1.8 * fk, 1.8 * fk, '#e0ae32', 0.9);
