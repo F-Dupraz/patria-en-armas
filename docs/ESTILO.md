@@ -124,6 +124,7 @@ Si dos unidades se confunden, se cambia la forma (sombrero, arma, ancho), no sol
 | Patricio | sombrero de copa alta con penacho |
 | Granadero | morrión alto + sable curvo |
 | Tirador | shako + fusil largo |
+| Artillero | gorro de manga caído + herramienta en la mano |
 | Gaucho a pie | sombrero de ala + poncho triangular + boleadoras |
 | Gaucho montado | poncho al viento + lanza |
 | San Martín / Belgrano / Güemes | bicornio y sable corvo / banda celeste y bandera / poncho punzó, lanza, barba |
@@ -166,6 +167,9 @@ No se agregan colores sin sumarlos acá.
 | Paja (techo de mangrullo, andamio) | `#d6bc6c` | `#b89a4e` | `#8a7a3e` |
 | Bolsa de arena | `#e2d2a6` | `#cdb98a` | `#a08453` |
 | Adobe (rancho y tapera) | `#dcb47c` | `#c9a36b` | `#9c7b4c` |
+| Hierro de cañón y balas | `#6a6a70` | `#46464c` | `#2a2a30` |
+| Bronce de cañón | `#f0c08a` | `#b87a3d` | `#74461b` |
+| Fuego (llamas y bala roja) | `#fff2b0` | `#ff9b2f` | `#d4452a` |
 
 ### Terreno
 
@@ -316,7 +320,7 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 | Deshabilitada | transparencia y humo | dotación agachada, daños |
 | Venta | desaparece | **nuevo:** efecto que no ocupa el solar |
 
-Tiradores y Gauchos ya tienen todos estos estados; el Cuartel y la Artillería, todavía no.
+Tiradores, Gauchos y Artillería ya tienen todos estos estados; el Cuartel, todavía no.
 
 ### Cuartel (Patricios y Granaderos)
 
@@ -401,6 +405,41 @@ cada cuadro, la dotación, los paños, el fuego y el pajonal. La rama se lee por
   se dan vuelta a mirar; fuera de combate, agachados y con escombros; al venderla, vuelan tablas y
   sombreros.
 
+### Artillería criolla (batería)
+
+Torre por código (`towerArtilleria` en `js/art.js`): explanada a ras del suelo, cañón que gira en
+3/4 y la dotación al lado. Es la torre **baja y ancha**. La rama se lee por el **material**
+(piedra y bronce contra ladrillo, hierro negro y fuego) y el nivel por lo que se suma.
+
+```
+              I                        II                          III
+ Alcance   parapeto de piedra,    + almenas, segunda pila,      + garita con bandera, escudo
+ (baluarte) cañón de bronce         tercer artillero (bala)       de remate, filos y cureña de color
+ Fuego     ladrillo, bolsas,      + horno de bala roja,         + chimenea alta con llama, barril,
+ (horno)    brasero, balas rojas    tercer artillero (tenaza)     pendón, cureña punzó
+```
+
+La base es de tablas y gaviones, con cañón de hierro, balde y dos artilleros.
+
+| Artillero | I | II | III |
+|---|---|---|---|
+| Alcance (de soldado a oficial) | segundo correaje, chapa y bigote | bicornio y puños de oro | penacho, galón, charreteras y faja de oro |
+| Fuego (hombre de horno) | delantal de cuero y mangas arremangadas | pañuelo punzó, guanteletes y tizne | capucha de cuero con penacho de llama, barba y esclavina |
+
+- El rig es `artillero` (en el Acto I, `artilleroRojo`: vivos y pompón rojos). Los puestos son
+  looks del mismo dibujo: botafuego (el que apunta), `Atacador`, `Bala` y `Tenaza`. La elección
+  está en `TD.artilleryLook` (`js/data.js`).
+- **El cañón** se dibuja por código (`cannon`): las ruedas y la cureña siguen la puntería y la luz
+  queda arriba aunque se espeje. La boca cae en `muzzle()` (24 u desde el pivote): no se cambia
+  uno sin el otro.
+- **La dotación** cambia de lado según adónde apunta. Al recargar, el del atacador se corre hacia
+  afuera, caminando, y baquetea. Baquetear existe **solo de perfil**: siempre está de costado
+  respecto del cañón.
+- Los galones de nivel van más arriba que en las otras torres, porque la explanada es baja.
+- El banderín de la rama Fuego es punzó liso: con franja de oro se lee como bandera española.
+- Estados solo visuales: `buildT`, `castT` (metralla), `cheerT`; sin blancos, miran el campo;
+  fuera de combate, agachados, rueda caída y caño vencido; al venderla, `desarme`.
+
 ---
 
 ## 5. Técnica
@@ -463,7 +502,7 @@ root (pies)
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados),
-  Tiradores y Gauchos (a pie y montados).
+  Tiradores, Gauchos (a pie y montados) y Artilleros.
 
 ### Lámina de referencia: San Martín
 
@@ -512,6 +551,14 @@ y recarga, solo aparecen en rigs con `gun`.
 
 ![Gauchos montados: vistas y animaciones](img/gaucho-montado.png)
 
+### Lámina de referencia: Artilleros
+
+`tools/preview.html?rig=artillero&zoom=1.5&t=0.82`. Las mejoras son los looks `artillero-alcance1` …
+`artillero-fuego3`; los demás puestos, `artilleroAtacador`, `artilleroBala` y `artilleroTenaza`
+(y todos con `Rojo`). La columna «baquetear» solo aparece en rigs con `ram`.
+
+![Artilleros: vistas y animaciones](img/artillero.png)
+
 ### Qué va en cada archivo
 
 | Archivo | Contiene | ¿Se edita? |
@@ -536,6 +583,7 @@ Los largos de brazos y piernas salen de la distancia entre pivotes del perfil.
 | Cara | `cara`, `ojos`, `boca`, `boca-grito`, `ojos-cerrados`, `ojos-dolor`, `ojos-mareo` | perfil y frente |
 | Arma | la que diga `weapon.piece` | perfil (sirve para las 3) |
 | Ojos al apuntar | `ojos-apunta` (solo rigs con `gun`) | perfil y frente |
+| Herramientas | `side-botafuego`, `side-atacador`, `side-bala`, `side-tenaza` (artillero) | perfil (sirve para las 3) |
 | Opcionales | `faldon`, `vaina`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
 | Mano libre | la que diga `off.piece` (el asta) | perfil (sirve para las 3) |
 
@@ -615,8 +663,10 @@ Una mejora no redibuja al soldado: apoya piezas encima.
 ```
 
 Claves de hoy: `g1`–`g3` (Guardia), `a1`–`a3` (Asalto), `p1`–`p3` (Precisión), `c1`–`c3`
-(Cadencia), `b1`–`b3` (Boleadoras) y `e1`–`e3` (Emboscada). Cada nivel suma sobre el anterior. Si una capa reemplaza algo (un penacho por otro),
-tiene que taparlo entero.
+(Cadencia), `b1`–`b3` (Boleadoras), `e1`–`e3` (Emboscada), `r1`–`r3` (Alcance) y `f1`–`f3`
+(Fuego). Cada nivel suma sobre el anterior. Si una capa reemplaza algo (un penacho por otro), tiene
+que taparlo entero. Cuando no puede taparlo (un pañuelo es más chico que el gorro de manga),
+`swap: { sombrero: ['f2'] }` hace que la capa **reemplace** a la base.
 
 ### Otros campos de `rig-chars.js`
 
@@ -624,6 +674,10 @@ tiene que taparlo entero.
 |---|---|
 | `sheet` | usa el dibujo de otro personaje (mismo SVG, distintas poses o caballo) |
 | `twoHand` | arma a dos manos: el brazo libre casi no se mece |
+| `overHand` | la mano libre se redibuja encima de lo que sostiene |
+| `swap` | piezas que una clave de `gear` reemplaza en vez de tapar |
+| `ram` | `{ x, y, push }`: baquetear. El `look` pasa `ram` (0–1, o -1) y `ramA` (ángulo) |
+| `weapon.trail: false` | lo que se empuña no es un arma: sin rayas de golpe |
 | `weapon.reach` | u desde el puño hasta la punta, para las rayas de estocada |
 | `weapon.bolas` | boleadoras: las dibuja `rig.js` (cuelgan, revolean con `wind` y `cast`, y salen con el golpe) |
 | `gun` | arma de fuego: activa apuntar, retroceso y recarga (ver abajo) |

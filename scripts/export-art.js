@@ -41,6 +41,12 @@ const PERSONAJES = {
     ppu: 3.36, de: 'gaucho',
     tinte: '.pa1{fill:#35569b}.pa2{fill:#1f3a6e}.pa3{fill:#152850}.vi1{fill:#e85a4f}.vi2{fill:#cf2b2b}.vi3{fill:#991c22}' +
       '.svi{stroke:#cf2b2b}'
+  },
+  artillero: { ppu: 3.36 },
+  // Acto I: vivos, borla y escarapela en rojo
+  artilleroRojo: {
+    ppu: 3.36, de: 'artillero',
+    tinte: '.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}.sviv{stroke:#cf2b2b}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}.spom{stroke:#cf2b2b}'
   }
 };
 const VISTAS = ['side', 'front', 'back'];

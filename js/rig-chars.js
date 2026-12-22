@@ -10,6 +10,8 @@
  *   horse  solo jinetes: stride (u por ciclo de galope), seat (altura de la montura, negativa)
  *          y rider (escala del jinete). weapon.flag = banderola, como `off`; sin trail, estocada
  *   sheet  opcional: usa las piezas de otro personaje
+ *   swap   opcional: { pieza: [mejoras] } que reemplazan la pieza base en vez de apoyarse encima
+ *   ram    opcional, baquetear: x, y (puño) y push (u de vaivén). weapon.trail: false = sin estela
  *   twoHand  la otra mano también agarra el arma (fusil): casi no se mece al caminar
  *   gun    arma de fuego que apunta (solo de perfil): x, y (culata al hombro, eje del giro), len
  *          (u del eje a la boca), grip y fore (u del eje a cada mano) y load (puño que sostiene el
@@ -221,5 +223,92 @@
     for (k in C[n]) a[k] = C[n][k];
     a.sheet = 'gauchoAzul';
     C[n + 'Azul'] = a;
+  });
+
+  /* Artilleros de la torre: un mismo dibujo y cuatro puestos, según la herramienta. `Rojo` es el
+   * del Acto I. El bicornio, el pañuelo y la capucha reemplazan al gorro. */
+  var SWAP = { sombrero: ['r2', 'f2'] };                              // f3 se apoya sobre el pañuelo
+  var PUESTOS = {
+    // botafuego: en `raise` lo levanta y en `hit` arrima la mecha al fogón del cañón
+    '': {
+      weapon: { piece: 'botafuego', trail: false },
+      keys: {
+        side: {
+          idle: [9.6, -15, -84, -1.5, -11], walk: [8, -15, -70, 6, -18], guard: [8, -18, -38, -3, -13],
+          raise: [1, -27, -62, -4, -14], hit: [9, -22, 6, -5, -14], follow: [5, -24, -40, -6, -17],
+          up: [4, -33, -82, -5, -27], point: [10, -23, -12, -4, -14], cheerB: [-7, -28], limp: [5, -12, 30, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11, -15, -88, 8, -10.6], walk: [11, -15.5, -90, 8, -11], guard: [11, -18, -70, 8, -11],
+          raise: [10, -28, -88, 8, -12], hit: [9, -18, 60, 8, -12], follow: [11, -22, -60, 9, -13],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 8, -12], cheerB: [10, -30], limp: [8, -10, 46, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
+    Atacador: {
+      weapon: { piece: 'atacador', trail: false },
+      ram: { x: 6, y: -20, push: 3.6 },
+      keys: {
+        side: {
+          idle: [9.6, -16, -90, -1.5, -11], walk: [8, -16, -76, 6, -18], guard: [8, -18, -40, 1, -17],
+          raise: [6, -20, -55, 0, -18], hit: [6, -20, -55, 0, -18], follow: [6, -20, -62, 0, -17],
+          up: [3, -33, -86, -5, -27], point: [10, -23, -14, 2, -18], cheerB: [-7, -28], limp: [5, -12, 40, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11, -16, -90, 8, -10.6], walk: [11, -16.5, -92, 8, -11], guard: [11, -18, -76, 2, -17],
+          raise: [11, -20, -80, 2, -18], hit: [11, -20, -80, 2, -18], follow: [11, -19, -84, 2, -18],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 2, -20], cheerB: [10, -30], limp: [8, -10, 46, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
+    // bala abrazada contra la panza
+    Bala: {
+      weapon: { piece: 'bala', trail: false }, twoHand: true, overHand: true,
+      ram: { x: 8, y: -17, push: 2.2, level: true },
+      keys: {
+        side: {
+          idle: [8, -15.5, 90, 4.5, -13], walk: [8, -15.5, 90, 4.5, -13], guard: [8.5, -17, 90, 5, -14.5],
+          raise: [8.5, -18, 90, 5, -15.5], hit: [9, -18, 90, 5.5, -15.5], follow: [9, -17, 90, 5.5, -14.5],
+          up: [4, -33, 90, -1, -31], point: [10, -23, 90, 6, -20], cheerB: [-7, -28], limp: [6, -11, 90, -2, -10],
+          down: [-7, -28, 90, 10, -25]
+        },
+        front: {
+          idle: [3, -13.5, 90, 2.5, -12.5], walk: [3, -14, 90, 2.5, -13], guard: [3, -15, 90, 2.5, -14],
+          raise: [3, -16, 90, 2.5, -15], hit: [3, -16, 90, 2.5, -15], follow: [3, -15, 90, 2.5, -14],
+          up: [6, -33, 90, 4, -31], point: [8, -24, 90, 2, -20], cheerB: [10, -30], limp: [6, -10, 90, 5, -10],
+          down: [14, -28, 90, 14, -27]
+        }
+      }
+    },
+    // tenaza con la bala al rojo, lejos del cuerpo
+    Tenaza: {
+      weapon: { piece: 'tenaza', trail: false },
+      ram: { x: 8, y: -18, push: 2.4, level: true, down: 0.5 },
+      keys: {
+        side: {
+          idle: [10, -18, 40, -1.5, -11], walk: [10, -18, 40, 6, -18], guard: [10, -19, 30, 3, -15],
+          raise: [8, -21, 10, 2, -16], hit: [11, -18, 40, 3, -15], follow: [10, -19, 35, 3, -15],
+          up: [4, -33, -82, -5, -27], point: [11, -23, -8, 2, -18], cheerB: [-7, -28], limp: [5, -12, 70, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11, -17, 82, 8, -10.6], walk: [11, -17.5, 82, 8, -11], guard: [11, -19, 70, 8, -11],
+          raise: [11, -22, 50, 8, -12], hit: [11, -18, 80, 8, -12], follow: [11, -19, 76, 8, -12],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 8, -12], cheerB: [10, -30], limp: [8, -10, 80, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    }
+  };
+  Object.keys(PUESTOS).forEach(function (rol) {
+    ['', 'Rojo'].forEach(function (acto) {
+      var c = { sheet: 'artillero' + acto, swap: SWAP, grip: 2.2 }, k;
+      for (k in PUESTOS[rol]) c[k] = PUESTOS[rol][k];
+      window.TD.RIG_CHARS['artillero' + rol + acto] = c;
+    });
   });
 })();

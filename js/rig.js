@@ -12,6 +12,7 @@
  * Los que tienen arma de fuego (CH.gun) además usan:
  *   aimUp 0→1 fusil al hombro · aimA elevación en rad (+ hacia abajo) · kick 1→0 retroceso
  *   antic 0→1 justo antes de tirar · reload fase 0→1 de la baqueta (<0 = no)
+ * Los que baquetean o alcanzan la bala (CH.ram): ram fase 0→1 (<0 = no) · ramA elevación en rad
  * Todo es visual: nada de acá toca tiempos, daño ni posiciones.
  * Los jinetes (CH.horse en rig-chars.js) suman las piezas h-* del caballo y `fallT`, los
  * segundos desde que cayeron. CH.sheet permite usar la hoja de otro personaje (el granadero
@@ -82,9 +83,15 @@
     ctx.translate(x, y);
     if (ang) ctx.rotate(ang);
     if (sx != null) ctx.scale(sx, sy == null ? 1 : sy);
-    if (p) blit(p);
+    if (p && !swapped(k)) blit(p);
     for (i = 0; GEAR && i < GEAR.length; i++) if (VW[k + '_' + GEAR[i]]) blit(VW[k + '_' + GEAR[i]]);
     ctx.restore();
+  }
+  // ¿Alguna mejora puesta reemplaza esta pieza en vez de ir encima?
+  function swapped(k) {
+    var l = CH.swap && CH.swap[k], i;
+    for (i = 0; l && GEAR && i < l.length; i++) if (GEAR.indexOf(l[i]) >= 0) return true;
+    return false;
   }
   // Pieza en su lugar de reposo (con giro opcional)
   function rest(k, ang, dx, dy) { var p = pieceDef(k); if (p) piece(k, p[6] + (dx || 0), p[7] + (dy || 0), ang || 0); }
@@ -140,7 +147,7 @@
    * Puño del sable (fx,fy), dirección de la hoja (fa, grados: 0 adelante, -90 arriba) y puño
    * libre (bx,by). Se escribe para el lado del arma = +x; la vista de frente la espeja. */
   var P = { fx: 0, fy: 0, fa: 0, bx: 0, by: 0, ba: -90, lean: 0, dx: 0, dy: 0, head: 0, step: 0, trail: 0, eyes: '', shout: false, crouch: 0,
-    rod: false, free: false, gx: 0, gy: 0, ga: 0, mx: 0, my: 0, aiming: 0 };       // baqueta y fusil suelto (recarga)
+    rod: false, free: false, gx: 0, gy: 0, ga: 0, mx: 0, my: 0, aiming: 0, both: false };       // baqueta, fusil suelto y dos manos
   function mix(k, fx, fy, fa, bx, by, ba) {
     if (k <= 0) return;
     P.ba = lerp(P.ba, ba == null ? -90 : ba, k);
@@ -182,7 +189,8 @@
     K = side ? CH.keys.side : CH.keys.front;
     P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2; P.ba = K.idle[5] == null ? -90 : K.idle[5];
     P.lean = 0; P.dx = 0; P.dy = br * 0.22 * idle; P.head = 0; P.step = 0; P.trail = 0; P.eyes = ''; P.shout = false; P.crouch = 0;
-    P.rod = false; P.free = false; P.aiming = 0;
+    P.rod = false; P.free = false; P.aiming = 0; P.both = false;
+    if (CH.ram && o.ram >= 0) idle = 0;
     if (CH.gun && (o.aimUp > 0 || o.reload >= 0)) idle = 0;
 
     // caminar: el brazo libre va con la pierna contraria
@@ -221,6 +229,13 @@
       P.trail = 1 - q / 0.2; P.shout = q < 0.35;
     }
     if (CH.gun && !o.down) gun(o, side);
+    // a dos manos sobre la herramienta del cañón: va y viene (solo de perfil)
+    if (CH.ram && side && !o.down && o.ram >= 0) {
+      var R2 = CH.ram, ra = (R2.level ? (R2.down || 0) : (o.ramA || 0)), va = Math.sin(o.ram * TAU), rc = Math.cos(ra), rs = Math.sin(ra);
+      P.fx = R2.x + rc * va * R2.push; P.fy = R2.y + rs * va * R2.push; if (!R2.level) P.fa = ra / DEG;
+      P.bx = P.fx - rc * 5.5; P.by = P.fy - rs * 5.5 + (R2.level ? 3 : 0);
+      P.lean += 0.1 + va * 0.09; P.dx += va * 1.2; P.dy = 0; P.both = true;
+    }
     // festejo: dos saltitos con el sable en alto
     if (m.cheer > 0) {
       q = o.cheer >= 0 ? o.cheer : 1;
@@ -336,6 +351,7 @@
     if (k <= 0 || CH.weapon.bolas) return;
     if (k > 1) k = 1;
     var a1 = dir * DEG, c1 = Math.cos(a1), s1 = Math.sin(a1);
+    if (CH.weapon.trail === false) return;                  // herramientas: no dejan estela
     if (!CH.weapon.trail) {          // arma de punta: rayas de estocada en vez de medialuna
       ctx.save(); ctx.globalAlpha *= 0.65 * k; ctx.strokeStyle = '#f6f2e4'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
       for (var i = -1; i <= 1; i++) {
@@ -405,7 +421,7 @@
     if (P.rod) ramrod(P.bx, P.by);
     armAt('a', P.fx, P.fy);
     // la mano izquierda (en el caño o en la baqueta) va por delante del fusil
-    if (P.rod || P.aiming > 0.5) hand('b', P.bx, P.by, 1);
+    if (P.rod || P.aiming > 0.5 || P.both || CH.overHand) hand('b', P.bx, P.by, 1);
     rest('charretera', P.fy < -24 ? -0.3 : 0);
     ctx.restore();
   }
@@ -688,16 +704,17 @@
     QO.cast = o.cast >= 0 ? step(o.cast, 10) : -1; QO.cheer = QM.cheer && o.cheer >= 0 ? step(o.cheer, 10) : -1;
     QO.aimUp = step(o.aimUp || 0, 4); QO.aimA = QO.aimUp ? step(o.aimA || 0, 20) : 0; QO.kick = up(o.kick || 0, 4);
     QO.antic = step(o.antic || 0, 2); QO.reload = o.reload >= 0 ? Math.floor((o.reload % 1) * 10) / 10 : -1;
-    var quieto = !(QM.walk || QM.ready || QM.cheer || QM.dizzy || QM.cast || QO.wind || QO.atk || QO.hurt || QO.aimUp || QO.reload >= 0);
+    QO.ram = o.ram >= 0 ? Math.floor((o.ram % 1) * 8) / 8 : -1; QO.ramA = QO.ram >= 0 ? step(o.ramA || 0, 4) : 0;   // pocos cuadros: menos caché
+    var quieto = !(QM.walk || QM.ready || QM.cheer || QM.dizzy || QM.cast || QO.wind || QO.atk || QO.hurt || QO.aimUp || QO.reload >= 0 || QO.ram >= 0);
     // el tiempo solo mueve la respiración (quieto) y el tambaleo (aturdido)
     per = QM.dizzy ? TAU / 5 : quieto ? 2.7 : 0;
     // con paño, el ciclo es el del flameo; al galope, una onda por zancada
     if (pano && quieto) { per = TAU / 4; pasos = 8; }
     QO.t = per ? Math.floor((t % per) / per * pasos) * per / pasos : pano ? QM.cyc * TAU / (4 + QM.walk * 5) : 0;
-    QO.blink = blinks(t); QO.look = quieto ? Math.round(glance(t)) : 0;
+    QO.blink = QO.ram < 0 && blinks(t); QO.look = quieto ? Math.round(glance(t)) : 0;
     QO.noHat = !!o.noHat; QO.down = false; QO.flag = o.flag || null;
     var key = [o.rig, gear ? gear.join('') : '', pano ? pano.colors[0] + pano.cloth[0] : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
-      QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload].join();
+      QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload, QO.ram, QO.ramA].join();
     var cv = CUADROS.get(key);
     if (cv) return cv;
     cv = document.createElement('canvas');

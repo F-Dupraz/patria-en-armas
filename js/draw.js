@@ -1191,7 +1191,7 @@
         }
         break;
       case 'desarme':
-        // tablas y dos sombreros que saltan y se desvanecen (sin azar: es el mismo siempre)
+        // tablas y, según la torre, sombreros o ruedas y balas, que saltan y se desvanecen (sin azar)
         ctx.globalAlpha = 1 - p * p;
         for (i = 0; i < 9; i++) {
           a = -2.75 + i * 0.3;
@@ -1200,10 +1200,18 @@
           ctx.translate(f.x + Math.cos(a) * r * p, f.y - 24 - (i % 4) * 9 + Math.sin(a) * r * p + 90 * p * p);
           ctx.rotate(a + p * (i % 2 ? 7 : -7));
           ctx.fillStyle = i % 4 === 0 ? '#2a1c12' : '#8a6238'; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.2;
-          if (i % 4 === 0 && f.gaucho) {                          // sombrero de ala
+          if (i % 4 === 0 && f.key === 'gauchos') {                          // sombrero de ala
             ctx.fillStyle = '#8a5a2b';
             ctx.beginPath(); ctx.ellipse(0, 2, 9, 2.8, 0, 0, TAU); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(-4.4, 1.6); ctx.quadraticCurveTo(-4.4, -5.6, 0, -5.6); ctx.quadraticCurveTo(4.4, -5.6, 4.4, 1.6); ctx.closePath();
+          }
+          else if (f.key === 'artilleria' && i % 4 === 0) {
+            if (i === 4) {                                      // una rueda
+              ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.lineWidth = 4.4; ctx.stroke(); ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 2.2; ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.moveTo(0, -8); ctx.lineTo(0, 8); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.6; ctx.stroke();
+              ctx.restore(); continue;
+            }
+            ctx.fillStyle = '#46464c'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU);
           }
           else if (i % 4 === 0) { ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(-5, -5); ctx.lineTo(5, -5); ctx.lineTo(4, 4); ctx.closePath(); }
           else { ctx.beginPath(); ctx.rect(-7, -1.8, 14, 3.6); }
