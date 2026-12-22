@@ -345,7 +345,7 @@
   // Aspecto de los soldados propios
   /* Tamaño de las figuras ilustradas EN EL MAPA (look.k). Solo afecta el dibujo: `s`, `h`, rangos y
    * demás quedan igual. Los menús y retratos no lo usan. Ver docs/ESTILO.md, sección 1. */
-  TD.ESCALA = { tropa: 0.8, heroe: 0.85 };
+  TD.ESCALA = { tropa: 0.8, heroe: 0.85, torre: 0.82 };   // torre: la dotación; tiene que coincidir con muzzle()
 
   TD.LOOKS = {
     granadero: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', trim: '#f6f2e4', plume: '#cf2b2b', weapon: 'sable' },
@@ -355,6 +355,20 @@
     tirador: { kind: 'inf', coat: '#74acdf', pants: '#f1ecdc', hat: 'shako', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'musket', aim: true },
     artillero: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', weapon: 'linstock' },
     gauchoPie: { kind: 'inf', coat: '#8a5a2b', pants: '#3a2a1a', hat: 'gaucho', hatc: '#2a1c12', weapon: 'bolas', poncho: '#9a6a3a' }
+  };
+
+  /* Dotación de la torre de Tiradores: casaca azul en el Acto I y celeste después. La rama y el
+   * nivel suman piezas encima, igual que en el cuartel. */
+  TD.riflemanLook = function (act, branch, level) {
+    var look = {}, k, pre = branch === 0 ? 'p' : 'c', i;
+    for (k in TD.LOOKS.tirador) if (Object.prototype.hasOwnProperty.call(TD.LOOKS.tirador, k)) look[k] = TD.LOOKS.tirador[k];
+    look.rig = act === 0 ? 'tiradorAzul' : 'tirador';
+    if (act === 0) { look.coat = '#1f3a6e'; look.plume = '#cf2b2b'; }
+    look.lote = true;
+    look.s = TD.ESCALA.torre;                                     // no camina: se achica con `s`
+    look.gear = [];
+    for (i = 1; branch >= 0 && i <= level; i++) look.gear.push(pre + i);
+    return look;
   };
 
   /* Soldado del cuartel: Patricios en el Acto I, Granaderos después. La rama y el nivel suman

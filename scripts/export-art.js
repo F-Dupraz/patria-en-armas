@@ -27,7 +27,14 @@ const PERSONAJES = {
   belgrano: { ppu: 3.9, retrato: 6 },
   guemes: { ppu: 3.75, retrato: 6 },
   patricio: { ppu: 3.36 },
-  granadero: { ppu: 3.36 }
+  granadero: { ppu: 3.36 },
+  tirador: { ppu: 3.36 },
+  // el mismo dibujo con la casaca del Acto I: azul con vivos rojos y pompón rojo
+  tiradorAzul: {
+    ppu: 3.36, de: 'tirador',
+    tinte: '.cas1{fill:#35569b}.cas2{fill:#1f3a6e}.cas3{fill:#152850}.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}' +
+      '.sviv{stroke:#cf2b2b}.scas{stroke:#152850}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}'
+  }
 };
 const VISTAS = ['side', 'front', 'back'];
 const ANCHO = 104;        // ancho de la hoja, en u
@@ -62,8 +69,9 @@ function piezas(svg, nombre) {
 }
 
 function exportar(nombre, cfg) {
-  const svg = fs.readFileSync(path.join(FUENTES, nombre + '.svg'), 'utf8');
-  const estilo = svg.match(/<style>[\s\S]*?<\/style>/)[0].replace('.alt{display:none}', '');
+  const svg = fs.readFileSync(path.join(FUENTES, (cfg.de || nombre) + '.svg'), 'utf8');
+  // `tinte`: reglas que pisan las del SVG (otro uniforme con las mismas piezas)
+  const estilo = svg.match(/<style>[\s\S]*?<\/style>/)[0].replace('.alt{display:none}', '').replace('</style>', (cfg.tinte || '') + '</style>');
   const NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
   const ps = piezas(svg, nombre);
   // <use> apunta a otras piezas: se dejan todas a mano, con otro id para no repetirlos

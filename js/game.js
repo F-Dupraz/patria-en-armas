@@ -246,6 +246,7 @@
       if (this.state === 'running') {
         this.setBanner('Oleada ' + (wi + 1) + ' superada: +' + bonus + ' de oro');
         for (var si = 0; si < this.soldiers.length; si++) this.soldiers[si].cheer();
+        for (var ti = 0; ti < this.towers.length; ti++) this.towers[ti].cheerT = 1.2;
         if (wi + 1 < this.lvl.waves.length) TD.Audio.play('waveclear');
       }
       if (this.endless && this.state === 'running') this.endlessCleared();
@@ -390,6 +391,7 @@
     this.stats.spent += def.cost;
     var tw = new TD.Tower(this, slot, key);
     tw.popT = 0.4;
+    if (key === 'tiradores') tw.buildT = 0.6;                    // andamio y polvo
     slot.tower = tw;
     this.towers.push(tw);
     this.stats.built++;
@@ -416,6 +418,7 @@
     tw.slot.tower = null;
     this.sel = null; this.mode = null;
     this.addFx({ k: 'dust', x: tw.x, y: tw.y, r: 36, dur: 0.6, seed: 9 });
+    if (tw.key === 'tiradores') this.addFx({ k: 'desarme', x: tw.x, y: tw.y, dur: 0.6 });     // no ocupa el solar
     TD.Audio.play('sell');
   };
 
@@ -732,7 +735,7 @@
     for (i = 0; i < this.towers.length; i++) {
       var tw = this.towers[i];
       if (tw.abilityReady()) {
-        var py = tw.y - 92 + Math.sin(t * 5 + i) * 2;
+        var py = Math.max(30, tw.y - Math.max(92, D.towerTop(tw) + 14)) + Math.sin(t * 5 + i) * 2;
         ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(tw.x, py, 9, 0, TAU); ctx.fill(); ctx.stroke();
         D.star(ctx, tw.x, py, 6, false);

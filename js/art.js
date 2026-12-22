@@ -50,75 +50,6 @@
     return FIG;
   }
 
-  function towerTiradores(ctx, tw, b, L, t) {
-    var H = 44 + (b === 0 ? L * 3 : 0);
-    var Wd = 15 + (b === 1 ? L * 2.5 : 0);
-    var i;
-    // base de piedra a partir del nivel 2
-    if (L >= 2) {
-      ctx.fillStyle = '#a09a8e';
-      ctx.beginPath(); ctx.moveTo(-19, 7); ctx.lineTo(19, 7); ctx.lineTo(15, -10); ctx.lineTo(-15, -10); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#5a554c'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-17, -1.5); ctx.lineTo(17, -1.5); ctx.moveTo(-6, 7); ctx.lineTo(-6, -1.5); ctx.moveTo(7, 7); ctx.lineTo(7, -1.5); ctx.moveTo(0, -1.5); ctx.lineTo(0, -10); ctx.stroke();
-    }
-    // postes del mangrullo
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3.6;
-    ctx.beginPath(); ctx.moveTo(-13, 5); ctx.lineTo(-9, -H); ctx.moveTo(13, 5); ctx.lineTo(9, -H); ctx.stroke();
-    ctx.strokeStyle = '#8a6238'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-12.5, -3); ctx.lineTo(9.5, -H + 10); ctx.moveTo(12.5, -3); ctx.lineTo(-9.5, -H + 10);
-    ctx.moveTo(-11, -H / 2); ctx.lineTo(11, -H / 2);
-    ctx.stroke();
-    // escalera
-    ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(-3, 5); ctx.lineTo(-3, -H); ctx.moveTo(3, 5); ctx.lineTo(3, -H);
-    for (i = 0; i < 6; i++) { ctx.moveTo(-3, -2 - i * (H - 6) / 6); ctx.lineTo(3, -2 - i * (H - 6) / 6); }
-    ctx.stroke();
-    // techo (rama Precisión)
-    if (b === 0 && L >= 1) {
-      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-Wd + 2, -H - 3); ctx.lineTo(-Wd + 2, -H - 30); ctx.moveTo(Wd - 2, -H - 3); ctx.lineTo(Wd - 2, -H - 30); ctx.stroke();
-    }
-    // tiradores
-    var n = b === 1 ? (L >= 3 ? 3 : (L >= 1 ? 2 : 1)) : 1;
-    var look = TD.LOOKS.tirador;
-    for (i = 0; i < n; i++) {
-      var sx = (i - (n - 1) / 2) * 11;
-      var o = setFig(look, tw.face, t + i * 0.7, tw.recoil, 0.82);
-      // apunta al blanco, retrocede al disparar y recarga con la baqueta entre tiros
-      o.aimUp = tw.aimU != null ? tw.aimU : 1; o.aimA = tw.aimL != null ? tw.aimL : 0.3;
-      o.reload = tw.reload != null && tw.reload >= 0 ? (tw.reload + i * 0.17) % 1 : -1;
-      if (b === 0 && L >= 1) { o.coat = '#27457d'; o.plume = D.CELESTE; }
-      D.figure(ctx, sx, -H - 3, o);
-    }
-    // plataforma
-    ctx.fillStyle = '#8a6238';
-    ctx.fillRect(-Wd, -H - 3, Wd * 2, 5);
-    ctx.strokeStyle = '#4a3320'; ctx.lineWidth = 1.2; ctx.strokeRect(-Wd, -H - 3, Wd * 2, 5);
-    if (b === 1 && L >= 2) {
-      // parapeto de bolsas de arena
-      ctx.fillStyle = '#cdb98a'; ctx.strokeStyle = '#7a6a45'; ctx.lineWidth = 0.9;
-      for (i = 0; i < 5; i++) {
-        ctx.beginPath(); ctx.ellipse(-Wd + 4 + i * (Wd * 2 - 8) / 4, -H - 6.5, 5, 3.4, 0, 0, TAU); ctx.fill(); ctx.stroke();
-      }
-    } else {
-      ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-Wd, -H - 3); ctx.lineTo(-Wd, -H - 11); ctx.moveTo(Wd, -H - 3); ctx.lineTo(Wd, -H - 11); ctx.moveTo(-Wd, -H - 10); ctx.lineTo(Wd, -H - 10); ctx.stroke();
-    }
-    if (b === 0 && L >= 1) {
-      ctx.fillStyle = L >= 3 ? '#8a5a2b' : '#b89a4e';
-      ctx.beginPath(); ctx.moveTo(-Wd - 4, -H - 29); ctx.lineTo(0, -H - 43); ctx.lineTo(Wd + 4, -H - 29); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#5a4a22'; ctx.lineWidth = 1.2; ctx.stroke();
-      if (L >= 3) D.flagPole(ctx, 0, -H - 42, 16, D.natFlag(), t, 15, 9, 1);
-    }
-    if (b === 1 && L >= 3) D.flagPole(ctx, Wd - 1, -H - 4, 26, D.natFlag(), t, 13, 8, 1);
-    if (b < 0) {
-      ctx.fillStyle = D.CELESTE;
-      ctx.beginPath(); ctx.moveTo(-Wd, -H - 11); ctx.lineTo(-Wd - 9, -H - 8); ctx.lineTo(-Wd, -H - 5); ctx.closePath(); ctx.fill();
-    }
-  }
-
   function towerArtilleria(ctx, tw, b, L, t) {
     var i;
     var stone = b === 0 && L >= 2;
@@ -483,6 +414,269 @@
     D.figure(ctx, 25, 9, o);
   }
 
+  /* ---------- Mangrullo de Tiradores (docs/ESTILO.md). La rama cambia la forma: Precisión es una
+   * torre alta y angosta, con techo y zócalo de piedra; Cadencia, un reducto ancho y bajo, con
+   * estacas, bolsas de arena y fusiles de repuesto. La dotación son los rigs `tirador*`.
+   * La altura H y el lugar de cada tirador salen de la lógica (towers.js, muzzle): no tocar. ---- */
+  var PAJA = ['#d6bc6c', '#b89a4e', '#8a7a3e'], BOLSA = ['#e2d2a6', '#cdb98a', '#a08453'];
+  function towerDims(b, L) {
+    var H = 44 + (b === 0 ? L * 3 : 0);
+    return { H: H, F: -H - 3, Wd: 15 + (b === 1 ? L * 2.5 : 0), n: b === 1 ? (L >= 3 ? 3 : (L >= 1 ? 2 : 1)) : 1 };
+  }
+  // Alto ocupado sobre el solar: para la barra de vida y el aviso de habilidad
+  D.towerTop = function (tw) {
+    if (tw.key !== 'tiradores') return 70;
+    var d = towerDims(tw.branch, tw.level);
+    return d.H + (tw.branch === 0 && tw.level >= 1 ? 62 : 56);
+  };
+  function pole(ctx, p, w, t) { line(ctx, p, w + 2.2); line(ctx, p, w, t[1]); line(ctx, [p[0] - w * 0.22, p[1], p[2] - w * 0.22, p[3]], w * 0.28, t[0]); }
+  function sillares(ctx, x0, x1, y0, y1, xa, xb) {
+    // zócalo en talud: abajo de x0 a x1, arriba de xa a xb
+    shape(ctx, [x0, y0, x1, y0, xb, y1, xa, y1], PIEDRA[1], 0);
+    shape(ctx, [x0, y0, x0 + (x1 - x0) * 0.18, y0, xa + (xb - xa) * 0.2, y1, xa, y1], PIEDRA[0], 0);
+    shape(ctx, [x1 - (x1 - x0) * 0.24, y0, x1, y0, xb, y1, xb - (xb - xa) * 0.22, y1], PIEDRA[2], 0);
+    var y, i = 0;
+    for (y = y0 - 6; y > y1 + 2; y -= 6, i++) {
+      var k = (y0 - y) / (y0 - y1), l = x0 + (xa - x0) * k, r = x1 + (xb - x1) * k, x;
+      line(ctx, [l, y, r, y], 0.8, PIEDRA[2]);
+      for (x = l + (i % 2 ? 9 : 5); x < r - 3; x += 9) line(ctx, [x, y, x, y + 6], 0.8, PIEDRA[2]);
+    }
+    path(ctx, [x0, y0, x1, y0, xb, y1, xa, y1]); ink(ctx, 1.6);
+  }
+  function roof(ctx, W, y, top, c, teja) {
+    shape(ctx, [-W, y, 0, top, W, y, W - 4, y + 2.5, -W + 4, y + 2.5], c[1], 0);
+    shape(ctx, [-W, y, 0, top, -W * 0.22, y + 2.5, -W + 4, y + 2.5], c[0], 0);
+    shape(ctx, [W, y, 0, top, W * 0.45, y + 2.5, W - 4, y + 2.5], c[2], 0);
+    var i;
+    for (i = -W + 6; i < W - 3; i += 5.5) line(ctx, [i, y + 1.5, i * 0.5, y - (y - top) * 0.45], teja ? 0.9 : 0.7, c[2]);
+    if (teja) { line(ctx, [-W * 0.64, y - (y - top) * 0.34, W * 0.64, y - (y - top) * 0.34], 0.8, c[2]); ctx.beginPath(); ctx.arc(0, top - 1, 2.2, 0, TAU); paint(ctx, ORO[1], 1.1); }
+    else { line(ctx, [-2.5, top + 1.5, 2.5, top + 1.5], 1.6, c[2]); line(ctx, [0, top, -1.5, top - 3.5], 1.1, c[2]); line(ctx, [0, top, 2, top - 3], 1.1, c[2]); }
+    path(ctx, [-W, y, 0, top, W, y, W - 4, y + 2.5, -W + 4, y + 2.5]); ink(ctx, 1.6);
+  }
+  // Blanco de tiro: el orgullo de los de Precisión
+  function target(ctx, x, y, hits) {
+    line(ctx, [x - 3, y + 8, x, y], 2.6); line(ctx, [x + 3, y + 8, x, y], 2.6);
+    line(ctx, [x - 3, y + 8, x, y], 1, MADERA[0]); line(ctx, [x + 3, y + 8, x, y], 1, MADERA[0]);
+    ctx.beginPath(); ctx.arc(x, y - 2, 7.5, 0, TAU); paint(ctx, CAL[1], 1.4);
+    ctx.beginPath(); ctx.arc(x, y - 2, 4.8, 0, TAU); paint(ctx, PUNZO[1]);
+    ctx.beginPath(); ctx.arc(x, y - 2, 2.4, 0, TAU); paint(ctx, CAL[0]);
+    var i, h = [[0.4, -2.3], [-1.3, -1.2], [1.4, -3.2], [-0.4, -3.4]];
+    for (i = 0; i < hits; i++) { ctx.beginPath(); ctx.arc(x + h[i][0], y + h[i][1], 0.75, 0, TAU); paint(ctx, '#1a1008'); }
+  }
+  function crate(ctx, x, y) {
+    box(ctx, x - 7, y - 8, 14, 9, MADERA[1], 1.4);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(x - 6.2, y - 7.3, 3, 7.6);
+    var i;
+    for (i = 0; i < 4; i++) box(ctx, x - 5.4 + i * 3, y - 11.5, 2, 3.5, CAL[0], 0.8);
+    line(ctx, [x - 7, y - 3.5, x + 7, y - 3.5], 0.8, MADERA[2]);
+  }
+  function barrel(ctx, x, y) {
+    function p() { ctx.beginPath(); ctx.moveTo(x - 5, y - 11); ctx.quadraticCurveTo(x - 7.6, y - 5, x - 5, y + 1); ctx.lineTo(x + 5, y + 1); ctx.quadraticCurveTo(x + 7.6, y - 5, x + 5, y - 11); ctx.closePath(); }
+    p(); paint(ctx, MADERA[1]);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(x - 5, y - 10, 2.6, 10);
+    line(ctx, [x - 6.2, y - 8, x + 6.2, y - 8], 1.2, '#9a9a9e'); line(ctx, [x - 6.2, y - 2, x + 6.2, y - 2], 1.2, '#9a9a9e');
+    p(); ink(ctx, 1.4);
+    ctx.beginPath(); ctx.ellipse(x, y - 11, 5, 1.8, 0, 0, TAU); paint(ctx, MADERA[2], 1.1);
+  }
+  // Fusiles de repuesto, cargados y apoyados en su caballete
+  function muskets(ctx, x, y) {
+    var i;
+    line(ctx, [x - 8, y + 1, x - 8, y - 10], 2.8); line(ctx, [x + 8, y + 1, x + 8, y - 10], 2.8);
+    line(ctx, [x - 9, y - 9, x + 9, y - 9], 3.4); line(ctx, [x - 9, y - 9, x + 9, y - 9], 1.6, MADERA[0]);
+    for (i = -1; i <= 1; i++) {
+      var sx = x + i * 5;
+      line(ctx, [sx - 1, y + 1, sx + 0.5, y - 6], 4.2); line(ctx, [sx - 1, y + 1, sx + 0.5, y - 6], 2.4, MADERA[0]);
+      line(ctx, [sx + 0.5, y - 6, sx + 2.5, y - 20], 3); line(ctx, [sx + 0.5, y - 6, sx + 2.5, y - 20], 1.3, '#d9d9de');
+    }
+  }
+  function sandbag(ctx, x, y) {
+    ctx.beginPath(); ctx.ellipse(x, y, 5.4, 3.3, 0, 0, TAU); paint(ctx, BOLSA[1]);
+    ctx.fillStyle = BOLSA[0]; ctx.beginPath(); ctx.ellipse(x - 1.4, y - 1.1, 2.8, 1.3, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y, 5.4, 3.3, 0, 0, TAU); ink(ctx, 1.2);
+    line(ctx, [x + 2.6, y - 2.2, x + 3, y + 2.2], 0.7, BOLSA[2]);
+  }
+
+  // Detrás de la dotación: patas, escalera, zócalo, techo y baranda trasera
+  function mangrulloFondo(ctx, pat, b, L, d) {
+    var H = d.H, F = d.F, Wd = d.Wd, i, s;
+    for (s = -1; s <= 1; s += 2) pole(ctx, [s * (Wd - 6), 1, s * (Wd - 8), -H + 4], 2.2, [MADERA[1], MADERA[2], MADERA[2]]);
+    line(ctx, [-Wd + 3, -5, Wd - 7, -H + 8], 3.6); line(ctx, [-Wd + 3, -5, Wd - 7, -H + 8], 1.6, MADERA[1]);
+    line(ctx, [Wd - 3, -5, -Wd + 7, -H + 8], 3.6); line(ctx, [Wd - 3, -5, -Wd + 7, -H + 8], 1.6, MADERA[1]);
+    for (s = -1; s <= 1; s += 2) pole(ctx, [s * (Wd - 0.5), 6, s * (Wd - 4.5), -H + 3], 3.4, MADERA);
+    if (b === 0 && L >= 2) sillares(ctx, -Wd - 4, Wd + 4, 7, L >= 3 ? -H * 0.56 : -H * 0.38, -Wd - 0.5, Wd + 0.5);
+    // escalera
+    pole(ctx, [-4, 6, -4, -H + 3], 1.2, MADERA); pole(ctx, [4, 6, 4, -H + 3], 1.2, MADERA);
+    for (i = 0; i < 6; i++) { s = -1 - i * (H - 6) / 6; line(ctx, [-4, s, 4, s], 2.4); line(ctx, [-4, s, 4, s], 0.9, MADERA[0]); }
+    if (b === 0 && L >= 3) {                                    // tronera en la piedra
+      for (s = -1; s <= 1; s += 2) box(ctx, s * (Wd - 4) - 1.2, -H * 0.42, 2.4, 8, '#2a1c12', 1);
+    }
+    if (b === 0 && L >= 1) {
+      // techo a cuatro aguas sobre dos horcones: paja y, en el III, teja
+      for (s = -1; s <= 1; s += 2) pole(ctx, [s * (Wd - 1.5), F, s * (Wd - 1.5), F - 39], 2.2, MADERA);
+      roof(ctx, Wd + 8, F - 39, F - 53, L >= 3 ? TEJA : PAJA, L >= 3);
+    } else {
+      // baranda de atrás
+      for (s = -1; s <= 1; s += 2) pole(ctx, [s * (Wd - 1.5), F, s * (Wd - 1.5), F - 13], 2, MADERA);
+      line(ctx, [-Wd + 1.5, F - 11, Wd - 1.5, F - 11], 3.4); line(ctx, [-Wd + 1.5, F - 11, Wd - 1.5, F - 11], 1.5, MADERA[1]);
+    }
+  }
+
+  // Delante de la dotación: tablado, parapeto y lo que hay al pie
+  function mangrulloFrente(ctx, pat, b, L, d, dis) {
+    var H = d.H, F = d.F, Wd = d.Wd, i, x, s;
+    var casaca = pat ? AZUL : ['#9cc6ea', '#74acdf', '#5285b8'], vivo = pat ? PUNZO[1] : CAL[0];
+    if (b === 1 && L >= 3) {                                    // colgadura punzó con fusiles cruzados
+      shape(ctx, [-14, F + 5, 14, F + 5, 14, F + 19, 7, F + 16, 0, F + 21, -7, F + 16, -14, F + 19], PUNZO[1], 1.4);
+      ctx.fillStyle = PUNZO[2]; ctx.fillRect(7, F + 6, 6.2, 9.4);
+      line(ctx, [-12.5, F + 7.6, 12.5, F + 7.6], 1, ORO[1]);
+      for (s = -1; s <= 1; s += 2) { line(ctx, [-s * 6, F + 16, s * 6, F + 9.5], 2.8); line(ctx, [-s * 6, F + 16, s * 6, F + 9.5], 1.3, ORO[1]); }
+    }
+    // tablado: canto de la viga y tablas
+    box(ctx, -Wd - 1, F, Wd * 2 + 2, 6, MADERA[1], 0);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(-Wd - 1, F, Wd * 2 + 2, 1.8);
+    ctx.fillStyle = MADERA[2]; ctx.fillRect(-Wd - 1, F + 4, Wd * 2 + 2, 2);
+    for (x = -Wd + 5; x < Wd - 2; x += 7) line(ctx, [x, F + 1.8, x, F + 6], 0.8, MADERA[2]);
+    path(ctx, [-Wd - 1, F, Wd + 1, F, Wd + 1, F + 6, -Wd - 1, F + 6]); ink(ctx, 1.6);
+
+    if (b < 0) {
+      for (s = -1; s <= 1; s += 2) pole(ctx, [s * Wd, F, s * Wd, F - 7], 2.4, MADERA);
+      line(ctx, [-Wd, F - 5.5, Wd, F - 5.5], 3.4); line(ctx, [-Wd, F - 5.5, Wd, F - 5.5], 1.5, MADERA[0]);
+    } else if (b === 0) {
+      // Precisión: antepecho de tablas, después pintado con los colores del regimiento
+      var h = 5.5;
+      box(ctx, -Wd, F - h, Wd * 2, h, MADERA[1], 0);
+      ctx.fillStyle = MADERA[0]; ctx.fillRect(-Wd, F - h, Wd * 0.34, h);
+      ctx.fillStyle = MADERA[2]; ctx.fillRect(Wd * 0.5, F - h, Wd * 0.5, h);
+      for (x = -Wd + 6; x < Wd - 2; x += 6) line(ctx, [x, F - h + 1, x, F - 0.5], 0.8, MADERA[2]);
+      if (L >= 2) { ctx.fillStyle = casaca[1]; ctx.fillRect(-Wd, F - 4.4, Wd * 2, 3.2); ctx.fillStyle = vivo; ctx.fillRect(-Wd, F - 3.3, Wd * 2, 1.1); }
+      path(ctx, [-Wd, F - h, Wd, F - h, Wd, F, -Wd, F]); ink(ctx, 1.6);
+      box(ctx, -Wd - 1.5, F - h - 2, Wd * 2 + 3, 2.6, L >= 3 ? ORO[1] : MADERA[0], 1.2);
+      if (L >= 3) {
+        escudo(ctx, F - 2, pat, true);
+        for (s = -1; s <= 1; s += 2) { ctx.beginPath(); ctx.arc(s * (Wd - 3), F - 2.8, 1.4, 0, TAU); paint(ctx, ORO[0], 0.9); }
+      }
+    } else {
+      // Cadencia: estacas en punta; desde el II, bolsas de arena encima
+      var n = Math.round(Wd * 2 / 5.6), w = Wd * 2 / n;
+      for (i = 0; i < n; i++) {
+        x = -Wd + i * w;
+        shape(ctx, [x, F, x, F - 5, x + w / 2, F - 8, x + w, F - 5, x + w, F], i < 2 ? MADERA[0] : (i > n - 3 ? MADERA[2] : MADERA[1]), 1.2);
+      }
+      line(ctx, [-Wd, F - 2.4, Wd, F - 2.4], 2.4); line(ctx, [-Wd, F - 2.4, Wd, F - 2.4], 0.9, CAL[2]);
+      if (L >= 2) {
+        var m = Math.floor(Wd * 2 / 9.4);
+        for (i = 0; i < m; i++) sandbag(ctx, -Wd + 4 + i * (Wd * 2 - 8) / (m - 1), F - 2.2);
+        // dos bolsas más en las puntas, sin tapar a la dotación
+        sandbag(ctx, -Wd + 2, F - 6.6); sandbag(ctx, Wd - 2, F - 6.6);
+      }
+    }
+
+    // al pie de la torre
+    if (b === 0 && L >= 2) target(ctx, -Wd - 6, -1, L >= 3 ? 4 : 2);
+    if (b === 0 && L >= 3) rack(ctx, Wd + 7, true);
+    if (b === 1 && L >= 1) crate(ctx, -Wd - 3, 7);
+    if (b === 1 && L >= 2) barrel(ctx, Wd + 4, 6);
+    if (b === 1 && L >= 3) muskets(ctx, -1, 7);
+    if (b < 0) crate(ctx, Wd + 2, 7);
+
+    if (dis) {                                           // fuera de combate: tablas rotas y escombros
+      line(ctx, [-Wd + 4, F, -Wd + 7, F + 3, -Wd + 5, F + 6], 1.3);
+      line(ctx, [Wd - 9, F - 8, Wd - 6, F - 3, Wd - 8, F + 2], 1.3);
+      line(ctx, [Wd - 2, F + 6, Wd + 6, F + 22], 4.6); line(ctx, [Wd - 2, F + 6, Wd + 6, F + 22], 2.6, MADERA[1]);
+      for (i = 0; i < 4; i++) shape(ctx, [-18 + i * 11, 9, -15 + i * 11, 4 + (i % 2) * 2, -10 + i * 11, 9], i % 2 ? MADERA[1] : PIEDRA[1], 1);
+    }
+  }
+
+  var MANGRULLOS = {};
+  var MBOX = { x: -48, y: -118, w: 96, h: 132 };
+  function mangrullo(ctx, key, res, paintIt) {
+    var cv = MANGRULLOS[key];
+    if (!cv) {
+      cv = MANGRULLOS[key] = document.createElement('canvas');
+      cv.width = Math.ceil(MBOX.w * res); cv.height = Math.ceil(MBOX.h * res);
+      var x = cv.getContext('2d');
+      x.setTransform(res, 0, 0, res, -MBOX.x * res, -MBOX.y * res);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      paintIt(x);
+    }
+    ctx.drawImage(cv, MBOX.x, MBOX.y, MBOX.w, MBOX.h);
+  }
+
+  /* Dotación: cada tirador guarda su `o` (rig.js suaviza ahí el paso entre poses). Todo lo que
+   * se ve sale del estado de la torre; acá no se decide nada. */
+  function crew(ctx, tw, b, L, t, d) {
+    var act = tw.g ? tw.g.lvl.act : 0, key = act + '.' + b + '.' + L, i;
+    if (tw.crewKey !== key) {
+      var look = TD.riflemanLook(act, b, L);
+      tw.crewKey = key; tw.crew = [];
+      for (i = 0; i < d.n; i++) { var c = {}, k; for (k in look) c[k] = look[k]; tw.crew.push(c); }
+    }
+    var dis = tw.disT > 0, built = tw.buildT > 0 ? (0.35 - tw.buildT) / 0.35 : 1;
+    if (built < 0) return;                                       // todavía están subiendo
+    var cheer = !dis && tw.cheerT > 0 && !(tw.since < 0.4) ? 1 - tw.cheerT / 1.2 : -1;
+    var cast = !dis && tw.castT > 0 && tw.castT < 0.4 ? 1 - tw.castT / 0.4 : -1;
+    var busy = cheer >= 0 || cast >= 0;
+    for (i = 0; i < d.n; i++) {
+      var o = tw.crew[i];
+      o.t = t + i * 0.7; o.face = tw.face; o.walk = false; o.fw = 1;
+      o.spawn = built < 1 ? built : -1; o.cast = cast; o.cheer = cheer; o.dizzy = dis;
+      o.aimUp = dis || busy ? 0 : (tw.aimU != null ? tw.aimU : 1);
+      o.aimA = tw.aimL != null ? tw.aimL : 0.15;
+      o.kick = busy ? 0 : tw.recoil;
+      o.antic = o.aimUp > 0.5 && tw.tgt && tw.cd < 0.3 ? 1 - Math.max(0, tw.cd) / 0.3 : 0;   // contiene el aire
+      o.reload = !dis && !busy && tw.reload != null && tw.reload >= 0 ? (tw.reload + i * 0.17) % 1 : -1;
+      // sin blancos hace rato, cada uno se da vuelta a mirar el campo
+      var q = ((t + i * 2.3) / 8) % 1;
+      o.view = !dis && !busy && tw.g && !tw.tgt && tw.since > 3 && o.reload < 0 && q > 0.62 && q < 0.86 ? 1 : 0;
+      D.unit(ctx, (i - (d.n - 1) / 2) * 11, d.F + (dis ? 17 : 0), o);
+    }
+  }
+  /* Apuntando hacia abajo el parapeto taparía el caño (y el fogonazo saldría de la nada): se vuelve
+   * a dibujar, por delante, solo la franja que queda adelante de cada tirador. */
+  function crewBarrels(ctx, tw, d) {
+    var i;
+    if (!tw.crew || tw.disT > 0 || tw.buildT > 0) return;
+    for (i = 0; i < tw.crew.length; i++) {
+      var o = tw.crew[i], sx = (i - (d.n - 1) / 2) * 11;
+      if (!(o.aimUp > 0.5 && o.aimA > 0.2 && o.reload < 0)) continue;
+      ctx.save(); ctx.beginPath(); ctx.rect(o.face < 0 ? sx - 26 : sx + 7, d.F - 17, 19, 30); ctx.clip();
+      D.unit(ctx, sx, d.F, o);
+      ctx.restore();
+    }
+  }
+
+  // Andamio que se ve mientras se levanta la torre
+  function andamio(ctx, d, a) {
+    var W = d.Wd + 7, top = d.F - 16, s;
+    ctx.save(); ctx.globalAlpha *= a;
+    for (s = -1; s <= 1; s += 2) pole(ctx, [s * W, 8, s * W, top], 1.8, PAJA);
+    [-14, d.F + 12].forEach(function (y) { line(ctx, [-W - 3, y, W + 3, y], 4.4); line(ctx, [-W - 3, y, W + 3, y], 2.4, PAJA[1]); });
+    line(ctx, [-W, 4, W, d.F + 12], 2.4); line(ctx, [-W, 4, W, d.F + 12], 0.9, PAJA[0]);
+    ctx.restore();
+  }
+
+  function towerTiradores(ctx, tw, b, L, t) {
+    var pat = !(tw.g && tw.g.lvl.act > 0);                       // sin partida (menús): Acto I
+    var cols = pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]];
+    var d = towerDims(b, L), H = d.H, F = d.F, Wd = d.Wd, dis = tw.disT > 0;
+    var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
+    var key = [pat, b, L, dis, res].join();
+    mangrullo(ctx, key + 'f', res, function (x) { mangrulloFondo(x, pat, b, L, d); });
+    if (b === 0 && L >= 3) D.flagPole(ctx, Wd - 1.5, F - 39, 15, D.natFlag(), t, 15, 9, 1);
+    if (b === 1 && L >= 3) D.flagPole(ctx, Wd - 1, F - 6, 42, D.natFlag(), t, 14, 9, 1);
+    if (dis) {                                                   // agachados detrás del parapeto
+      ctx.save(); ctx.beginPath(); ctx.rect(-60, -200, 120, 200 + F); ctx.clip();
+      crew(ctx, tw, b, L, t, d);
+      ctx.restore();
+    } else crew(ctx, tw, b, L, t, d);
+    mangrullo(ctx, key + 'd', res, function (x) { mangrulloFrente(x, pat, b, L, d, dis); });
+    crewBarrels(ctx, tw, d);
+
+    if (b < 0) { line(ctx, [-Wd, F - 9, -Wd, F - 22], 2.4); line(ctx, [-Wd, F - 9, -Wd, F - 22], 0.9, MADERA[0]); pennant(ctx, -Wd, F - 22, t, cols); }
+    if (b === 1 && L >= 1 && L < 3) { line(ctx, [-Wd, F - 8, -Wd, F - 22 - L * 4], 2.4); line(ctx, [-Wd, F - 8, -Wd, F - 22 - L * 4], 0.9, MADERA[0]); pennant(ctx, -Wd, F - 22 - L * 4, t, cols); }
+    if (tw.buildT > 0) andamio(ctx, d, Math.min(1, tw.buildT / 0.2));
+  }
+
   D.tower = function (ctx, tw) {
     var x = tw.x, y = tw.y;
     D.shadow(ctx, x, y + 5, 30, 10);
@@ -517,16 +711,18 @@
       ctx.beginPath(); ctx.ellipse(x, y + 4, 30 + Math.sin(tw.anim * 6) * 2, 12, 0, 0, TAU); ctx.stroke();
     }
     if (tw.disT > 0) {
-      D.hpBar(ctx, x, y - 70, 34, 1 - tw.disT / 5, '#9a9a9a');
-      D.textO(ctx, 'fuera de combate', x, y - 76, 11, '#f0d8c8');
+      var top = Math.max(y - D.towerTop(tw), 30);
+      D.hpBar(ctx, x, top, 34, 1 - tw.disT / 5, '#9a9a9a');
+      D.textO(ctx, 'fuera de combate', x, top - 6, 11, '#f0d8c8');
     } else if (tw.hp < tw.maxHp - 1) {
-      D.hpBar(ctx, x, y - 70, 34, tw.hp / tw.maxHp, D.CELESTE);
+      D.hpBar(ctx, x, Math.max(y - D.towerTop(tw), 30), 34, tw.hp / tw.maxHp, D.CELESTE);
     }
   };
 
   // Vista previa de torre (para la enciclopedia o botones)
   D.towerPreview = function (ctx, key, branch, level, x, y, s, t) {
     var fake = { x: 0, y: 0, key: key, branch: branch, level: level, anim: t || 0, aim: -0.4, face: 1, recoil: 0, shots: 0, disT: 0, buffT: 0, hp: 1, maxHp: 1 };
+    if (key === 'tiradores') s *= 0.9;          // con el penacho, a tamaño pleno se metería en el renglón de arriba
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     D.tower(ctx, fake);
     ctx.restore();

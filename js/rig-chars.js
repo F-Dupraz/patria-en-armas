@@ -11,6 +11,9 @@
  *          y rider (escala del jinete). weapon.flag = banderola, como `off`; sin trail, estocada
  *   sheet  opcional: usa las piezas de otro personaje
  *   twoHand  la otra mano también agarra el arma (fusil): casi no se mece al caminar
+ *   gun    arma de fuego que apunta (solo de perfil): x, y (culata al hombro, eje del giro), len
+ *          (u del eje a la boca), grip y fore (u del eje a cada mano) y load (puño que sostiene el
+ *          fusil al recargar, por vista). x+len debe coincidir con muzzle() de towers.js
  *   weapon.reach  hasta dónde llegan las rayas de estocada (u desde el puño)
  *   grip   u desde la muñeca (pivote de la mano) hasta el centro del puño
  *   keys   puntos clave de las poses: [puño x, puño y, ángulo del arma, puño libre x, y]
@@ -118,6 +121,27 @@
         }
       }
     },
+    // Tiradores de la torre: fusil largo. Apuntan, retroceden y recargan (rig.js)
+    tirador: {
+      weapon: { piece: 'fusil', trail: null, reach: 27 },
+      gun: { x: -1.8, y: -18.6, len: 21, grip: 3, fore: 11.5, load: { side: [5.5, -10], front: [8.5, -9.6] } },
+      twoHand: true,
+      grip: 2.2,
+      keys: {
+        side: {
+          idle: [11, -12, -70, -1.5, -11], walk: [7.5, -15, -52, 12, -19], guard: [4.5, -16, -10, 12.5, -18],
+          raise: [-4, -18.5, -5, 6, -19], hit: [11, -18, 0, 13.5, -19.5], follow: [9, -16.5, 8, 13, -18],
+          up: [4, -33, -82, -5, -27], point: [10, -23, -16, 12.5, -24], cheerB: [-7, -28], limp: [5, -12, 36, -5, -11],
+          down: [-7, -28, -150, 10, -25]
+        },
+        front: {
+          idle: [11, -10.8, -90, 8, -10.6], walk: [11, -15.5, -94, 8, -11], guard: [9.5, -12.5, -148, -3, -18],
+          raise: [11, -17, -122, 0, -23], hit: [7, -15, 108, 2, -18], follow: [8, -14, 102, 1, -17],
+          up: [9, -33, -88, 10, -28], point: [10, -27, -66, 2, -24], cheerB: [10, -30], limp: [8, -10, 46, 7, -10],
+          down: [14, -28, -20, 14, -27]
+        }
+      }
+    },
     sanmartin: {
       weapon: { piece: 'sable', trail: [23, 14] },
       grip: 2.2,
@@ -137,4 +161,5 @@
       }
     }
   };
+  window.TD.RIG_CHARS.tiradorAzul = window.TD.RIG_CHARS.tirador;      // Acto I: mismo tirador, otra casaca
 })();
