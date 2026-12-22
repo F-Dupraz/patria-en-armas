@@ -371,6 +371,19 @@
     return look;
   };
 
+  /* Dotación de Artillería: casaca azul, con vivos rojos en el Acto I y celestes después. `rol`
+   * es el puesto ('' botafuego, 'Atacador', 'Bala' o 'Tenaza'); la rama y el nivel suman piezas. */
+  TD.artilleryLook = function (act, branch, level, rol) {
+    var look = {}, k, pre = branch === 0 ? 'r' : 'f', i;
+    for (k in TD.LOOKS.artillero) if (Object.prototype.hasOwnProperty.call(TD.LOOKS.artillero, k)) look[k] = TD.LOOKS.artillero[k];
+    look.rig = 'artillero' + (rol || '') + (act === 0 ? 'Rojo' : '');
+    look.lote = true;
+    look.s = TD.ESCALA.torre;
+    look.gear = [];
+    for (i = 1; branch >= 0 && i <= level; i++) look.gear.push(pre + i);
+    return look;
+  };
+
   /* Soldado del cuartel: Patricios en el Acto I, Granaderos después. La rama y el nivel suman
    * piezas encima (`gear`, ver art-src/). Lo demás del look es el dibujo por código que se ve
    * mientras carga el PNG. */

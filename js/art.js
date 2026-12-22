@@ -50,85 +50,6 @@
     return FIG;
   }
 
-  function towerArtilleria(ctx, tw, b, L, t) {
-    var i;
-    var stone = b === 0 && L >= 2;
-    var burnt = b === 1 && L >= 2;
-    // artillero detrás del parapeto: atacador para recargar, botafuego para disparar
-    var ca = tw.aim, cside = Math.cos(ca) >= 0 ? 1 : -1;
-    var co = setFig(TD.LOOKS.artillero, cside, t, tw.recoil, 0.82);
-    var rel = tw.reload != null && tw.reload >= 0;
-    co.weapon = rel ? 'rammer' : 'linstock';
-    co.reload = rel ? tw.reload : -1;
-    co.aimA = Math.atan2(Math.sin(ca), Math.abs(Math.cos(ca)));
-    co.hurt = tw.recoil > 0.5 ? (tw.recoil - 0.5) * 1.6 : 0;      // se aparta del estampido
-    co.ready = !rel;
-    if (b === 0 && L >= 2) co.coat = '#27457d';
-    D.figure(ctx, -cside * 15, -6, co);
-    // parapeto
-    ctx.fillStyle = stone ? '#a09a8e' : (burnt ? '#5a4a3c' : '#9a7a4c');
-    ctx.beginPath();
-    ctx.moveTo(-25, 7); ctx.quadraticCurveTo(-28, -13, -13, -15); ctx.lineTo(13, -15); ctx.quadraticCurveTo(28, -13, 25, 7); ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = stone ? '#5a554c' : '#4a3320'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    if (stone) {
-      ctx.moveTo(-25, -3); ctx.lineTo(25, -3); ctx.moveTo(-12, 7); ctx.lineTo(-12, -3); ctx.moveTo(4, 7); ctx.lineTo(4, -3); ctx.moveTo(-4, -3); ctx.lineTo(-4, -15); ctx.moveTo(14, -3); ctx.lineTo(13, -14);
-    } else {
-      for (i = -20; i <= 20; i += 8) { ctx.moveTo(i, 6); ctx.lineTo(i * 0.82, -13); }   // gaviones de mimbre
-    }
-    ctx.stroke();
-    // brasero (rama Fuego)
-    if (b === 1 && L >= 1) {
-      ctx.fillStyle = '#2e2a28';
-      ctx.beginPath(); ctx.moveTo(-27, -6); ctx.lineTo(-15, -6); ctx.lineTo(-17, 3); ctx.lineTo(-25, 3); ctx.closePath(); ctx.fill();
-      var fl = 4 + L * 2.5;
-      ctx.fillStyle = '#ff9b2f';
-      ctx.beginPath(); ctx.moveTo(-26, -6); ctx.quadraticCurveTo(-22 + Math.sin(t * 9) * 2, -6 - fl * 2, -21, -6 - fl * 2.4 - Math.sin(t * 13) * 2); ctx.quadraticCurveTo(-18, -6 - fl, -16, -6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff2b0';
-      ctx.beginPath(); ctx.moveTo(-24, -6); ctx.quadraticCurveTo(-21, -6 - fl * 1.2, -20.5, -6 - fl * 1.4); ctx.quadraticCurveTo(-19, -6 - fl * 0.6, -18, -6); ctx.closePath(); ctx.fill();
-    }
-    // pila de balas
-    if (L >= 1) {
-      ctx.fillStyle = b === 1 ? '#c0392b' : '#2e2e33';
-      for (i = 0; i < Math.min(3, L) + 1; i++) { ctx.beginPath(); ctx.arc(17 + (i % 2) * 5 - (i > 1 ? 2.5 : 0), 3 - (i > 1 ? 4.5 : 0), 2.8, 0, TAU); ctx.fill(); }
-    }
-    // cañón
-    var len = 21 + (b === 0 ? L * 5 : L * 1.5);
-    var th = 7 + (b === 0 ? L * 0.7 : L * 1.1);
-    ctx.save();
-    ctx.translate(0, -19);
-    var a = tw.aim;
-    // el cañón no apunta hacia abajo dentro del parapeto: se limita visualmente
-    ctx.rotate(a);
-    ctx.translate(-tw.recoil * 6, 0);
-    ctx.fillStyle = b === 1 ? '#2a2422' : '#3a3a3e';
-    D.rr(ctx, -9, -th / 2, len + 9, th, 3); ctx.fill();
-    ctx.strokeStyle = '#141416'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillRect(len - 3, -th / 2 - 1.2, 3.5, th + 2.4);
-    ctx.fillStyle = '#141416'; ctx.beginPath(); ctx.arc(-9, 0, th * 0.42, 0, TAU); ctx.fill();
-    if (b === 1) {
-      ctx.fillStyle = '#c0392b';
-      for (i = 0; i < L; i++) ctx.fillRect(1 + i * 6, -th / 2, 2.5, th);
-    } else if (b === 0) {
-      ctx.fillStyle = D.GOLD;
-      for (i = 0; i < L; i++) ctx.fillRect(2 + i * 9, -th / 2, 1.8, th);
-    }
-    ctx.restore();
-    // rueda
-    ctx.fillStyle = '#7d5a36'; ctx.strokeStyle = '#3d2a1c'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(0, -10, 8.5, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (i = 0; i < 4; i++) { var ra = i * Math.PI / 4; ctx.moveTo(Math.cos(ra) * 8, -10 + Math.sin(ra) * 8); ctx.lineTo(-Math.cos(ra) * 8, -10 - Math.sin(ra) * 8); }
-    ctx.stroke();
-    ctx.fillStyle = '#3d2a1c'; ctx.beginPath(); ctx.arc(0, -10, 2.2, 0, TAU); ctx.fill();
-    // banderas
-    if (L >= 3) D.flagPole(ctx, 22, 2, 38, b === 1 ? 'punzo' : D.natFlag(), t, 16, 10, 1);
-    else if (b < 0) { ctx.fillStyle = D.CELESTE; ctx.fillRect(-24, -17, 6, 3); }
-  }
-
   /* ---------- Cuartel (docs/ESTILO.md): contorno de tinta, tres tonos planos [luz, base,
    * sombra] con la luz arriba a la izquierda. Acto I, Patricios (azul, rojo y blanco); después,
    * Granaderos (celeste y blanco). La rama cambia la forma: Guardia es piedra y torreones,
@@ -425,6 +346,8 @@
   }
   // Alto ocupado sobre el solar: para la barra de vida y el aviso de habilidad
   D.towerTop = function (tw) {
+    // Artillería: la garita y la chimenea crecen con el nivel
+    if (tw.key === 'artilleria') return tw.branch === 0 ? [56, 58, 66, 84][tw.level] : (tw.branch === 1 ? [56, 58, 66, 84][tw.level] : 56);
     if (tw.key !== 'tiradores') return 70;
     var d = towerDims(tw.branch, tw.level);
     return d.H + (tw.branch === 0 && tw.level >= 1 ? 62 : 56);
@@ -677,6 +600,387 @@
     if (tw.buildT > 0) andamio(ctx, d, Math.min(1, tw.buildT / 0.2));
   }
 
+  /* ---------- Batería de Artillería (docs/ESTILO.md). La rama cambia la silueta: Alcance es un
+   * baluarte de piedra con garita y cañón de bronce largo; Fuego, un horno de ladrillo con chimenea
+   * y cañón de hierro ancho, para la bala roja. La dotación son los rigs `artillero*`. El eje del
+   * cañón (0,-20) y la boca a 24 u salen de la lógica (towers.js, fireCannon): no tocar. ------- */
+  var HIERRO = ['#6a6a70', '#46464c', '#2a2a30'], NEGRO = ['#46464c', '#2a2a30', '#1a1008'], BRONCE = ['#f0c08a', '#b87a3d', '#74461b'];
+  var BR1 = '#fff2b0', BR2 = '#ff9b2f', BR3 = '#d4452a';
+
+  function ball(ctx, x, y, r, hot) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); paint(ctx, hot ? BR3 : HIERRO[2], 1.1);
+    ctx.beginPath(); ctx.arc(x - r * 0.22, y - r * 0.22, r * 0.55, 0, TAU); paint(ctx, hot ? BR2 : HIERRO[1]);
+    ctx.beginPath(); ctx.arc(x - r * 0.36, y - r * 0.38, r * 0.24, 0, TAU); paint(ctx, hot ? BR1 : HIERRO[0]);
+  }
+  // Pila de balas en pirámide, con `n` en la base
+  function pile(ctx, x, y, n, hot) {
+    var i, row;
+    for (row = 0; row < n; row++) for (i = 0; i < n - row; i++) ball(ctx, x + (i - (n - row - 1) / 2) * 5.6, y - row * 4.6, 3, hot);
+  }
+  function gavion(ctx, x, y) {
+    var i;
+    shape(ctx, [x - 6, y - 14, x + 6, y - 14, x + 5.5, y, x - 5.5, y], MADERA[1], 0);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(x - 5.4, y - 14, 3, 14);
+    ctx.fillStyle = MADERA[2]; ctx.fillRect(x + 2.4, y - 14, 3.2, 14);
+    for (i = -3; i <= 3; i += 3) line(ctx, [x + i, y - 13, x + i * 0.92, y - 0.5], 0.9);
+    line(ctx, [x - 5.8, y - 10, x + 5.8, y - 10], 1.3, PAJA[1]); line(ctx, [x - 5.6, y - 4, x + 5.6, y - 4], 1.3, PAJA[1]);
+    path(ctx, [x - 6, y - 14, x + 6, y - 14, x + 5.5, y, x - 5.5, y]); ink(ctx, 1.4);
+    ctx.beginPath(); ctx.ellipse(x, y - 14, 6, 2.6, 0, 0, TAU); paint(ctx, BOLSA[2], 1.3);
+    ctx.beginPath(); ctx.ellipse(x - 1, y - 14.8, 3.4, 1.4, 0, 0, TAU); paint(ctx, BOLSA[1]);
+  }
+  // Piso de la batería: octógono chato
+  function explanada(ctx, t) {
+    var p = [-38, -5, -28, -12, 28, -12, 38, -5, 38, 2, 28, 8, -28, 8, -38, 2];
+    shape(ctx, [-38, 2, -28, 8, 28, 8, 38, 2, 38, 5, 28, 11, -28, 11, -38, 5], t[2], 1.5);
+    shape(ctx, p, t[1], 0);
+    shape(ctx, [-38, -5, -28, -12, 28, -12, 24, -9, -26, -9, -34, -3, -34, 0, -38, 2], t[0], 0);
+    path(ctx, p); ink(ctx, 1.6);
+  }
+  // Muro de atrás en tres caras; `ladrillo` cambia el aparejo
+  function baluarte(ctx, h, t, ladrillo) {
+    var caras = [[-37, -2, -25, -11, t[0]], [-25, -11, 25, -11, t[1]], [25, -11, 37, -2, t[2]]], i, k, y, x;
+    for (i = 0; i < 3; i++) {
+      var c = caras[i];
+      shape(ctx, [c[0], c[1], c[2], c[3], c[2], c[3] - h, c[0], c[1] - h], c[4], 0);
+      var paso = ladrillo ? 4 : 7, largo = ladrillo ? 7 : 12, n = 0;
+      for (y = paso; y < h - 1; y += paso, n++) {
+        line(ctx, [c[0], c[1] - y, c[2], c[3] - y], 0.7, i === 2 ? INK : t[2]);
+        for (x = c[0] + (n % 2 ? largo * 0.9 : largo * 0.4); x < c[2] - 2; x += largo) {
+          k = (x - c[0]) / (c[2] - c[0]);
+          var yy = c[1] + (c[3] - c[1]) * k - y;
+          line(ctx, [x, yy, x, yy + paso], 0.7, i === 2 ? INK : t[2]);
+        }
+      }
+      path(ctx, [c[0], c[1], c[2], c[3], c[2], c[3] - h, c[0], c[1] - h]); ink(ctx, 1.6);
+      // albardilla
+      shape(ctx, [c[0] - 1, c[1] - h, c[2] + (i === 2 ? 1 : 0), c[3] - h, c[2] + (i === 2 ? 1 : 0), c[3] - h - 3, c[0] - 1, c[1] - h - 3], i === 2 ? t[1] : t[0], 1.3);
+    }
+  }
+  // Almenas sobre el baluarte, con la tronera del medio libre para el cañón
+  function almenas(ctx, h, t, gold) {
+    [[-33, -5], [-25, -11], [-15, -11], [15, -11], [25, -11], [33, -5]].forEach(function (p, i) {
+      var y = p[1] - h - 3;
+      box(ctx, p[0] - 3.6, y - 6, 7.2, 6, i < 2 ? t[0] : (i > 3 ? t[2] : t[1]), 1.3);
+      if (gold) box(ctx, p[0] - 4.4, y - 8, 8.8, 2.4, ORO[1], 1);
+    });
+  }
+  // Garita de centinela con cúpula (Alcance III)
+  function garita(ctx, x) {
+    shape(ctx, [x - 5, 1, x - 7.5, -5, x + 7.5, -5, x + 5, 1], PIEDRA[2], 1.3);
+    wall(ctx, x - 7.5, -40, 15, 35, PIEDRA);
+    box(ctx, x - 1.6, -34, 3.2, 10, '#2a1c12', 1);
+    line(ctx, [x - 7.5, -18, x + 7.5, -18], 0.8, PIEDRA[2]);
+    cornice(ctx, x - 7.5, -40, 15, PIEDRA);
+    ctx.beginPath(); ctx.moveTo(x - 9, -43); ctx.quadraticCurveTo(x - 8, -55, x, -55); ctx.quadraticCurveTo(x + 8, -55, x + 9, -43); ctx.closePath(); paint(ctx, TEJA[1], 0);
+    ctx.beginPath(); ctx.moveTo(x - 7, -44); ctx.quadraticCurveTo(x - 6.5, -52, x - 1, -53.5); ctx.quadraticCurveTo(x - 3.5, -49, x - 3.5, -44); ctx.closePath(); paint(ctx, TEJA[0]);
+    ctx.beginPath(); ctx.moveTo(x - 9, -43); ctx.quadraticCurveTo(x - 8, -55, x, -55); ctx.quadraticCurveTo(x + 8, -55, x + 9, -43); ctx.closePath(); ink(ctx, 1.6);
+    ctx.beginPath(); ctx.arc(x, -57, 2.4, 0, TAU); paint(ctx, ORO[1], 1.2);
+  }
+  // Horno para la bala roja: cúpula de ladrillo y chimenea (la boca encendida se anima aparte)
+  function horno(ctx, x, w, top, big) {
+    var y = -2, hw = w / 2, i, cx = x - hw * 0.35, ch = big ? 11 : 8;
+    wall(ctx, cx - ch / 2, top, ch, -16 - top, TEJA);
+    for (i = top + 6; i < -20; i += 5) line(ctx, [cx - ch / 2, i, cx + ch / 2, i], 0.7, TEJA[2]);
+    if (big) { box(ctx, cx - ch / 2 - 1, top + 9, ch + 2, 2.6, HIERRO[1], 1); box(ctx, cx - ch / 2 - 1, -34, ch + 2, 2.6, HIERRO[1], 1); }
+    box(ctx, cx - ch / 2 - 2, top - 3, ch + 4, 4, PIEDRA[1], 1.4);
+    function dome() { ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x - hw, y - w * 0.45); ctx.quadraticCurveTo(x - hw, y - w * 1.05, x, y - w * 1.05); ctx.quadraticCurveTo(x + hw, y - w * 1.05, x + hw, y - w * 0.45); ctx.lineTo(x + hw, y); ctx.closePath(); }
+    dome(); paint(ctx, TEJA[1]);
+    ctx.save(); dome(); ctx.clip();
+    ctx.fillStyle = TEJA[0]; ctx.fillRect(x - hw, y - w * 1.2, w * 0.24, w * 1.2);
+    ctx.fillStyle = TEJA[2]; ctx.fillRect(x + hw * 0.45, y - w * 1.2, hw * 0.6, w * 1.2);
+    for (i = 4; i < w; i += 4.5) line(ctx, [x - hw, y - i, x + hw, y - i], 0.7, TEJA[2]);
+    ctx.restore();
+    dome(); ink(ctx, 1.7);
+    ctx.beginPath(); ctx.moveTo(x - hw * 0.45, y); ctx.lineTo(x - hw * 0.45, y - w * 0.24); ctx.arc(x, y - w * 0.24, hw * 0.45, Math.PI, 0); ctx.lineTo(x + hw * 0.45, y); ctx.closePath(); paint(ctx, '#1a1008', 1.6);
+    box(ctx, x - hw * 0.62, y - 1.5, hw * 1.24, 3, PIEDRA[1], 1.1);
+  }
+  function llama(ctx, x, y, w, h, t, seed) {
+    var j = Math.sin(t * 9 + seed) * w * 0.25, k = 1 + Math.sin(t * 13 + seed * 2) * 0.14;
+    [[BR3, 1], [BR2, 0.72], [BR1, 0.4]].forEach(function (c) {
+      var W = w * c[1], Hh = h * c[1] * k;
+      ctx.beginPath(); ctx.moveTo(x - W / 2, y);
+      ctx.quadraticCurveTo(x - W * 0.55 + j, y - Hh * 0.55, x + j * 0.6, y - Hh);
+      ctx.quadraticCurveTo(x + W * 0.55 + j, y - Hh * 0.55, x + W / 2, y); ctx.closePath();
+      paint(ctx, c[0], c[1] === 1 ? 1 : 0);
+    });
+  }
+  function humo(ctx, x, y, t) {
+    var i;
+    ctx.save();
+    for (i = 0; i < 3; i++) {
+      var p = (t * 0.45 + i / 3) % 1;
+      ctx.globalAlpha *= 0.75 * (1 - p);
+      ctx.beginPath(); ctx.arc(x + p * 7 + Math.sin(t * 2 + i) * 1.5, y - p * 20, 2.8 + p * 4, 0, TAU); paint(ctx, '#4f4a44');
+      ctx.restore(); ctx.save();
+    }
+    ctx.restore();
+  }
+  // Parrilla con balas calentándose (la llama se anima aparte)
+  function brasero(ctx, x, y) {
+    line(ctx, [x - 7, y + 5, x - 5, y - 2], 2.4, HIERRO[2]); line(ctx, [x + 7, y + 5, x + 5, y - 2], 2.4, HIERRO[2]);
+    shape(ctx, [x - 9, y - 7, x + 9, y - 7, x + 6.5, y, x - 6.5, y], HIERRO[1], 1.4);
+    ctx.fillStyle = HIERRO[0]; ctx.fillRect(x - 7.6, y - 6, 3, 4.6);
+    ball(ctx, x - 4, y - 8, 2.8, true); ball(ctx, x + 1.4, y - 8.4, 2.8, true); ball(ctx, x + 6, y - 7.8, 2.6, true);
+  }
+  function balde(ctx, x, y) {
+    shape(ctx, [x - 4.6, y - 8, x + 4.6, y - 8, x + 3.6, y, x - 3.6, y], MADERA[1], 1.3);
+    ctx.fillStyle = MADERA[0]; ctx.fillRect(x - 3.8, y - 7.4, 2.2, 6.6);
+    line(ctx, [x - 4.2, y - 5.6, x + 4.2, y - 5.6], 1, HIERRO[0]);
+    ctx.beginPath(); ctx.ellipse(x, y - 8, 4.6, 1.7, 0, 0, TAU); paint(ctx, '#5d8fa0', 1.1);
+  }
+
+  // Detrás de la dotación y del cañón
+  function bateriaFondo(ctx, pat, b, L, dis) {
+    var i;
+    if (b < 0) {
+      explanada(ctx, MADERA);
+      for (i = -27; i <= 27; i += 9) line(ctx, [i, -11.4, i * 1.08, 7.4], 0.8, MADERA[2]);
+      [[-39, 0], [-15, -9], [0, -10], [15, -9], [39, 0]].forEach(function (p) { gavion(ctx, p[0], p[1]); });
+    } else if (b === 0) {
+      explanada(ctx, PIEDRA);
+      for (i = -26; i <= 26; i += 13) line(ctx, [i, -11.4, i * 1.1, 7.4], 0.8, PIEDRA[2]);
+      line(ctx, [-37, -2, 37, -2], 0.8, PIEDRA[2]);
+      if (L >= 1) {
+        var h = [0, 9, 17, 21][L];
+        baluarte(ctx, h, PIEDRA, false);
+        if (L >= 2) almenas(ctx, h, PIEDRA, L >= 3);
+        if (L >= 3) {
+          box(ctx, -25, -11 - h + 4, 50, 2.6, ORO[1], 1);
+          ctx.save(); ctx.translate(3, 0); escudo(ctx, -11 - h - 12, pat, true); ctx.restore();   // remate del muro
+          garita(ctx, 37);
+        }
+      }
+    } else {
+      var suelo = [TEJA[0], BOLSA[2], MADERA[1]];
+      explanada(ctx, suelo);
+      for (i = -26; i <= 26; i += 13) line(ctx, [i, -11.4, i * 1.1, 7.4], 0.8, suelo[2]);
+      var hb = [0, 7, 11, 15][L];
+      if (L >= 1) baluarte(ctx, hb, TEJA, true);
+      if (L >= 2) horno(ctx, -34, L >= 3 ? 28 : 22, L >= 3 ? -68 : -52, L >= 3);
+    }
+    if (dis) {                                                  // fuera de combate: rajaduras
+      line(ctx, [-20, -12, -16, -7, -19, -3, -14, 2], 1.3);
+      line(ctx, [22, -16, 18, -10, 21, -6, 17, -1], 1.3);
+    }
+  }
+
+  // Delante del cañón: lo que hay al borde, bajo y a los costados para no taparlo
+  function bateriaFrente(ctx, pat, b, L, dis) {
+    var i, s;
+    if (b < 0) {
+      pile(ctx, -29, 11, 2, false);
+      balde(ctx, 30, 13);
+    } else if (b === 0) {
+      if (L >= 1) for (s = -1; s <= 1; s += 2) {
+        wall(ctx, s * 33 - 7, 5, 14, 9, PIEDRA);
+        box(ctx, s * 33 - 8, 2.6, 16, 3, L >= 3 ? ORO[1] : PIEDRA[0], 1.3);
+      }
+      pile(ctx, -20, 14, L >= 2 ? 3 : 2, false);
+      if (L >= 2) pile(ctx, 21, 14, L >= 3 ? 3 : 2, false);
+    } else {
+      sandbag(ctx, -34, 9); sandbag(ctx, -29, 12); sandbag(ctx, -33.5, 4.6);
+      if (L >= 1) pile(ctx, -19, 14, L >= 3 ? 3 : 2, true);
+      if (L >= 3) barrel(ctx, 34, 13); else balde(ctx, 33, 13);
+      if (L >= 2) { sandbag(ctx, 24, 14); sandbag(ctx, 25.5, 9.5); }
+    }
+    if (dis) {
+      for (i = 0; i < 5; i++) shape(ctx, [-26 + i * 12, 15, -23 + i * 12, 9 + (i % 2) * 2, -17 + i * 12, 15], i % 2 ? MADERA[1] : PIEDRA[1], 1);
+      line(ctx, [12, 12, 30, 4], 4.4); line(ctx, [12, 12, 30, 4], 2.4, MADERA[0]);
+    }
+  }
+
+  /* El cañón gira en 3/4: la dirección en el piso es (cos a, sin a · 0,55) y de ahí salen las
+   * ruedas, la cureña y el orden de dibujo. */
+  // El cañón son decenas de trazos: cada postura (rumbo y retroceso, en pasos) se pinta una vez
+  var CANONES = new Map(), CANON = { x: -36, y: -46, w: 72, h: 66 }, PASOS = 64;
+  function cannon(ctx, tw, pat, b, L, a, dis, res) {
+    var ai = ((Math.round(a / TAU * PASOS) % PASOS) + PASOS) % PASOS, rec = Math.ceil((tw.recoil || 0) * 5) / 5;
+    var key = [pat, b, L, dis, res, ai, rec].join(), cv = CANONES.get(key);
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.width = Math.ceil(CANON.w * res); cv.height = Math.ceil(CANON.h * res);
+      var x = cv.getContext('2d');
+      x.setTransform(res, 0, 0, res, -CANON.x * res, -CANON.y * res);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      paintCannon(x, rec, pat, b, L, ai * TAU / PASOS, dis);
+      CANONES.set(key, cv);
+      if (CANONES.size > 480) CANONES.delete(CANONES.keys().next().value);
+    }
+    ctx.drawImage(cv, CANON.x, CANON.y, CANON.w, CANON.h);
+  }
+  function paintCannon(ctx, rec, pat, b, L, a, dis) {
+    var hx = Math.cos(a), hy = Math.sin(a) * 0.55;
+    var ox = -hx * rec * 5, oy = -hy * rec * 5;
+    var B = b === 0 ? 10 + L * 2 : (b === 1 ? 9 + (L >= 3 ? 1 : 0) : 9);
+    var h0 = b === 0 ? 4.6 + L * 0.4 : (b === 1 ? 4.8 + L * 0.65 : 4.6);
+    var h1 = b === 0 ? 3.3 + L * 0.2 : (b === 1 ? 3.8 + L * 0.6 : 3.4);
+    var metal = b === 0 && L >= 1 ? BRONCE : (b === 1 && L >= 1 ? NEGRO : HIERRO);
+    var cureña = L >= 3 ? (b === 0 ? (pat ? AZUL : ['#9cc6ea', '#74acdf', '#5285b8']) : PUNZO) : MADERA;
+    var R = 8.5 + (L >= 2 ? 0.8 : 0);
+    var px = -Math.sin(a) * 10, py = Math.cos(a) * 5.5, lado = py >= 0 ? 1 : -1;      // eje: el lado + es el cercano
+
+    function wheel(s) {
+      var cx = ox + s * px, cy = -R + s * py * 0.6 + oy + 2, i, th;
+      if (dis && s === lado) {                                   // rueda caída
+        ctx.beginPath(); ctx.ellipse(cx + 5, 9, R * 1.1, R * 0.5, 0.15, 0, TAU); ink(ctx, 4.6); ink(ctx, 2.4, cureña[1]);
+        line(ctx, [cx - 3, 8, cx + 13, 10], 1.4); line(ctx, [cx + 4, 5, cx + 6, 13], 1.4);
+        return;
+      }
+      function pt(an) { return [cx + Math.cos(an) * R * hx, cy + Math.cos(an) * R * hy + Math.sin(an) * R]; }
+      ctx.beginPath();
+      for (i = 0; i <= 20; i++) { var q = pt(i / 20 * TAU); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+      ink(ctx, 5); ink(ctx, 2.8, cureña[1]);
+      for (i = 0; i < 8; i++) { th = i * TAU / 8 + rec * 1.4; var e = pt(th); line(ctx, [cx, cy, e[0], e[1]], 2.2); line(ctx, [cx, cy, e[0], e[1]], 0.9, cureña[0]); }
+      ctx.beginPath(); ctx.arc(cx, cy, 2.7, 0, TAU); paint(ctx, L >= 3 ? ORO[1] : HIERRO[1], 1.3);
+    }
+    // punto de la cureña: u a lo largo del caño, v de altura, s costado
+    function P(u, v, s) { return [ox + u * hx + s * px * 0.42, oy + u * hy - v + s * py * 0.42]; }
+    function cheek(s) {
+      var p = [].concat(P(-9, 8, s), P(-4, 18, s), P(4, 18.5, s), P(7, 9, s));
+      shape(ctx, p, s === lado ? cureña[1] : cureña[2], 1.4);
+    }
+    function trail() {
+      var e = P(-21, -1, 0), c = P(-2, 10, 0);
+      line(ctx, [c[0], c[1], e[0], e[1]], 7.4); line(ctx, [c[0], c[1], e[0], e[1]], 5, cureña[1]);
+      line(ctx, [c[0] - 0.6, c[1] - 1.2, e[0] - 0.6, e[1] - 1.2], 1.4, cureña[0]);
+    }
+    function barrel3() {
+      var i, x;
+      ctx.save();
+      ctx.translate(ox, -20 + oy + (dis ? 6 : 0));
+      ctx.rotate(a + (dis ? (hx >= 0 ? 0.35 : -0.35) : 0));
+      if (hx < 0) ctx.scale(1, -1);                              // la luz siempre arriba
+      var p = [-B, -h0, 0, -h0 * 0.95, 20.5, -h1, 20.5, -h1 - 1.4, 24, -h1 - 1.4, 24, h1 + 1.4, 20.5, h1 + 1.4, 20.5, h1, 0, h0 * 0.95, -B, h0];
+      ctx.beginPath(); ctx.arc(-B - 2, 0, 2.6, 0, TAU); paint(ctx, metal[1], 1.4);
+      shape(ctx, p, metal[1], 0);
+      shape(ctx, [-B + 1, -h0 + 1, 20, -h1 + 0.8, 20, -h1 * 0.35, -B + 1, -h0 * 0.4], metal[0], 0);
+      shape(ctx, [-B, h0 * 0.45, 20.5, h1 * 0.45, 20.5, h1, 0, h0 * 0.95, -B, h0], metal[2], 0);
+      path(ctx, p); ink(ctx, 1.6);
+      var bandas = b === 0 ? [[], [-B + 2], [-B + 2, 7], [-B + 2, 7, 15]][L] : (b === 1 ? [[], [3], [-B + 2, 9], [-B + 2, 6, 14]][L] : [-B + 2]);
+      var bc = L >= 3 && b === 0 ? ORO[1] : (b === 1 && L >= 1 ? PUNZO[1] : metal[2]);
+      for (i = 0; i < bandas.length; i++) {
+        x = bandas[i]; var hh = x < 0 ? h0 : h0 + (h1 - h0) * x / 20.5;
+        box(ctx, x, -hh - 0.8, 2.6, hh * 2 + 1.6, bc, 1);
+      }
+      ctx.beginPath(); ctx.ellipse(24, 0, 1.3, h1 - 0.6, 0, 0, TAU); paint(ctx, b === 1 && L >= 3 ? BR2 : '#1a1008', 0.9);
+      ctx.beginPath(); ctx.arc(1, 0, 2.2, 0, TAU); paint(ctx, metal[2], 1);             // muñón
+      ctx.restore();
+    }
+    if (Math.sin(a) < -0.5) { barrel3(); cheek(-lado); cheek(lado); trail(); wheel(-lado); wheel(lado); }
+    else { wheel(-lado); trail(); cheek(-lado); cheek(lado); barrel3(); wheel(lado); }
+  }
+
+  var BATERIAS = {};
+  // Cada capa ocupa solo lo que dibuja: los píxeles transparentes también cuestan
+  var ALTA = { x: -52, y: -84, w: 104, h: 104 }, BAJA = { x: -52, y: -52, w: 104, h: 72 }, PIE = { x: -52, y: -26, w: 104, h: 46 };
+  function capa(ctx, key, res, c, paintIt) {
+    var cv = BATERIAS[key];
+    if (!cv) {
+      cv = BATERIAS[key] = document.createElement('canvas');
+      cv.width = Math.ceil(c.w * res); cv.height = Math.ceil(c.h * res);
+      var x = cv.getContext('2d');
+      x.setTransform(res, 0, 0, res, -c.x * res, -c.y * res);
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      paintIt(x);
+    }
+    ctx.drawImage(cv, c.x, c.y, c.w, c.h);
+  }
+
+  /* Dotación: el que da fuego detrás del cañón, el del atacador junto a la boca y, desde el II,
+   * el que trae la bala (con tenaza, al rojo, en la rama Fuego). Cambian de lado con la puntería. */
+  function gunners(ctx, tw, b, L, t, which) {
+    var act = tw.g ? tw.g.lvl.act : 0, key = act + '.' + b + '.' + L, i, k;
+    var roles = ['', 'Atacador']; if (b >= 0 && L >= 2) roles.push(b === 1 ? 'Tenaza' : 'Bala');
+    if (tw.crewKey !== key) {
+      tw.crewKey = key; tw.crew = [];
+      for (i = 0; i < roles.length; i++) { var look = TD.artilleryLook(act, b, L, roles[i]), c = {}; for (k in look) c[k] = look[k]; tw.crew.push(c); }
+      tw.ramX = null;
+    }
+    var ca = Math.cos(tw.aim);
+    if (!tw.cside) tw.cside = ca >= 0 ? 1 : -1; else if (Math.abs(ca) > 0.25) tw.cside = ca >= 0 ? 1 : -1;
+    var side = tw.cside, dis = tw.disT > 0, built = tw.buildT > 0 ? (0.35 - tw.buildT) / 0.35 : 1;
+    if (built < 0) return;                                       // todavía están llegando
+    var reload = !dis && tw.reload != null && tw.reload >= 0 ? tw.reload : -1;
+    var cheer = !dis && tw.cheerT > 0 && !(tw.since < 0.4) ? 1 - tw.cheerT / 1.2 : -1;
+    var cast = !dis && tw.castT > 0 ? 1 - tw.castT / 0.6 : -1;
+    var busy = cheer >= 0 || cast >= 0;
+    // el del atacador se corre hacia afuera para baquetear
+    var ramTo = side * (reload >= 0 && !busy ? 41 : 34), dt = TD.clamp(t - (tw.ramT || t), 0, 0.1);
+    tw.ramT = t;
+    if (tw.ramX == null) tw.ramX = ramTo;
+    var paso = TD.clamp(ramTo - tw.ramX, -dt * 80, dt * 80);
+    tw.ramX += paso; tw.ramD = (tw.ramD || 0) + Math.abs(paso);
+    for (i = 0; i < tw.crew.length; i++) {
+      if ((i === 2) !== (which === 'back')) continue;
+      var o = tw.crew[i], x = i === 0 ? -side * 33 : (i === 1 ? tw.ramX : -side * 12), y = i === 2 ? -13 : (i === 0 ? 3 : 2);
+      var walk = i === 1 && !dis && !busy && Math.abs(ramTo - tw.ramX) > 1;
+      o.t = t + i * 0.7; o.fw = 1; o.walk = walk; o.dist = walk ? tw.ramD : null;
+      o.face = walk ? (ramTo > tw.ramX ? 1 : -1) : (i === 1 ? -side : side);
+      o.spawn = built < 1 ? built : -1; o.cast = cast; o.cheer = cheer; o.dizzy = dis;
+      o.wind = i === 0 && !dis && !busy && reload < 0 && tw.tgt && tw.cd < 0.4 ? 1 - Math.max(0, tw.cd) / 0.4 : 0;
+      o.atk = i === 0 && !busy ? tw.recoil : 0;
+      o.hurt = i !== 0 && !busy && tw.recoil > 0.5 ? (tw.recoil - 0.5) * 1.2 : 0;      // se apartan del estampido
+      o.ram = i > 0 && reload >= 0 && !busy && !walk ? (reload + (i - 1) * 0.3) % 1 : -1;
+      if (o.ram >= 0) o.hurt = 0;
+      o.ramA = 0;
+      if (i === 1 && o.ram >= 0) {                              // el atacador apunta a la boca del cañón
+        var hxm = x + o.face * 6 * o.s, hym = y - 20 * o.s;
+        o.ramA = TD.clamp(Math.atan2(-20 + Math.sin(tw.aim) * 22 - hym, (Math.cos(tw.aim) * 22 - hxm) * o.face), -1, 0.5);
+      }
+      // sin blancos hace rato, cada uno se da vuelta a mirar el campo
+      var q = ((t + i * 2.3) / 8) % 1;
+      o.view = !dis && !busy && !walk && tw.g && !tw.tgt && tw.since > 3 && reload < 0 && q > 0.62 && q < 0.86 ? 1 : 0;
+      D.unit(ctx, x, y + (dis ? 3 : 0), o);
+    }
+  }
+
+  // Andamio que se ve mientras se levanta la batería
+  function andamioBajo(ctx, a) {
+    var s;
+    ctx.save(); ctx.globalAlpha *= a;
+    for (s = -1; s <= 1; s += 2) pole(ctx, [s * 36, 12, s * 36, -46], 1.8, PAJA);
+    [-12, -38].forEach(function (y) { line(ctx, [-40, y, 40, y], 4.4); line(ctx, [-40, y, 40, y], 2.4, PAJA[1]); });
+    line(ctx, [-36, 8, 36, -38], 2.4); line(ctx, [-36, 8, 36, -38], 0.9, PAJA[0]);
+    ctx.restore();
+  }
+
+  function towerArtilleria(ctx, tw, b, L, t) {
+    var pat = !(tw.g && tw.g.lvl.act > 0);                       // sin partida (menús): Acto I
+    var cols = pat ? [AZUL[1], PUNZO[1]] : ['#74acdf', CAL[0]];
+    var dis = tw.disT > 0;
+    var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
+    var key = [pat, b, L, dis, res].join();
+    capa(ctx, key + 'f', res, b >= 0 && L >= 2 ? ALTA : BAJA, function (x) { bateriaFondo(x, pat, b, L, dis); });
+    // banderas y fuego: lo que se mueve del fondo
+    if (b === 0 && L >= 3) D.flagPole(ctx, 37, -58, 17, D.natFlag(), t, 16, 10, 1);
+    else if (b === 1 && L >= 3) D.flagPole(ctx, 33, -18, 34, 'punzo', t, 14, 9, 1);
+    else if (b < 0 || L >= 1) {
+      var bx = b === 1 ? 32 : -34, by = b === 0 && L >= 1 ? -[0, 14, 22][L] : -8;
+      var asta = b === 0 && L >= 2 ? 24 : 35;                   // que asome por encima de la dotación
+      line(ctx, [bx, by, bx, by - asta], 2.4); line(ctx, [bx, by, bx, by - asta], 0.9, MADERA[0]);
+      pennant(ctx, bx, by - asta, t, b === 1 ? [PUNZO[1], PUNZO[0]] : cols);   // nada de rojo y gualda
+    }
+    if (b === 1 && !dis) {
+      if (L >= 2) {
+        var w = L >= 3 ? 28 : 22, top = L >= 3 ? -68 : -52;
+        llama(ctx, -34, -3, w * 0.34, w * 0.36, t, 2);
+        humo(ctx, -34 - w * 0.175, top - 5, t);
+        if (L >= 3) llama(ctx, -34 - w * 0.175, top - 2, 7, 11, t, 4);
+      }
+    }
+    gunners(ctx, tw, b, L, t, 'back');
+    cannon(ctx, tw, pat, b, L, tw.aim, dis, res);
+    capa(ctx, key + 'd', res, PIE, function (x) { bateriaFrente(x, pat, b, L, dis); });
+    // apuntando hacia abajo, la boca queda por delante de lo que hay al borde
+    if (Math.sin(tw.aim) > 0.5 && !dis) cannon(ctx, tw, pat, b, L, tw.aim, dis, res);
+    gunners(ctx, tw, b, L, t, 'front');
+    if (b === 1 && L === 1) {                                    // Fuego I: el brasero, a un costado
+      if (!dis) llama(ctx, -43, -1, 12, 17, t, 0);
+      brasero(ctx, -43, 5);
+    }
+    if (tw.buildT > 0) andamioBajo(ctx, Math.min(1, tw.buildT / 0.2));
+  }
+
   D.tower = function (ctx, tw) {
     var x = tw.x, y = tw.y;
     D.shadow(ctx, x, y + 5, 30, 10);
@@ -699,10 +1003,10 @@
     ctx.restore();
     // galones de nivel
     if (tw.level > 0) {
-      var i;
+      var i, gy = tw.key === 'artilleria' ? y + 5 : y;
       for (i = 0; i < tw.level; i++) {
         ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x - 8 + i * 8 - 3.5, y + 13); ctx.lineTo(x - 8 + i * 8, y + 9.5); ctx.lineTo(x - 8 + i * 8 + 3.5, y + 13); ctx.lineTo(x - 8 + i * 8, y + 11.5); ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(x - 8 + i * 8 - 3.5, gy + 13); ctx.lineTo(x - 8 + i * 8, gy + 9.5); ctx.lineTo(x - 8 + i * 8 + 3.5, gy + 13); ctx.lineTo(x - 8 + i * 8, gy + 11.5); ctx.closePath();
         ctx.fill(); ctx.stroke();
       }
     }

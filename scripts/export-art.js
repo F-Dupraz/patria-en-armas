@@ -34,6 +34,12 @@ const PERSONAJES = {
     ppu: 3.36, de: 'tirador',
     tinte: '.cas1{fill:#35569b}.cas2{fill:#1f3a6e}.cas3{fill:#152850}.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}' +
       '.sviv{stroke:#cf2b2b}.scas{stroke:#152850}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}'
+  },
+  artillero: { ppu: 3.36 },
+  // Acto I: vivos, borla y escarapela en rojo
+  artilleroRojo: {
+    ppu: 3.36, de: 'artillero',
+    tinte: '.viv1{fill:#e85a4f}.viv2{fill:#cf2b2b}.viv3{fill:#991c22}.sviv{stroke:#cf2b2b}.pom1{fill:#e85a4f}.pom2{fill:#cf2b2b}.spom{stroke:#cf2b2b}'
   }
 };
 const VISTAS = ['side', 'front', 'back'];
@@ -113,9 +119,18 @@ function exportar(nombre, cfg) {
   return data;
 }
 
+// Cada render de resvg reserva memoria fuera de JS y no se libera sola dentro de un bucle: sin
+// forzar la limpieza entre personajes, el proceso se queda sin memoria.
+require('v8').setFlagsFromString('--expose-gc');
+const gc = require('vm').runInNewContext('gc');
+
+(async function () {
 fs.mkdirSync(IMG, { recursive: true });
 const rig = {};
-for (const n of Object.keys(PERSONAJES)) rig[n] = exportar(n, PERSONAJES[n]);
+for (const n of Object.keys(PERSONAJES)) {
+  rig[n] = exportar(n, PERSONAJES[n]);
+  gc(); await new Promise(setImmediate); gc();
+}
 const cuerpo = Object.keys(rig).map(n => {
   const d = rig[n];
   return '  ' + n + ': {\n    w: ' + d.w + ', h: ' + d.h + ', img: \'' + d.img + '\', retrato: ' + (d.retrato ? '\'' + d.retrato + '\'' : 'null') + ',\n' +
@@ -124,3 +139,4 @@ const cuerpo = Object.keys(rig).map(n => {
 fs.writeFileSync(path.join(RAIZ, 'js', 'rig-data.js'),
   '/* Generado por scripts/export-art.js a partir de art-src/. No editar a mano. */\nwindow.TD.RIG = {\n' + cuerpo + '\n};\n');
 console.log('js/rig-data.js listo');
+})();
