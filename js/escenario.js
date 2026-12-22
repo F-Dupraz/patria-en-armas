@@ -862,7 +862,7 @@
     x.setTransform(s, 0, 0, s, 0, 0); x.lineCap = 'round'; x.lineJoin = 'round';
     E.items.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(x); });
     x.globalCompositeOperation = 'source-atop';
-    x.fillStyle = 'rgba(189,157,102,0.24)'; x.fillRect(0, 0, W, H);
+    x.fillStyle = r.velo || 'rgba(189,157,102,0.24)'; x.fillRect(0, 0, W, H);
     c.drawImage(capa, 0, 0, W, H);
     capa.width = capa.height = 0;                    // libera memoria ya (en iOS es escasa)
     if (r.cielo) { c.fillStyle = r.cielo; c.fillRect(0, 0, W, H); }
@@ -873,6 +873,16 @@
   }
 
   TD.Escenario = {
+    // las piezas, para las escenas de los otros actos (js/escenario-acto2.js), que se anotan en `escenas`
+    escenas: ESCENAS,
+    kit: {
+      INK: INK, CAL: CAL, TEJA: TEJA, MADERA: MADERA, ADOBE: ADOBE, PAJA: PAJA, PIEDRA: PIEDRA, BOLSA: BOLSA,
+      AZUL: AZUL, PUNZO: PUNZO, HOJA: HOJA, CUERO: CUERO, NEGRO: NEGRO, AGUA: AGUA, HUECO: HUECO,
+      traza: traza, ink: ink, fill: fill, poli: poli, caja: caja, raya: raya, ovalo: ovalo, sombra: sombra, palo: palo,
+      suelo: suelo, casa: casa, cuadra: cuadra, arbol: arbol, aljibe: aljibe, arco: arco, reja: reja, puerta: puerta,
+      cartel: cartel, bandera: bandera, humo: humo, barril: barril, rueda: rueda, carreta: carreta, fogon: fogon,
+      pasto: pasto, tuna: tuna, ombu: ombu, rancho: rancho, vaca: vaca, corral: corral
+    },
     figuraVecino: figuraVecino,
     // Devuelve el fondo de la batalla, o null si el nivel no tiene escena propia
     crear: function (g) {

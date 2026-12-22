@@ -98,6 +98,7 @@
 
     this.escenario = TD.Escenario ? TD.Escenario.crear(this) : null;   // escena ilustrada del nivel
     this.bg = this.escenario ? null : D.background(this);
+    TD.solarIlustrado = !!this.escenario;                       // el solar nuevo va con las escenas
     this.clima = TD.Clima ? TD.Clima.create(this) : null;     // temática del nivel (niebla, …)
   }
 

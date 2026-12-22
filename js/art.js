@@ -27,8 +27,10 @@
       ctx.beginPath(); ctx.moveTo(x, y - 21 * fk); ctx.lineTo(x + 13 * fk, y - 19 * fk + w); ctx.lineTo(x + 9 * fk, y - 15.5 * fk + w * 0.6);
       ctx.lineTo(x + 13 * fk, y - 12 * fk + w); ctx.lineTo(x, y - 10 * fk); ctx.closePath();
     }
-    pano(); paint(ctx, armed ? '#e0ae32' : '#1f3a6e');
-    if (!armed) line(ctx, [x + 1, y - 15.5 * fk, x + 9 * fk, y - 15.5 * fk + w * 0.6], 3 * fk, '#b3142a');
+    // banderín de época: azul y rojo en el Acto I, celeste y blanco después
+    var es = TD.curFlag === 'es';
+    pano(); paint(ctx, armed ? '#e0ae32' : (es ? '#1f3a6e' : '#74acdf'));
+    if (!armed) line(ctx, [x + 1, y - 15.5 * fk, x + 9 * fk, y - 15.5 * fk + w * 0.6], 3 * fk, es ? '#b3142a' : '#f6f2e4');
     pano(); ink(ctx, 1.1);
     ov(x, y - 21.6 * fk, 1.8 * fk, 1.8 * fk, '#e0ae32', 0.9);
     if (hov || armed) { ctx.beginPath(); ctx.ellipse(x, y, 29 + Math.sin(t * 6) * 1.5, 15 + Math.sin(t * 6), 0, 0, TAU); ink(ctx, 2.2, armed ? '#e0ae32' : '#f6f2e4'); }
@@ -45,7 +47,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.35 * pu) + ')'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(x, y, 30 + pu * 3, 15.5 + pu * 1.5, 0, 0, TAU); ctx.stroke();
     }
-    if (TD.curFlag === 'es') { ctx.save(); solar(ctx, x, y, hov, t, armed, fk); ctx.restore(); return; }
+    if (TD.solarIlustrado) { ctx.save(); solar(ctx, x, y, hov, t, armed, fk); ctx.restore(); return; }
     ctx.fillStyle = 'rgba(30,20,10,0.22)';
     ctx.beginPath(); ctx.ellipse(x, y + 3, 26, 13, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = hov ? '#d9cdb0' : '#bfb49a';

@@ -115,7 +115,7 @@
 
     /* =================== ACTO II =================== */
     {
-      act: 1, name: 'Tucumán', year: '1812', place: 'San Miguel de Tucumán', theme: 'campo', clima: 'langostas',
+      act: 1, name: 'Tucumán', year: '1812', place: 'San Miguel de Tucumán', theme: 'campo', escena: 'tucuman', clima: 'langostas',
       gold: 320, lives: 20, hpMul: 1.35, mapPos: [366, 172],
       paths: [
         { pts: [[-40, 300], [200, 280], [380, 160], [600, 180], [700, 340], [560, 500], [760, 590], [1000, 520], [1080, 340], [1320, 300]] }
@@ -141,7 +141,7 @@
       ]
     },
     {
-      act: 1, name: 'San Lorenzo', year: '1813', place: 'Orillas del Paraná', theme: 'costa', clima: 'amanecer',
+      act: 1, name: 'San Lorenzo', year: '1813', place: 'Orillas del Paraná', theme: 'costa', escena: 'sanlorenzo', clima: 'amanecer',
       gold: 340, lives: 20, hpMul: 1.3, mapPos: [550, 364],
       paths: [
         { pts: [[40, 200], [250, 180], [480, 260], [700, 200], [950, 280], [1320, 270]] },
@@ -168,7 +168,7 @@
       ]
     },
     {
-      act: 1, name: 'El Cruce de los Andes', year: '1817', place: 'Cordillera de los Andes', theme: 'montana', clima: 'niebla',
+      act: 1, name: 'El Cruce de los Andes', year: '1817', place: 'Cordillera de los Andes', theme: 'montana', escena: 'andes', clima: 'niebla',
       gold: 360, lives: 20, hpMul: 1.65, mapPos: [210, 388],
       paths: [
         { pts: [[-40, 560], [240, 560], [420, 470], [240, 360], [400, 240], [640, 250], [760, 400], [640, 540], [860, 600], [1060, 520], [1040, 340], [1180, 200], [1320, 170]] }
@@ -195,7 +195,7 @@
       ]
     },
     {
-      act: 1, name: 'Chacabuco', year: '1817', place: 'Cuesta de Chacabuco, Chile', theme: 'campo',
+      act: 1, name: 'Chacabuco', year: '1817', place: 'Cuesta de Chacabuco, Chile', theme: 'campo', escena: 'chacabuco',
       gold: 460, lives: 20, hpMul: 1.12, mapPos: [146, 420],
       paths: [
         { pts: [[1320, 180], [1040, 200], [860, 320], [620, 240], [400, 300], [260, 300], [-40, 340]] },
@@ -223,7 +223,7 @@
       ]
     },
     {
-      act: 1, name: 'Maipú', year: '1818', place: 'Llanos del Maipo, Chile', theme: 'campo',
+      act: 1, name: 'Maipú', year: '1818', place: 'Llanos del Maipo, Chile', theme: 'campo', escena: 'maipu',
       gold: 580, lives: 20, hpMul: 1.1, mapPos: [150, 492],
       paths: [
         { pts: [[-40, 160], [240, 200], [460, 340], [660, 360], [880, 300], [1060, 420], [1320, 440]] },

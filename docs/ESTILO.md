@@ -259,9 +259,10 @@ sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa,
 
 ### Escenarios de batalla
 
-El terreno de cada batalla se compone a mano en `js/escenario.js`, con el `escena` del nivel en
+El terreno de cada batalla se compone a mano en `js/escenario.js` (el motor, las piezas y el Acto I)
+y `js/escenario-acto2.js` (Acto II), con el `escena` del nivel en
 `js/levels.js`. Cuenta **dónde** se pelea: geografía, hitos y ambiente. Los niveles sin `escena`
-(Actos II y III y Resistencia) siguen en `D.background` (`js/art.js`).
+(Acto III y Resistencia) siguen en `D.background` (`js/art.js`).
 
 ```
  suelo y aguadas ─► descampado de cada solar ─► camino enemigo ─► edificios, apagados ─► lo vivo
@@ -273,6 +274,11 @@ El terreno de cada batalla se compone a mano en `js/escenario.js`, con el `escen
 | La Reconquista | `reconquista` | damero colonial, charcos, Plaza Mayor (Recova y Cabildo), el Fuerte, el río al este | banderas, agua, velero, gaviotas, humo |
 | Los Corrales de Miserere | `miserere` | campo, corrales con hacienda, quintas con cerco de tunas, pulpería, la ciudad al este | la hacienda pasta, banderola, humo |
 | La Defensa | `defensa` | ciudad en guerra: barricadas, casas rotas, vecinos en azoteas, Santo Domingo, Cabildo | vecinos, banderas, agua, humo |
+| Tucumán | `tucuman` | Aconquija, San Miguel, ranchos con tropilla, lapachos en flor, el manantial | caballos, carancho, banderas, agua, humo |
+| San Lorenzo | `sanlorenzo` | barranca del Paraná, lanchas realistas, convento de San Carlos, el pino, caballos escondidos | veleros, agua, caranchos, caballos, bandera |
+| El Cruce de los Andes | `andes` | cordillera y Aconcagua, campamento con mulas y cañón en zorra, casucha, arroyo, neveros | cóndores, mulas, arroyo, humo |
+| Chacabuco | `chacabuco` | lomas de la cuesta, espinos y quiscos, las casas de Chacabuco | caranchos, bandera, humo |
+| Maipú | `maipu` | cordillera, Cerrillos, chacras, acequia, álamos, viña, Lo Espejo | caballos, caranchos, agua, bandera, humo |
 
 Cada nivel del Acto I suma además su temática (`clima`, en `js/clima.js`):
 
@@ -297,7 +303,10 @@ Reglas:
 - **Las casas no se enciman:** pasillo entre una y otra, y los árboles solo en lotes vacíos
   (`huerto`), nunca sobre una fachada.
 - En las azoteas, **nada de rojo**: se confundiría con un casaca roja.
-- En el Acto I el solar es un cerco de piedras con banderín azul y rojo (`solar`, en `js/art.js`).
+- En los niveles con escena el solar es un cerco de piedras (`solar`, en `js/art.js`) con banderín
+  azul y rojo en el Acto I, celeste y blanco en el Acto II.
+- Las montañas van en el borde de arriba, fuera del área de juego, con su piedemonte (`pie`) para
+  que no queden como calcomanías.
 - Carteles de pergamino como los del mapa de campaña, pocos y lejos de los solares.
 
 ---
@@ -704,7 +713,7 @@ mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul).
 |---|---|---|
 | `art-src/<personaje>.svg` | dibujo de las piezas y pivotes | a mano |
 | `js/rig-chars.js` | arma, agarre y puntos clave de las poses | a mano |
-| `js/escenario.js` | el terreno ilustrado de cada batalla | a mano |
+| `js/escenario.js`, `js/escenario-acto2.js` | el terreno ilustrado de cada batalla | a mano |
 | `js/rig.js` | caminata, golpe, gestos y orden de dibujo, comunes a todos | solo para cambiar todos |
 | `js/rig-data.js`, `img/*.png` | recortes, pivotes y hojas | no, se generan |
 
