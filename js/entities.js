@@ -191,7 +191,7 @@
             if (TD.dist(e.x, e.y, this.x, this.y) < 120) {
               this.castT = CAST;
               e.hp = Math.min(e.maxHp, e.hp + Math.min(70, e.maxHp * 0.12));
-              g.addFx({ k: 'heal', x: e.x, y: e.y - e.h, dur: 0.8 });
+              g.addFx(TD.ancla({ k: 'heal', x: e.x, y: e.y - e.h, dur: 0.8 }, e));
               any = true;
             }
           }
@@ -206,7 +206,7 @@
           if (this.invisCd <= 0) {
             this.invis = 3.5; this.invisCd = 9; this.castT = CAST;
             if (this.blocker) { if (this.blocker.target === this) this.blocker.target = null; this.blocker = null; }
-            g.addFx({ k: 'puff', x: this.x, y: this.y - 10, dur: 0.5, color: '#6a5a7a', seed: this.anim });
+            g.addFx(TD.ancla({ k: 'puff', x: this.x, y: this.y - 10, dur: 0.5, color: '#6a5a7a', seed: this.anim }, this));
           }
         }
         break;
@@ -217,7 +217,7 @@
         if (sana) {
           this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.05 * dt);
           this.regenFx = (this.regenFx || 0) - dt;
-          if (this.regenFx <= 0) { this.regenFx = 0.7; g.addFx({ k: 'heal', x: this.x, y: this.y - this.h, dur: 0.7 }); }
+          if (this.regenFx <= 0) { this.regenFx = 0.7; g.addFx(TD.ancla({ k: 'heal', x: this.x, y: this.y - this.h, dur: 0.7 }, this)); }
         }
         break;
     }
@@ -565,7 +565,7 @@
     this.wind = 0; this.ready = false;
     if (this.temp) {
       this.life -= dt;
-      if (this.life <= 0) { this.dead = true; this.gone = true; this.release(); this.g.addFx({ k: 'puff', x: this.x, y: this.y, dur: 0.5, seed: this.anim }); return; }
+      if (this.life <= 0) { this.dead = true; this.gone = true; this.release(); this.g.addFx(TD.ancla({ k: 'puff', x: this.x, y: this.y, dur: 0.5, seed: this.anim }, this)); return; }
     }
     if (this.stunT > 0) { this.stunT -= dt; this.moving = false; return; }
 
@@ -599,7 +599,7 @@
           this.atkT = this.st.rate;
           this.atkAnim = 1; this.wind = 0;
           e.damage(this.st.dmg, this.st.type || 'cont', { hero: this.isHero, quiet: !this.isHero && Math.random() < 0.6 });
-          if (this.isHero) { TD.Audio.play('slash'); this.g.addFx({ k: 'slash', x: e.x, y: e.cy(), r: 13, ang: this.face > 0 ? 0 : Math.PI, dur: 0.22 }); }
+          if (this.isHero) { TD.Audio.play('slash'); this.g.addFx(TD.ancla({ k: 'slash', x: e.x, y: e.cy(), r: 13, ang: this.face > 0 ? 0 : Math.PI, dur: 0.22 }, e)); }
         }
       } else want = this.mvA;
     } else {
@@ -691,9 +691,9 @@
       this.maxHp = Math.round(this.maxHp * 1.08);
       this.st.dmg *= 1.06;
       this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.3);
-      this.g.addText(this.x, this.y - this.topH() - 16, '¡Nivel ' + this.level + '!', '#ffd76a', 16);
+      this.g.addText(this.x, this.y - this.topH() - 16, '¡Nivel ' + this.level + '!', '#ffd76a', 16, this);
       this.g.addFx({ k: 'ring', x: this.x, y: this.y, r: 46, color: D.GOLD, dur: 0.6, w: 3 });
-      for (var sp = 0; sp < 6; sp++) J.part(this.g, { k: 'sparkle', x: this.x + TD.rand(-16, 16), y: this.y - TD.rand(10, 40), vx: 0, vy: -TD.rand(20, 45), life: TD.rand(0.6, 1), r: TD.rand(2.5, 4) });
+      for (var sp = 0; sp < 6; sp++) J.part(this.g, TD.ancla({ k: 'sparkle', x: this.x + TD.rand(-16, 16), y: this.y - TD.rand(10, 40), vx: 0, vy: -TD.rand(20, 45), life: TD.rand(0.6, 1), r: TD.rand(2.5, 4) }, this));
       TD.Audio.play('levelup');
     }
   };
@@ -720,7 +720,7 @@
         this.revive(this.hx, this.hy);
         g.addFx({ k: 'ring', x: this.x, y: this.y, r: 50, color: D.CELESTE, dur: 0.6 });
         this.hitFlash = 0.08;
-        g.addText(this.x, this.y - Math.max(50, this.topH() + 14), '¡' + this.def.name + ' vuelve al combate!', '#ffffff', 14);
+        g.addText(this.x, this.y - Math.max(50, this.topH() + 14), '¡' + this.def.name + ' vuelve al combate!', '#ffffff', 14, this);
       }
       return;
     }
@@ -740,18 +740,18 @@
       g.addFx({ k: 'charge', x: x, y: y, face: this.face, dur: 0.9 });
       g.addFx({ k: 'dust', x: x, y: y, r: 90, dur: 0.9, seed: 2 });
       g.kick(0.35); g.hitStop(0.06);
-      g.addText(x, y - Math.max(60, this.topH() + 14), '¡Carga de granaderos!', '#ffffff', 16);
+      g.addText(x, y - Math.max(60, this.topH() + 14), '¡Carga de granaderos!', '#ffffff', 16, this);
     } else if (this.key === 'belgrano') {
       for (i = 0; i < g.towers.length; i++) {
         if (TD.dist(x, y, g.towers[i].x, g.towers[i].y) < 260) g.towers[i].buffT = 8 * pow;
       }
       for (i = 0; i < g.soldiers.length; i++) {
         var s = g.soldiers[i];
-        if (!s.dead && TD.dist(x, y, s.x, s.y) < 260) { s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.6); g.addFx({ k: 'heal', x: s.x, y: s.y - 30, dur: 0.8 }); }
+        if (!s.dead && TD.dist(x, y, s.x, s.y) < 260) { s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.6); g.addFx(TD.ancla({ k: 'heal', x: s.x, y: s.y - 30, dur: 0.8 }, s)); }
       }
-      g.addFx({ k: 'flag', x: x, y: y, dur: 2.2 });
+      g.addFx(TD.ancla({ k: 'flag', x: x, y: y, dur: 2.2 }, this));
       g.addFx({ k: 'ring', x: x, y: y, r: 260, color: D.CELESTE, dur: 0.9, w: 4 });
-      g.addText(x, y - 78, '¡Jurar la bandera!', '#ffffff', 16);
+      g.addText(x, y - 78, '¡Jurar la bandera!', '#ffffff', 16, this);
     } else {
       for (i = 0; i < g.enemies.length; i++) {
         e = g.enemies[i];
@@ -760,7 +760,7 @@
       }
       g.addFx({ k: 'riders', x: x, y: y, r: 150, dur: 1.4 });
       g.addFx({ k: 'ring', x: x, y: y, r: 175, color: '#e9c64a', dur: 0.8, w: 3 });
-      g.addText(x, y - 60, '¡Guerra gaucha!', '#ffffff', 16);
+      g.addText(x, y - 60, '¡Guerra gaucha!', '#ffffff', 16, this);
     }
     this.castT = CAST;
     this.abCd = this.abilityCd();
@@ -780,6 +780,7 @@
     this.tx = tx; this.ty = ty;
     this.o = o || {};
     this.dead = false; this.t = 0; this.spin = 0;
+    if (this.o.de) { this.dx = this.o.de.x; this.dy = this.o.de.y; }       // solo para dibujarlo (despegue)
     if (kind === 'ball' || kind === 'shell') {
       this.T = this.o.T || TD.clamp(TD.dist(x, y, tx, ty) / 300, 0.45, 1.1);
       this.arc = this.o.arc || 46;
@@ -818,7 +819,29 @@
     this.x += dx / d * step; this.y += dy / d * step;
   };
 
+  // Cuánto se separa del piso el proyectil, entre la mano de quien tira y el cuerpo de quien recibe:
+  // con la lupa del celular se dibuja corrido en esa proporción (la trayectoria real es la de siempre)
+  Proj.prototype.despegue = function (out) {
+    var o = this.o, tg = o.a || this.target, d0 = TD.dist(this.x, this.y, this.sx, this.sy), d1 = TD.dist(this.x, this.y, this.tx, this.ty);
+    var p = this.T ? Math.min(1, this.t / this.T) : d0 / (d0 + d1 || 1), de = o.de;
+    out.x = de ? (this.sx - this.dx) * (1 - p) : 0; out.y = de ? (this.sy - this.dy) * (1 - p) : 0;
+    if (tg) { out.x += (this.tx - tg.x) * p; out.y += (this.ty - tg.y) * p; }
+    return out;
+  };
+
+  var LEJOS = { x: 0, y: 0 };
   Proj.prototype.draw = function (ctx) {
+    var z = TD.View.zoom;
+    if (z === 1) { this.pinta(ctx); return; }
+    this.despegue(LEJOS);
+    ctx.save();
+    ctx.translate(LEJOS.x * (z - 1), LEJOS.y * (z - 1));
+    TD.lupa(ctx, this.x, this.y, z);
+    this.pinta(ctx);
+    ctx.restore();
+  };
+
+  Proj.prototype.pinta = function (ctx) {
     var k = this.kind;
     if (k === 'ball' || k === 'shell') {
       var p = this.t / this.T, r = (k === 'shell' ? 3.2 : 3.6) * (this.o.size || 1);

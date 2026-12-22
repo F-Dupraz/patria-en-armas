@@ -33,7 +33,8 @@ La Resistencia usa el tema del Acto II, que es el acto de su nivel (`act: 1`).
 | Calma ↔ oleada | cruce entre dos mezclas completas del mismo largo, sincronizadas a la muestra |
 | Entra el jefe | su tema arranca encima; las capas del acto siguen corriendo en silencio |
 | Muere el jefe | a los 4 s vuelve la oleada, en el lugar por donde iba |
-| Victoria o derrota | la música se va y queda el efecto |
+| Victoria | la música se va; estrellas de a una → fanfarria → condecoraciones de a una (`finalBatalla`, en `js/ui.js`) |
+| Derrota | la música se va, suena la derrota y después las condecoraciones |
 | Pausa | más baja y opaca, como antes |
 
 ### Decisiones

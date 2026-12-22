@@ -515,6 +515,7 @@
    * El caballo son las piezas h-*. El jinete usa las mismas piezas y poses que un soldado de a
    * pie, achicado (horse.rider) y con la cadera apoyada en la montura (horse.seat). */
   var GSTANCE = 0.35, HF = { x: 0, y: 0 };
+  var FRENO = { x: 0, y: 0 };                          // la boca del caballo, vista desde el jinete: ahí terminan las riendas
   // Pata en el galope: igual que foot(), apoya sin patinar y en el aire se recoge
   function hoof(c, amp) {
     c -= Math.floor(c);
@@ -558,7 +559,7 @@
 
   // Jinete de perfil, ya en sus coordenadas. `mounted` es falso cuando cayó.
   function riderSide(o, m, mounted) {
-    var w = m.walk, hip = py('muslo-a'), k = CH.horse.rider, fl = w * (0.42 + Math.sin(m.cyc * TAU) * 0.16) + Math.sin((o.t || 0) * 2) * 0.03;
+    var w = m.walk, hip = py('muslo-a'), fl = w * (0.42 + Math.sin(m.cyc * TAU) * 0.16) + Math.sin((o.t || 0) * 2) * 0.03;
     rest('poncho-vuelo', fl);
     if (CH.oficial) rest('capa', fl * 0.9 - 0.06);
     arm('b', px('brazo-b'), py('brazo-b'), P.bx, P.by, 1);
@@ -566,9 +567,10 @@
     rest('torso');
     poncho(w);
     if (mounted) {
-      ridingLeg('a', 5, hip + 9.6);       // la pierna va por delante del poncho y del caballo        // riendas, hasta el freno del caballo
+      ridingLeg('a', 5, hip + 9.6);       // la pierna va por delante del poncho y del caballo
+      // riendas: de la mano al freno, colgando un poco. Siguen a la cabeza (ver bocado)
       ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(P.bx, P.by); ctx.quadraticCurveTo(P.bx + 9, P.by + 1, 32 / k, (-29 - CH.horse.seat) / k + hip); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(P.bx, P.by); ctx.quadraticCurveTo(lerp(P.bx, FRENO.x, 0.32), lerp(P.by, FRENO.y, 0.32) + 3.2, FRENO.x, FRENO.y); ctx.stroke();
     }
     headPieces(o, true);
     lanceAndArm(o, m, P.fx, P.fy, P.fa, -1);
@@ -601,12 +603,12 @@
       piece('h-pata-' + k, hx, hy, IK.a1);
       piece('h-cana-' + k, IK.ex, IK.ey, IK.a2);
     }
+    function cabeceo() { return Math.sin(ph - 0.6) * 0.1 * w + Math.sin(t * 1.3) * 0.035 * (1 - w) - hurt * 0.22 + m.dizzy * 0.3 + rr * 0.25; }
     function horse() {
       leg('tras-b', 0, false); leg('del-b', 0.45, true);
       ctx.save(); body();
       rest('h-cola', w * (0.75 + Math.sin(ph) * 0.15) + Math.sin(t * 2.1) * 0.1);
-      var nod = Math.sin(ph - 0.6) * 0.1 * w + Math.sin(t * 1.3) * 0.035 * (1 - w) - hurt * 0.22 + m.dizzy * 0.3 + rr * 0.25;
-      var n = VW['h-cuello'];
+      var nod = cabeceo(), n = VW['h-cuello'];
       ctx.save();
       ctx.translate(n[6] + 2.5, n[7] + 2); ctx.rotate(nod); ctx.translate(-n[6], -n[7]);     // adelantado: no tapar la cara
       rest('h-cuello'); rest('h-cabeza', nod * 0.4);
@@ -616,6 +618,20 @@
       leg('tras', 0.12, false); leg('del', 0.57, true);
       ctx.save(); body(); rest('h-montura'); ctx.restore();
     }
+    // Dónde quedó el freno: el mismo camino que hace la cabeza (cabeceo, cuello y encabritada),
+    // pasado a las coordenadas del jinete, que va sentado en (sx, sy) y girado `sa`
+    function bocado(sx, sy, sa) {
+      var n = VW['h-cuello'], h = VW['h-cabeza'], nod = cabeceo(), x = 25.5, y = -31, k = H.rider;
+      function gira(cx, cy, a, tx, ty) {
+        var c = Math.cos(a), s = Math.sin(a), u = x - cx, v = y - cy;
+        x = tx + u * c - v * s; y = ty + u * s + v * c;
+      }
+      gira(h[6], h[7], nod * 0.4, h[6], h[7]);
+      gira(n[6], n[7], nod, n[6] + 2.5, n[7] + 2);
+      gira(ox, oy, pitch, ox - P.dx * 0.15, oy + bob);
+      gira(sx, sy, -sa, 0, 0);
+      FRENO.x = x / k; FRENO.y = y / k + py('muslo-a');
+    }
     ctx.save();
     ctx.translate(away * 42 - P.dx * 0.15, 0);
     horse();
@@ -623,8 +639,9 @@
     ctx.save();
     if (o.down) seat(lerp(-1, -9, fallK), lerp(H.seat, -6, fallK), -1.45 * fallK);
     else {
-      var dx = -4 - ox, dy = H.seat - oy;
-      seat(ox + dx * cos - dy * sin + P.dx * 0.5, oy + bob + dx * sin + dy * cos, P.lean + w * 0.1 + pitch * 0.35);
+      var dx = -4 - ox, dy = H.seat - oy, sx = ox + dx * cos - dy * sin + P.dx * 0.5, sy = oy + bob + dx * sin + dy * cos, sa = P.lean + w * 0.1 + pitch * 0.35;
+      bocado(sx, sy, sa);
+      seat(sx, sy, sa);
     }
     riderSide(o, m, !o.down);
     ctx.restore();

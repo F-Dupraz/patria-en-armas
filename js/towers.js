@@ -97,9 +97,9 @@
     this.maxHp = 140 + this.level * 40; this.hp = this.maxHp;
     if (this.key === 'granaderos') this.syncSoldierStats();
     g.addFx({ k: 'ring', x: this.x, y: this.y, r: 46, color: D.GOLD, dur: 0.5, w: 3 });
-    g.addFx({ k: 'dust', x: this.x, y: this.y + 4, r: 30, dur: 0.6, seed: this.level });
+    g.addFx(TD.ancla({ k: 'dust', x: this.x, y: this.y + 4, r: 30, dur: 0.6, seed: this.level }, this));
     this.popT = 0.4;
-    for (var sp = 0; sp < 5; sp++) TD.Juice.part(g, { k: 'sparkle', x: this.x + TD.rand(-22, 22), y: this.y - TD.rand(20, 60), vx: 0, vy: -TD.rand(15, 35), life: TD.rand(0.5, 0.9), r: TD.rand(2.5, 4) });
+    for (var sp = 0; sp < 5; sp++) TD.Juice.part(g, TD.ancla({ k: 'sparkle', x: this.x + TD.rand(-22, 22), y: this.y - TD.rand(20, 60), vx: 0, vy: -TD.rand(15, 35), life: TD.rand(0.5, 0.9), r: TD.rand(2.5, 4) }, this));
     TD.Audio.play('upgrade');
     if (this.level === 3) {
       this.abCd = 2;
@@ -141,11 +141,11 @@
     if (this.disT > 0) return;
     this.hp -= d;
     this.hurtT = 0.25;
-    this.g.addFx({ k: 'smoke', x: this.x + TD.rand(-10, 10), y: this.y - 24, dur: 0.6, r: 4, grow: 8 });
+    this.g.addFx(TD.ancla({ k: 'smoke', x: this.x + TD.rand(-10, 10), y: this.y - 24, dur: 0.6, r: 4, grow: 8 }, this));
     if (this.hp <= 0) {
       this.hp = 0; this.disT = 5;
-      this.g.addText(this.x, this.y - 82, '¡Torre fuera de combate!', '#ffb0a0', 14);
-      this.g.addFx({ k: 'boom', x: this.x, y: this.y - 18, r: 30, dur: 0.5 });
+      this.g.addText(this.x, this.y - 82, '¡Torre fuera de combate!', '#ffb0a0', 14, this);
+      this.g.addFx(TD.ancla({ k: 'boom', x: this.x, y: this.y - 18, r: 30, dur: 0.5 }, this));
       this.g.kick(0.3);
       TD.Audio.play('disabled');
     }
@@ -188,8 +188,8 @@
     if (this.abCd > 0) { this.abCd -= dt; if (this.abCd <= 0 && this.level >= 3) TD.Audio.play('ready'); }
     if (this.disT > 0) {
       this.disT -= dt;
-      if (Math.random() < dt * 5) g.addFx({ k: 'smoke', x: this.x + TD.rand(-12, 12), y: this.y - 26, dur: 0.9, r: 4, grow: 9, color: '#6a6258' });
-      if (this.disT <= 0) { this.hp = this.maxHp; g.addText(this.x, this.y - 70, 'Reparada', '#cfe8ff', 13); }
+      if (Math.random() < dt * 5) g.addFx(TD.ancla({ k: 'smoke', x: this.x + TD.rand(-12, 12), y: this.y - 26, dur: 0.9, r: 4, grow: 9, color: '#6a6258' }, this));
+      if (this.disT <= 0) { this.hp = this.maxHp; g.addText(this.x, this.y - 70, 'Reparada', '#cfe8ff', 13, this); }
       return;
     }
     if (this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + 4 * dt);
@@ -200,7 +200,7 @@
         var s = this.soldiers[i];
         if (s.dead) {
           s.respawn -= dt;
-          if (s.respawn <= 0) { s.revive(this.x, this.y + 8); g.addFx({ k: 'puff', x: this.x, y: this.y + 4, dur: 0.4, seed: i }); }
+          if (s.respawn <= 0) { s.revive(this.x, this.y + 8); g.addFx(TD.ancla({ k: 'puff', x: this.x, y: this.y + 4, dur: 0.4, seed: i }, this)); }
         }
       }
       return;
@@ -293,9 +293,10 @@
     var crit = st.crit > 0 && Math.random() < st.crit;
     var dmg = st.dmg * (crit ? st.critMult : 1);
     this.recoil = 1; this.shots++;
-    g.addFx({ k: 'flash', x: m.x, y: m.y, ang: Math.atan2(e.cy() - m.y, e.x - m.x), dur: 0.09 });
-    g.addFx({ k: 'smoke', x: m.x, y: m.y, dur: 0.5, r: 2.5, grow: 6, rise: 10 });
+    g.addFx(TD.ancla({ k: 'flash', x: m.x, y: m.y, ang: Math.atan2(e.cy() - m.y, e.x - m.x), dur: 0.09 }, this));
+    g.addFx(TD.ancla({ k: 'smoke', x: m.x, y: m.y, dur: 0.5, r: 2.5, grow: 6, rise: 10 }, this));
     g.projs.push(new TD.Proj(g, 'bullet', m.x, m.y, e, e.x, e.cy(), {
+      de: this,
       onHit: function (t) { if (t) { t.damage(dmg, st.type, { pierce: st.pierce, crit: crit }); TD.Audio.play('hit'); } }
     }));
     TD.Audio.play('shot');
@@ -312,11 +313,11 @@
     this.recoil = 1; this.shots++;
     this.tgt = e; this.since = 0; this.lastRate = st.rate * (this.buffT > 0 ? 0.7 : 1);
     var mx = sx + Math.cos(this.aim) * 24, my = sy + Math.sin(this.aim) * 24;
-    g.addFx({ k: 'flash', x: mx, y: my, ang: this.aim, dur: 0.12, s: 1.8 });
-    g.addFx({ k: 'smoke', x: mx, y: my, dur: 0.8, r: 6, grow: 12, rise: 14 });
+    g.addFx(TD.ancla({ k: 'flash', x: mx, y: my, ang: this.aim, dur: 0.12, s: 1.8 }, this));
+    g.addFx(TD.ancla({ k: 'smoke', x: mx, y: my, dur: 0.8, r: 6, grow: 12, rise: 14 }, this));
     var fire = st.type === 'fuego';
     g.projs.push(new TD.Proj(g, 'ball', mx, my, null, p.x, p.y - 4, {
-      T: T, size: st.ball || 1, fire: fire, arc: 40 + T * 20,
+      de: this, T: T, size: st.ball || 1, fire: fire, arc: 40 + T * 20,
       onHit: function (x, y) { g.explode(x, y, st.splash, st.dmg, st.type, { burn: st.burn, burnT: st.burnT, naval: st.naval }); }
     }));
     TD.Audio.play('cannon');
@@ -328,6 +329,7 @@
     this.recoil = 1; this.shots++;
     this.tgt = e; this.since = 0;
     g.projs.push(new TD.Proj(g, 'bola', this.x + 25 + this.face * 6, this.y - 20, e, e.x, e.cy(), {
+      de: this,
       onHit: function (t, x, y) {
         if (!t) return;
         t.damage(st.dmg, st.type, {});
@@ -360,7 +362,7 @@
         if (e.dead || e.gone) return;
         e.damage(st.dmg * (1 + st.back), st.type, {});
         e.slow(st.slow, st.slowT);
-        g.addFx({ k: 'slash', x: e.x, y: e.cy(), r: 14, ang: Math.atan2(e.y - by, e.x - bx), dur: 0.22 });
+        g.addFx(TD.ancla({ k: 'slash', x: e.x, y: e.cy(), r: 14, ang: Math.atan2(e.y - by, e.x - bx), dur: 0.22 }, e));
         TD.Audio.play('slash');
       }
     });
@@ -402,20 +404,20 @@
     } else if (this.key === 'artilleria') {
       // Descarga de metralla
       tg = this.pickTargets(1, st.range * 1.25, false, false);
-      if (!tg.length) { g.addText(this.x, this.y - 70, 'Sin blancos a tiro', '#f0d8c8', 13); return false; }
+      if (!tg.length) { g.addText(this.x, this.y - 70, 'Sin blancos a tiro', '#f0d8c8', 13, this); return false; }
       e = tg[0];
       this.aim = Math.atan2(e.y - (this.y - 20), e.x - this.x);
       this.recoil = 1; this.castT = 0.6;
       var R = this.branch === 1 ? 150 : 130;
-      g.addFx({ k: 'pellets', x: this.x, y: this.y - 20, x2: e.x, y2: e.y - 8, dur: 0.35 });
-      g.addFx({ k: 'flash', x: this.x + Math.cos(this.aim) * 24, y: this.y - 20 + Math.sin(this.aim) * 24, ang: this.aim, dur: 0.15, s: 2.6 });
+      g.addFx(TD.ancla({ k: 'pellets', x: this.x, y: this.y - 20, x2: e.x, y2: e.y - 8, dur: 0.35 }, this));
+      g.addFx(TD.ancla({ k: 'flash', x: this.x + Math.cos(this.aim) * 24, y: this.y - 20 + Math.sin(this.aim) * 24, ang: this.aim, dur: 0.15, s: 2.6 }, this));
       g.explode(e.x, e.y, R, this.branch === 1 ? 150 : 190, st.type, { burn: st.burn, burnT: st.burnT, flat: true, naval: st.naval });
-      g.addText(this.x, this.y - 70, '¡Metralla!', '#ffffff', 17);
+      g.addText(this.x, this.y - 70, '¡Metralla!', '#ffffff', 17, this);
       TD.Audio.play('cannon');
     } else if (this.key === 'tiradores') {
       // Tiro certero: atraviesa a todos los enemigos en línea
       tg = this.pickTargets(1, st.range * 1.5, false, false);
-      if (!tg.length) { g.addText(this.x, this.y - 90, 'Sin blancos a tiro', '#f0d8c8', 13); return false; }
+      if (!tg.length) { g.addText(this.x, this.y - 90, 'Sin blancos a tiro', '#f0d8c8', 13, this); return false; }
       e = tg[0];
       this.face = e.x >= this.x ? 1 : -1;
       this.aimL = Math.atan2(e.cy() - this.muzzle().y, Math.abs(e.x - this.x) + 1); this.aimU = 1; this.since = 0; this.tgt = e;
@@ -432,9 +434,9 @@
         if (perp <= 16 + o.r) { o.damage(this.branch === 0 ? 320 : 220, 'perf', { pierce: 0.5 }); n++; }
       }
       this.recoil = 1; this.castT = 0.6;
-      g.addFx({ k: 'tracer', x: m.x, y: m.y, x2: ex, y2: ey, dur: 0.45, w: 6, color: '#ffe9a0' });
-      g.addFx({ k: 'flash', x: m.x, y: m.y, ang: ang, dur: 0.15, s: 2.2 });
-      g.addText(this.x, this.y - 96, '¡Tiro certero!', '#ffffff', 17);
+      g.addFx(TD.ancla({ k: 'tracer', x: m.x, y: m.y, x2: ex, y2: ey, dur: 0.45, w: 6, color: '#ffe9a0' }, this));
+      g.addFx(TD.ancla({ k: 'flash', x: m.x, y: m.y, ang: ang, dur: 0.15, s: 2.2 }, this));
+      g.addText(this.x, this.y - 96, '¡Tiro certero!', '#ffffff', 17, this);
       TD.Audio.play('shot');
     } else {
       // Montonera: gauchos a caballo por unos segundos
@@ -449,7 +451,7 @@
       }
       this.castT = 0.6;
       g.addFx({ k: 'dust', x: nx, y: ny, r: 70, dur: 0.9, seed: 5 });
-      g.addText(this.x, this.y - 60, '¡Montonera!', '#ffffff', 17);
+      g.addText(this.x, this.y - 60, '¡Montonera!', '#ffffff', 17, this);
       TD.Audio.play('horn');
     }
     this.abCd = this.def.ability.cd;

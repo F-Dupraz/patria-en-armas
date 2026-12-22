@@ -46,11 +46,11 @@ Unidad de medida `u` = 1 unidad del mundo (1280×720), con `s = 1`.
 Las figuras se dibujan con las proporciones de arriba y en el mapa se achican con `look.k`
 (`TD.ESCALA` en `js/data.js`):
 
-| Figura | `k` | Alto en el mapa (u) | Celular 667×375 |
+| Figura | `k` | Alto en el mapa (u) | Celular 667×375, con la lupa |
 |---|---|---|---|
-| Tropa (propia y enemiga) | **0,80** | ~47 (infante con sombrero) | ~25 px |
-| Héroes | **0,85** | ~64 | ~33 px |
-| Barcos | **1,5** | 48 a 86 (lancha a insignia) | ~25 a 45 px |
+| Tropa (propia y enemiga) | **0,80** | ~47 (infante con sombrero) | ~34 px |
+| Héroes | **0,85** | ~64 | ~46 px |
+| Barcos | **1,5** | 48 a 86 (lancha a insignia) | ~29 a 52 px |
 
 - Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo (la Enciclopedia dibuja
   los barcos con `k` 1).
@@ -58,6 +58,39 @@ Las figuras se dibujan con las proporciones de arriba y en el mapa se achican co
   sale su bala es lógica (`enemyShootTower`) y no se escala: cambiaría el tiempo de vuelo.
 - Todo rig nuevo que camine por el mapa **tiene que llevar `k`** (también los enemigos).
 - No bajar de 0,80 en tropa: en celular, que es donde más se juega, se pierde la lectura.
+
+#### La lupa del celular
+
+El celular es donde más se juega. Ahí (`TD.View.compact`) todo lo que está en el mapa se dibuja más
+grande, **cada cosa alrededor de su punto de apoyo**, y el decorado lleva menos piezas. Es solo
+dibujo: posiciones, alcances, tiempos y balance son los de PC. Los números están en `TD.LUPA`
+(`js/util.js`).
+
+```
+              tropa, héroes, torres, solares   camino   decorado   barcos   carteles
+ PC y tablet                1                     1         1         1         1
+ celular                   1,4                  1,25       1,3       1,15      1,3
+```
+
+- **Torres pegadas al borde de arriba:** crecen lo que entre sin quedar bajo la barra (`TD.zoomDe`), y
+  la ventana del mundo sube en los niveles que lo permiten (`ventana`, en `js/ui.js`).
+- **Efectos:** el que sale de alguien (fogonazo, humo, sombrero, chispas, cartel) va con
+  `TD.ancla(efecto, dueño)`, y el proyectil, con `de` (quién tira) y `a` (la torre a la que va). Sin
+  eso, en celular aparece despegado del arma. Lo que muestra un alcance real (anillos, explosiones,
+  círculo de la torre) no se agranda.
+- **Filas:** la tropa se abre en la misma proporción (`abrir`, en `js/game.js`).
+- **Decorado:** `recomponer` (`js/escenario.js`) mide cada pieza, la agranda sobre su base y, si pisa
+  un camino, un solar, un paño u otra pieza, la achica o la saca. Opciones de `E.item(y, f, o)`:
+
+| Opción | Qué hace |
+|---|---|
+| `hito` | nunca se saca (Cabildo, azoteas armadas, fogones) |
+| `suelto` | relleno: si no entra grande, se saca |
+| `fijo` | no crece (cercos y empalizadas, hechos de muchos postes) |
+| `cartel` | se corre hasta encontrar lugar |
+| `sobre: {x, y}` | va apoyado en otra pieza y se agranda con ella |
+
+  Lo vivo que pertenece a una pieza va con `E.vivo(f, pieza)` o `E.vivo(f, {x, y})`.
 
 **La lógica no se toca:** `h`, `r`, `cy()`, `muzzle()`, `s`, `spd` y los rangos quedan como están.
 `cy()` y `muzzle()` deciden de dónde sale y adónde llega un proyectil: moverlos cambia el balance.
@@ -108,10 +141,10 @@ Medidas tal como se ven en el mapa, con la escala ya aplicada y el sombrero incl
 | Pantalla (CSS px) | px por `u` | Tropa (~47 u) | Héroe (~64 u) |
 |---|---|---|---|
 | Escritorio 1280×720 | 1,00 | ~47 px | ~64 px |
-| Celular 844×390 apaisado | ~0,62 | ~29 px | ~40 px |
-| Celular 667×375 apaisado | ~0,52 | ~25 px | ~33 px |
+| Celular 844×390 apaisado | ~0,62 (0,87 con la lupa) | ~41 px | ~56 px |
+| Celular 667×375 apaisado | ~0,52 (0,73 con la lupa) | ~34 px | ~46 px |
 
-Prueba obligatoria: la silueta rellena de negro, a 25 px de alto (tropa en 667×375), se tiene que
+Prueba obligatoria: la silueta rellena de negro, a 25 px de alto (más exigente que el mapa, así sobra margen), se tiene que
 reconocer. En `tools/preview.html` es el botón «Celular 667» con «silueta».
 Si dos unidades se confunden, se cambia la forma (sombrero, arma, ancho), no solo el color.
 
@@ -267,6 +300,8 @@ sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa,
   formas y el orden de los lugares se conservan, y los nodos entran sin pisarse.
 - Mar `#8fb3b4` con líneas de costa concéntricas (`#7fa7ad` `#6d9ca8` `#5d8fa0`), ríos celeste
   con borde de tinta, zonas de color planas con la paleta de terreno.
+- En celular el mapa se muestra 1,1 veces más grande y se recortan los bordes (`M.encuadre`): el título,
+  la rosa y los océanos van pegados al recuadro.
 - Al mover un nodo o un rótulo: ni nodos, ni estrellas, ni carteles se tocan, el caminito no
   pasa por un nodo ajeno y ningún nodo queda en el agua. Revisarlo también en celular, donde
   los nodos se dibujan más grandes.
@@ -315,7 +350,7 @@ La lluvia va en sprites copiados a píxeles enteros y el cielo encapotado, horne
 Reglas:
 
 - **La lógica manda:** caminos y solares salen de la partida. Nada se dibuja encima de un camino ni
-  de un solar (`libre`), y el camino conserva su ancho.
+  de un solar (`libre`), y el camino conserva su ancho (en celular, el de la lupa).
 - El camino enemigo lleva **filo de tinta**; las calles laterales del damero, no: así no se confunden.
 - El fondo va un escalón atrás de las figuras: contorno de 1,1 a 1,4 (contra 1,6 de la tropa) y un
   velo `rgba(189,157,102,0.24)` sobre todo lo que tiene altura.
@@ -835,6 +870,7 @@ se levanta al galopar.
 | `rider` | escala del jinete |
 
 - La habilidad y el festejo encabritan el caballo; no hace falta nada en `keys`.
+- Las riendas van de la mano al freno y siguen a la cabeza (`bocado`, en `rig.js`).
 - Al caer, el jinete va al piso y el caballo se va al trote. `juice.js` le pasa `fallT`.
 - `weapon.flag` pone una banderola en la lanza (mismos campos que `off`, más `point`). Si el `look`
   trae `flag`, manda ese: sirve para que cambie con la rama, a pie o montado.

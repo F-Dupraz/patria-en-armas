@@ -103,9 +103,11 @@
   }
 
   /* ---------------- utilidades ---------------- */
-  Game.prototype.addText = function (x, y, s, color, size) {
+  // de: (opcional) de quién es el cartel, para que en celular no lo tape al agrandarse
+  Game.prototype.addText = function (x, y, s, color, size, de) {
     if (this.texts.length > 70) this.texts.shift();
-    this.texts.push({ x: x, y: y, s: s, color: color || '#fff', size: size || 13, t: 0, dur: 1.15 });
+    var tx = { x: x, y: y, s: s, color: color || '#fff', size: size || 13, t: 0, dur: 1.15 };
+    this.texts.push(de ? TD.ancla(tx, de) : tx);
   };
   Game.prototype.addFx = function (f) {
     if (this.fx.length > 240 && !f.cb) return;
@@ -204,13 +206,14 @@
     dmg *= this.dm.dmg;
     var sx = e.x + e.face * 10, sy = e.y - 10;
     if (!naval) { e.muzzle(MZ); sx = MZ.x; sy = MZ.y; }
-    this.addFx({ k: 'flash', x: sx, y: sy, ang: Math.atan2(tw.y - 24 - sy, tw.x - sx), dur: 0.1, s: naval ? 1.8 : 1 });
+    this.addFx(TD.ancla({ k: 'flash', x: sx, y: sy, ang: Math.atan2(tw.y - 24 - sy, tw.x - sx), dur: 0.1, s: naval ? 1.8 : 1 }, e));
     if (naval) {
-      this.addFx({ k: 'smoke', x: sx, y: sy, dur: 0.9, r: 6, grow: 12 });
+      this.addFx(TD.ancla({ k: 'smoke', x: sx, y: sy, dur: 0.9, r: 6, grow: 12 }, e));
       this.projs.push(new TD.Proj(this, 'shell', sx, sy, null, tw.x, tw.y - 14, {
+        de: e, a: tw,
         arc: 34,
         onHit: function (x, y) {
-          self.addFx({ k: 'boom', x: x, y: y, r: 26, dur: 0.4 });
+          self.addFx(TD.ancla({ k: 'boom', x: x, y: y, r: 26, dur: 0.4 }, tw));
           J.explosion(self, x, y + 10, 22, false, false);
           self.kick(0.15);
           tw.hurt(dmg);
@@ -219,8 +222,8 @@
       }));
       TD.Audio.play('cannon');
     } else {
-      this.addFx({ k: 'smoke', x: sx, y: sy, dur: 0.6, r: 2.5, grow: 7, rise: 10 });
-      this.projs.push(new TD.Proj(this, 'eshot', sx, sy, null, tw.x, tw.y - 28, { onHit: function () { tw.hurt(dmg); } }));
+      this.addFx(TD.ancla({ k: 'smoke', x: sx, y: sy, dur: 0.6, r: 2.5, grow: 7, rise: 10 }, e));
+      this.projs.push(new TD.Proj(this, 'eshot', sx, sy, null, tw.x, tw.y - 28, { de: e, a: tw, onHit: function () { tw.hurt(dmg); } }));
       TD.Audio.play('shot');
     }
   };
@@ -229,9 +232,10 @@
     e.muzzle(MZ);
     dmg *= this.dm.dmg;
     var sx = MZ.x, sy = MZ.y;
-    this.addFx({ k: 'flash', x: sx, y: sy, ang: Math.atan2(s.y - 14 - sy, s.x - sx), dur: 0.09 });
-    this.addFx({ k: 'smoke', x: sx, y: sy, dur: 0.6, r: 2.5, grow: 7, rise: 10 });
+    this.addFx(TD.ancla({ k: 'flash', x: sx, y: sy, ang: Math.atan2(s.y - 14 - sy, s.x - sx), dur: 0.09 }, e));
+    this.addFx(TD.ancla({ k: 'smoke', x: sx, y: sy, dur: 0.6, r: 2.5, grow: 7, rise: 10 }, e));
     this.projs.push(new TD.Proj(this, 'eshot', sx, sy, s, s.x, s.y - 14, {
+      de: e,
       onHit: function (t) { if (t && !t.dead) t.hurt(dmg); }
     }));
     TD.Audio.play('shot');
@@ -281,9 +285,9 @@
     TD.Logros.onKill(e, !!o.hero);
     this.hero.addXp(o.hero ? e.def.gold : e.def.gold * 0.2);      // la experiencia no depende del botín
     if (e.def.naval) {
-      this.addFx({ k: 'boom', x: e.x, y: e.y - 8, r: e.r * 1.4, dur: 0.6, fire: true });
-      this.addFx({ k: 'splash', x: e.x, y: e.y + 2, r: e.r * 1.5, dur: 0.8 });
-      this.addFx({ k: 'smoke', x: e.x, y: e.y - 14, dur: 1.4, r: 10, grow: 24, rise: 40, color: '#4a443e' });
+      this.addFx(TD.ancla({ k: 'boom', x: e.x, y: e.y - 8, r: e.r * 1.4, dur: 0.6, fire: true }, e));
+      this.addFx(TD.ancla({ k: 'splash', x: e.x, y: e.y + 2, r: e.r * 1.5, dur: 0.8 }, e));
+      this.addFx(TD.ancla({ k: 'smoke', x: e.x, y: e.y - 14, dur: 1.4, r: 10, grow: 24, rise: 40, color: '#4a443e' }, e));
       J.sink(this, e);
       this.kick(e.def.boss ? 0 : 0.25);
       TD.Audio.play('boom');
@@ -316,7 +320,7 @@
     this.kick(0.35);
     this.lifeFlash = 0.6;
     this.hurtT = 0.7;
-    this.addFx({ k: 'puff', x: e.x, y: e.y - 4, dur: 0.45, seed: e.anim });
+    this.addFx(TD.ancla({ k: 'puff', x: e.x, y: e.y - 4, dur: 0.45, seed: e.anim }, e));
     if (this.boss === e) this.boss = null;
     if (this.sel && this.sel.enemy === e) this.sel = null;
     TD.Audio.play(this.lives > 0 && this.lives <= 5 ? 'alarm' : 'life');
@@ -384,7 +388,7 @@
     var def = TD.TOWERS[key];
     if (!slot || slot.tower || !def) return false;
     if (this.gold < def.cost) {
-      this.addText(slot.x, slot.y - 30, 'Te falta oro', '#ffb0a0', 14);
+      this.addText(slot.x, slot.y - 30, 'Te falta oro', '#ffb0a0', 14, slot);
       this.goldDeny = 0.4;
       TD.Audio.play('deny');
       return false;
@@ -400,7 +404,7 @@
     this.stats.types[key] = 1;
     TD.Logros.bump('built');
     if (this.towers.length > this.stats.maxTowers) this.stats.maxTowers = this.towers.length;
-    this.addFx({ k: 'dust', x: slot.x, y: slot.y + 4, r: 34, dur: 0.6, seed: slot.x });
+    this.addFx(TD.ancla({ k: 'dust', x: slot.x, y: slot.y + 4, r: 34, dur: 0.6, seed: slot.x }, slot));
     this.addFx({ k: 'ring', x: slot.x, y: slot.y, r: 40, color: D.BLANCO, dur: 0.4 });
     TD.Audio.play('build');
     if (keepArmed) this.sel = null; else { this.sel = { tower: tw }; this.armed = null; }
@@ -419,8 +423,8 @@
     this.towers.splice(i, 1);
     tw.slot.tower = null;
     this.sel = null; this.mode = null;
-    this.addFx({ k: 'dust', x: tw.x, y: tw.y, r: 36, dur: 0.6, seed: 9 });
-    if (tw.key === 'tiradores' || tw.key === 'gauchos' || tw.key === 'artilleria') this.addFx({ k: 'desarme', x: tw.x, y: tw.y, key: tw.key, dur: 0.6 });     // no ocupa el solar
+    this.addFx(TD.ancla({ k: 'dust', x: tw.x, y: tw.y, r: 36, dur: 0.6, seed: 9 }, tw));
+    if (tw.key === 'tiradores' || tw.key === 'gauchos' || tw.key === 'artilleria') this.addFx(TD.ancla({ k: 'desarme', x: tw.x, y: tw.y, key: tw.key, dur: 0.6 }, tw));     // no ocupa el solar
     TD.Audio.play('sell');
   };
 
@@ -512,7 +516,7 @@
         var en = this.enemies[i];
         if (en.def.naval && (en.o.ship === 'vapor' || en.o.ship === 'insignia')) {
           var zb = en.o.k || 1;
-          this.addFx({ k: 'smoke', x: en.x + en.face * (en.o.ship === 'vapor' ? 2 : 16) * zb, y: en.y - 32 * zb, dur: 1.6, r: 4, grow: 12, rise: 34, dx: -en.face * 16, color: '#4a443e', a: 0.5 });
+          this.addFx(TD.ancla({ k: 'smoke', x: en.x + en.face * (en.o.ship === 'vapor' ? 2 : 16) * zb, y: en.y - 32 * zb, dur: 1.6, r: 4, grow: 12, rise: 34, dx: -en.face * 16, color: '#4a443e', a: 0.5 }, en));
         }
       }
     }
@@ -560,20 +564,19 @@
     if (!(sd[this.minDiff] >= stars)) sd[this.minDiff] = stars;
     if (S.data.unlocked < this.idx + 2) S.data.unlocked = Math.min(TD.LEVELS.length, this.idx + 2);
     S.save();
-    TD.Logros.onWin(this);
-    TD.Audio.play('win');
+    TD.Logros.onWin(this);                         // la fanfarria la toca ui.js, después de las estrellas
   };
 
   /* ---------------- entrada ---------------- */
   // pad: tolerancia extra (px del mundo) para los toques con el dedo; con ella gana el solar más cercano.
   Game.prototype.slotAt = function (x, y, pad) {
-    var i, s, d, best = null, bd = Infinity;
+    var i, s, d, best = null, bd = Infinity, z = TD.View.zoom;             // se toca lo que se ve: con la lupa, más grande
     pad = pad || 0;
     for (i = 0; i < this.slots.length; i++) {
       s = this.slots[i];
-      if (s.tower) { if (!(Math.abs(x - s.x) < 30 + pad && y > s.y - 62 - pad && y < s.y + 16 + pad)) continue; d = TD.dist(x, y, s.x, s.y - 23); }
-      else { d = TD.dist(x, y, s.x, s.y - 4); if (d >= 30 + pad) continue; }
-      if (!pad) return s;
+      if (s.tower) { if (!(Math.abs(x - s.x) < 30 * z + pad && y > s.y - 62 * z - pad && y < s.y + 16 * z + pad)) continue; d = TD.dist(x, y, s.x, s.y - 23 * z); }
+      else { d = TD.dist(x, y, s.x, s.y - 4); if (d >= 30 * z + pad) continue; }
+      if (!pad && z === 1) return s;
       if (d < bd) { bd = d; best = s; }
     }
     return best;
@@ -588,7 +591,7 @@
   };
 
   Game.prototype.click = function (x, y, pad) {
-    var i, e, s, p;
+    var i, e, s, p, z = TD.View.zoom;
     pad = pad || 0;
     if (this.state === 'won' || this.state === 'lost') return;
     // punto de reunión del cuartel
@@ -607,7 +610,7 @@
     }
     // héroe
     var h = this.hero;
-    if (!h.dead && Math.abs(x - h.x) < 18 + pad * 0.6 && y > h.y - h.h - 4 - pad * 0.6 && y < h.y + 8 + pad * 0.6) {
+    if (!h.dead && Math.abs(x - h.x) < 18 * z + pad * 0.6 && y > h.y - (h.h + 4) * z - pad * 0.6 && y < h.y + 8 * z + pad * 0.6) {
       this.sel = (this.sel && this.sel.hero) ? null : { hero: true };
       this.armed = null;
       TD.Audio.play('click');
@@ -634,16 +637,26 @@
     for (i = this.enemies.length - 1; i >= 0; i--) {
       e = this.enemies[i];
       if (e.dead || e.gone) continue;
-      if (Math.abs(x - e.x) < e.r + 8 + pad && y > e.y - e.h - 6 - pad && y < e.y + 10 + pad) { this.sel = { enemy: e }; return; }
+      z = TD.zoomDe(e);
+      if (Math.abs(x - e.x) < (e.r + 8) * z + pad && y > e.y - (e.h + 6) * z - pad && y < e.y + 10 * z + pad) { this.sel = { enemy: e }; return; }
     }
     this.sel = null; this.mode = null;
   };
 
   /* ---------------- render del mapa ---------------- */
   function byY(a, b) { return a.sy - b.sy; }
+  // Con la lupa, cada uno ocupa más: las filas se abren en la misma proporción (solo al dibujar).
+  // El enemigo, a lo ancho del camino; los del cuartel, en su formación, y se cierran para pelear.
+  function abrir(ctx, u, k) {
+    if (u.path && u.off) ctx.translate(-Math.sin(u.ang) * u.off * k, Math.cos(u.ang) * u.off * k);
+    else if (u.tower && u.tower.rally) {
+      u.abre = u.abre == null ? 0 : u.abre + ((u.target ? 0 : 1) - u.abre) * 0.12;
+      ctx.translate((u.hx - u.tower.rally.x) * k * u.abre, (u.hy - u.tower.rally.y) * k * u.abre);
+    }
+  }
 
   Game.prototype.render = function (ctx) {
-    var i, s, t = this.time, dl = this.dl, e;
+    var V = TD.View, i, s, t = this.time, dl = this.dl, e;
     ctx.save();
     J.shakeOffset(this, SHK);
     D.temblor = !!(SHK.x || SHK.y);                              // las piezas fijas (skin.js) no se repintan por esto
@@ -655,16 +668,20 @@
     for (i = 0; i < this.exits.length; i++) {
       s = this.exits[i];
       if (s.naval) continue;
+      ctx.save(); TD.lupa(ctx, s.x, s.y, V.zoom);
       D.flagPole(ctx, s.x, s.y + 4, 46, D.natFlag(), t, 26, 17, 1);
+      ctx.restore();
     }
 
     // solares vacíos
     for (i = 0; i < this.slots.length; i++) {
       s = this.slots[i];
       if (s.tower) continue;
-      var hov = TD.dist(this.mx, this.my, s.x, s.y - 4) < 30;
+      var hov = TD.dist(this.mx, this.my, s.x, s.y - 4) < 30 * V.zoom;
       var isSel = this.sel && this.sel.slot === s;
+      ctx.save(); TD.lupa(ctx, s.x, s.y, V.zoom);
       D.slot(ctx, s.x, s.y, hov || isSel, t, !!this.armed || isSel);
+      ctx.restore();
     }
 
     // alcance de la torre seleccionada o de la torre "armada" sobre un solar
@@ -684,9 +701,11 @@
     }
     if (this.sel && this.sel.tower && this.sel.tower.rally) {
       var r = this.sel.tower.rally;
+      ctx.save(); TD.lupa(ctx, r.x, r.y, V.zoom);
       ctx.strokeStyle = 'rgba(116,172,223,0.9)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(r.x, r.y, 20, 9, 0, 0, TAU); ctx.stroke();
       D.flagPole(ctx, r.x, r.y, 24, D.natFlag(), t, 12, 8, 1);
+      ctx.restore();
     }
 
     // efectos al ras del suelo (caídos, quemaduras, barcos hundiéndose)
@@ -700,7 +719,12 @@
     for (i = 0; i < this.soldiers.length; i++) { s = this.soldiers[i]; if (!s.dead) { s.sy = s.y; dl.push(s); } }
     for (i = 0; i < this.enemies.length; i++) { e = this.enemies[i]; if (!e.dead && !e.gone) { e.sy = e.y; dl.push(e); } }
     dl.sort(byY);
-    for (i = 0; i < dl.length; i++) dl[i].draw(ctx);
+    for (i = 0; i < dl.length; i++) {
+      if (V.zoom === 1) { dl[i].draw(ctx); continue; }
+      ctx.save(); abrir(ctx, dl[i], V.zoom - 1); TD.lupa(ctx, dl[i].x, dl[i].y, TD.zoomDe(dl[i]));
+      dl[i].draw(ctx);
+      ctx.restore();
+    }
 
     // temática: la niebla tapa el mapa y las tropas, pero no la interfaz del alcance
     if (this.clima) {
@@ -715,26 +739,28 @@
     // selección
     if (this.sel && this.sel.hero && !this.hero.dead) {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.ellipse(this.hero.x, this.hero.y, 22, 10, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.ellipse(this.hero.x, this.hero.y, 22 * V.zoom, 10 * V.zoom, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     }
     if (this.sel && this.sel.enemy && !this.sel.enemy.dead) {
       e = this.sel.enemy;
       ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r + 8, (e.r + 8) * 0.45, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, (e.r + 8) * TD.zoomDe(e), (e.r + 8) * 0.45 * TD.zoomDe(e), 0, 0, TAU); ctx.stroke();
     }
     if (this.sel && this.sel.tower) {
       var st = this.sel.tower;
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(st.x, st.y + 4, 32, 13, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(st.x, st.y + 4, 32 * TD.zoomDe(st), 13 * TD.zoomDe(st), 0, 0, TAU); ctx.stroke();
     }
     // habilidad lista: destello sobre la torre
     for (i = 0; i < this.towers.length; i++) {
       var tw = this.towers[i];
       if (tw.abilityReady()) {
-        var py = Math.max(TD.TOP_H + 12, tw.y - Math.max(92, D.towerTop(tw) + 14)) + Math.sin(t * 5 + i) * 2;
+        var tz = TD.zoomDe(tw), py = Math.max(V.top + 12 * V.zoom, tw.y - Math.max(V.zoom > 1 ? 0 : 92, D.towerTop(tw) + 14) * tz) + Math.sin(t * 5 + i) * 2;
+        ctx.save(); TD.lupa(ctx, tw.x, py, V.zoom);
         ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(tw.x, py, 9, 0, TAU); ctx.fill(); ctx.stroke();
         D.star(ctx, tw.x, py, 6, false);
+        ctx.restore();
       }
     }
 
@@ -747,7 +773,15 @@
       var pop = tx.t < 0.14 ? 0.7 + 0.3 * Math.sin(tx.t / 0.14 * Math.PI * 0.5) : 1;
       ctx.save();
       ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
-      ctx.translate(tx.x, tx.y - 22 * (1 - (1 - p) * (1 - p)));
+      var ty = tx.y, xx = tx.x;
+      if (V.zoom > 1) {                                          // más grande, arriba de su dueño y sin meterse bajo la barra
+        if (tx.ax != null) ty = tx.ay + (ty - tx.ay) * TD.zoomDe(tx.de);
+        ty = Math.max(ty, V.top + 40); pop *= TD.LUPA.texto;
+        D.font(ctx, tx.size, true);
+        var mt = Math.min(TD.W / 2, ctx.measureText(tx.s).width / 2 * TD.LUPA.texto + 8);
+        xx = TD.clamp(tx.x, mt, TD.W - mt);                      // ni se corta contra el costado
+      }
+      ctx.translate(xx, ty - 22 * (1 - (1 - p) * (1 - p)));
       ctx.scale(pop, pop);
       D.textO(ctx, tx.s, 0, 0, tx.size, tx.color);
       ctx.restore();

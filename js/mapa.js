@@ -13,6 +13,7 @@
 
   // El recuadro del mapa en las coordenadas de la pantalla
   var X = M.X = 30, Y = M.Y = 90, W = M.W = 800, H = M.H = 600;
+  var FIJO = [30, 90, 800, 600];
 
   /* ---------------- proyección ---------------- */
   // No es una proyección de manual: el Litoral y el Plata, donde se pelea casi todo, están
@@ -104,6 +105,24 @@
   };
   M.CARTEL = { x: 736, y: 128, w: 164, h: 54 };
   M.ROSA = { x: 70, y: 150, r: 22 };
+
+  /* Encuadre: qué parte del mapa se ve. En celular se muestra más grande y se recortan los bordes;
+   * el título, la rosa y los océanos van pegados al recuadro y se corren con él. Sin argumentos,
+   * vuelve al mapa entero. Los nodos y la geografía no se mueven. */
+  M.encuadre = function (x, y, w, h) {
+    if (x == null) { x = FIJO[0]; y = FIJO[1]; w = FIJO[2]; h = FIJO[3]; }
+    if (x === X && y === Y && w === W && h === H) return;
+    X = M.X = x; Y = M.Y = y; W = M.W = w; H = M.H = h;
+    M.CARTEL.x = X + W - 94; M.CARTEL.y = Y + 38; M.ROSA.x = X + 40; M.ROSA.y = Y + 60;
+    ROTULOS.forEach(function (r) {
+      if (r[0] === 'Tucumán') { r[2] = Math.max(140, Y + 22); r[1] = Y > 100 ? 285 : 292; }
+      else if (r[0] === 'Santiago') r[1] = Math.max(86, X + 40);
+      else if (r[0] === 'Atlántico') r[1] = X + W - 58;
+      else if (r[0] === 'Pacífico') r[1] = X + 42;
+      else if (r[0] === 'Océano') r[1] = r[2] > 620 ? X + W - 58 : X + 42;
+    });
+    escala = 0;                                            // hay que volver a pintarlo
+  };
 
   function escribir(c, r) {
     var t = r[0], size = r[3], clase = r[4];
@@ -355,7 +374,7 @@
     paisaje(c);
 
     ROTULOS.forEach(function (r) { escribir(c, r); });
-    velero(c, 798, 624, 0.9);
+    velero(c, X + W - 32, 624, 0.9);
     rosa(c);
     c.restore();
 
