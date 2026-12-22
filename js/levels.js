@@ -32,7 +32,7 @@
   TD.LEVELS = [
     /* =================== ACTO I =================== */
     {
-      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'La Reconquista', year: '1806', place: 'Buenos Aires', theme: 'ciudad', escena: 'reconquista',
       gold: 250, lives: 20, hpMul: 1, tutorial: true, mapPos: [668, 588],
       paths: [
         { straight: true, pts: [[-40, 190], [300, 190], [300, 430], [660, 430], [660, 210], [980, 210], [980, 500], [1320, 500]] }
@@ -55,7 +55,7 @@
       ]
     },
     {
-      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'Los Corrales de Miserere', year: '1807', place: 'Afueras de Buenos Aires', theme: 'ciudad', escena: 'miserere',
       gold: 280, lives: 20, hpMul: 1.25, mapPos: [704, 628],
       paths: [
         { straight: true, pts: [[-40, 150], [380, 150], [380, 380], [800, 380], [800, 560], [1320, 560]] },
@@ -81,7 +81,7 @@
       ]
     },
     {
-      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad',
+      act: 0, name: 'La Defensa', year: '1807', place: 'Buenos Aires', theme: 'ciudad', escena: 'defensa',
       gold: 300, lives: 20, hpMul: 1.45, mapPos: [602, 632],
       paths: [
         { straight: true, pts: [[-40, 140], [260, 140], [260, 330], [600, 330], [600, 160], [900, 160], [900, 360], [1320, 360]] },

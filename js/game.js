@@ -96,7 +96,8 @@
     this.hero = new TD.Hero(this, heroKey || 'sanmartin', hp.x, hp.y);
     this.soldiers.push(this.hero);
 
-    this.bg = D.background(this);
+    this.escenario = TD.Escenario ? TD.Escenario.crear(this) : null;   // escena ilustrada del nivel
+    this.bg = this.escenario ? null : D.background(this);
     this.clima = TD.Clima ? TD.Clima.create(this) : null;     // temática del nivel (niebla, …)
   }
 
@@ -645,7 +646,8 @@
     ctx.save();
     J.shakeOffset(this, SHK);
     if (SHK.x || SHK.y) ctx.translate(SHK.x, SHK.y);
-    ctx.drawImage(this.bg, 0, 0);
+    if (this.escenario) this.escenario.draw(ctx, t);
+    else ctx.drawImage(this.bg, 0, 0);
 
     // brillo del agua
     if (this.waterY != null) {

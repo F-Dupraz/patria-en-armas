@@ -257,6 +257,35 @@ sane-topojson ──► scripts/export-map.js ──► js/mapa-data.js   costa,
 - Datos (Natural Earth, dominio público):
   `npm install --no-save sane-topojson@4.0.0 && node scripts/export-map.js`.
 
+### Escenarios de batalla
+
+El terreno de cada batalla se compone a mano en `js/escenario.js`, con el `escena` del nivel en
+`js/levels.js`. Cuenta **dónde** se pelea: geografía, hitos y ambiente. Los niveles sin `escena`
+(Actos II y III y Resistencia) siguen en `D.background` (`js/art.js`).
+
+```
+ suelo y aguadas ─► descampado de cada solar ─► camino enemigo ─► edificios, apagados ─► lo vivo
+ └──────────────── se pinta una vez, a la resolución de la pantalla ──────────────────┘  cada cuadro
+```
+
+| Nivel | `escena` | Qué se ve | Vivo |
+|---|---|---|---|
+| La Reconquista | `reconquista` | damero colonial, charcos, Plaza Mayor (Recova y Cabildo), el Fuerte, el río al este | banderas, agua, velero, gaviotas, humo |
+| Los Corrales de Miserere | `miserere` | campo, corrales con hacienda, quintas con cerco de tunas, pulpería, la ciudad al este | la hacienda pasta, banderola, humo |
+| La Defensa | `defensa` | ciudad en guerra: barricadas, casas rotas, vecinos en azoteas, Santo Domingo, Cabildo | vecinos, banderas, agua, humo |
+
+Reglas:
+
+- **La lógica manda:** caminos y solares salen de la partida. Nada se dibuja encima de un camino ni
+  de un solar (`libre`), y el camino conserva su ancho.
+- El camino enemigo lleva **filo de tinta**; las calles laterales del damero, no: así no se confunden.
+- El fondo va un escalón atrás de las figuras: contorno de 1,1 a 1,4 (contra 1,6 de la tropa) y un
+  velo `rgba(189,157,102,0.24)` sobre todo lo que tiene altura.
+- Cada solar tiene su descampado, para que la torre no se pierda entre las casas.
+- En las azoteas, **nada de rojo**: se confundiría con un casaca roja.
+- En el Acto I el solar es un cerco de piedras con banderín azul y rojo (`solar`, en `js/art.js`).
+- Carteles de pergamino como los del mapa de campaña, pocos y lejos de los solares.
+
 ---
 
 ## 3. Direcciones
@@ -661,6 +690,7 @@ mismo `k`. La nación sale de la bandera del `look` (`uk` roja, `fr` azul).
 |---|---|---|
 | `art-src/<personaje>.svg` | dibujo de las piezas y pivotes | a mano |
 | `js/rig-chars.js` | arma, agarre y puntos clave de las poses | a mano |
+| `js/escenario.js` | el terreno ilustrado de cada batalla | a mano |
 | `js/rig.js` | caminata, golpe, gestos y orden de dibujo, comunes a todos | solo para cambiar todos |
 | `js/rig-data.js`, `img/*.png` | recortes, pivotes y hojas | no, se generan |
 
