@@ -52,7 +52,6 @@ Las figuras se dibujan con las proporciones de arriba y en el mapa se achican co
 - Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo.
 - Todo rig nuevo que camine por el mapa **tiene que llevar `k`** (también los enemigos).
 - No bajar de 0,80 en tropa: en celular, que es donde más se juega, se pierde la lectura.
-- El ancho del camino (42 u) y las casas están pensados para estas medidas.
 
 **La lógica no se toca:** `h`, `r`, `cy()`, `muzzle()`, `s`, `spd` y los rangos quedan como están.
 `cy()` y `muzzle()` deciden de dónde sale y adónde llega un proyectil: moverlos cambia el balance.
@@ -99,13 +98,16 @@ ovalada (`rgba(30,20,10,0.25)`). La sombra la dibuja el motor, no va en el PNG.
 
 ### Legibilidad a tamaño real
 
-| Pantalla (CSS px) | px por `u` | Alto de un infante (40 u) |
-|---|---|---|
-| Escritorio 1280×720 | 1,00 | ~40 px |
-| Celular 844×390 apaisado | ~0,62 | ~25 px |
-| Celular 667×375 apaisado | ~0,52 | ~21 px |
+Medidas tal como se ven en el mapa, con la escala ya aplicada y el sombrero incluido:
 
-Prueba obligatoria: la silueta rellena de negro, a 21 px, se tiene que reconocer.
+| Pantalla (CSS px) | px por `u` | Tropa (~47 u) | Héroe (~64 u) |
+|---|---|---|---|
+| Escritorio 1280×720 | 1,00 | ~47 px | ~64 px |
+| Celular 844×390 apaisado | ~0,62 | ~29 px | ~40 px |
+| Celular 667×375 apaisado | ~0,52 | ~25 px | ~33 px |
+
+Prueba obligatoria: la silueta rellena de negro, a 25 px de alto (tropa en 667×375), se tiene que
+reconocer. En `tools/preview.html` es el botón «Celular 667» con «silueta».
 Si dos unidades se confunden, se cambia la forma (sombrero, arma, ancho), no solo el color.
 
 | Unidad | Seña de silueta |
