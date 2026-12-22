@@ -5,8 +5,8 @@ mezcladas; **los samples crudos no están en el repo**. Todas las licencias perm
 
 | Fuente | Autoría | Licencia | Samples | Origen |
 |---|---|---|---|---|
-| Bombo Leguero 122 Bpm.wav (bombo legüero) | CarlosCarty (Freesound) | **CC BY 4.0 (crédito obligatorio)** | 13 | https://freesound.org/s/451314/ |
-| VSCO 2 Community Edition | Versilian Studios: Sam Gossner y Simon Dalzell (Ivy Audio) | CC0 1.0 | 305 | https://github.com/sgossner/VSCO-2-CE |
+| Bombo Leguero 122 Bpm.wav (bombo legüero) | CarlosCarty (Freesound) | **CC BY 4.0 (crédito obligatorio)** | 9 | https://freesound.org/s/451314/ |
+| VSCO 2 Community Edition | Versilian Studios: Sam Gossner y Simon Dalzell (Ivy Audio) | CC0 1.0 | 308 | https://github.com/sgossner/VSCO-2-CE |
 | Versilian Community Sample Library (VCSL) | Versilian Studios | CC0 1.0 | 52 | https://github.com/sgossner/VCSL |
 | Meta Nylon Guitar (guitarra criolla) | Meta Platforms, Inc. | CC0 1.0 | 162 | https://github.com/facebookincubator/meta-open-sound |
 | Oculus Audio Pack 01 | Oculus VR, LLC | **CC BY 4.0 (crédito obligatorio)** | 10 | https://github.com/facebookincubator/meta-open-sound |
@@ -30,7 +30,8 @@ El resto es CC0: no obliga a nada, pero Versilian Studios, Kenney y Ben Burnes a
 ## Aclaraciones
 
 - **Bombo legüero:** es real, según su autor. Sale de la escucha previa en alta calidad de Freesound (OGG), porque el WAV
-  original pide una cuenta. El loop trae cuatro golpes distintos; las variantes son esas tomas apenas movidas de afinación.
+  original pide una cuenta. Se usan sus dos golpes de parche; las variantes son esas tomas apenas movidas de afinación.
+- **Aro del bombo:** palo contra el aro de madera de otro tambor grande (`EthnicLarge`, VSCO 2 CE), porque los del loop suenan cortados.
 - `pause` y `resume` usan otro tambor grabado (`EthnicLarge`, VSCO 2 CE).
 - **Criolla:** es una guitarra clásica de cuerdas de nailon.
 - Los packs de rubberduck, Kenney y Ben Burnes se bajaron de https://github.com/lavenderdotpet/cc0-public-domain-sounds; la
@@ -45,10 +46,6 @@ El resto es CC0: no obliga a nada, pero Versilian Studios, Kenney y Ben Burnes a
 
 | Archivo | Dónde suena |
 |---|---|
-| `bombo/aro_1.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `bombo/aro_2.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `bombo/aro_3.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
-| `bombo/aro_4.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
 | `bombo/bombo_1_1.wav` | ♪acto2-calma, ♪menu |
 | `bombo/bombo_1_2.wav` | ♪acto2-calma, ♪menu |
 | `bombo/bombo_1_3.wav` | ♪acto2-calma, ♪menu |
@@ -334,6 +331,9 @@ El resto es CC0: no obliga a nada, pero Versilian Studios, Kenney y Ben Burnes a
 | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav` | ♪acto3-oleada |
 | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav` | ♪acto1-oleada, ♪acto2-oleada, ♪acto3-oleada, ♪jefe |
 | `Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav` | ♪acto1-oleada, ♪acto2-calma, ♪acto2-oleada, ♪acto3-oleada, ♪jefe, ♪menu |
+| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_1.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_2.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
+| `VSCO 1 Percussion/drums/other/ethnic/giant/EthnicLargeStick_rimshot_3.wav` | ♪acto2-calma, ♪acto2-oleada, ♪acto3-calma, ♪acto3-oleada, ♪jefe, ♪menu |
 | `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_mf_1.wav` | pause, resume |
 | `VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_pp_1.wav` | pause, resume |
 | `Woodwinds/Bassoon/vib/PSBassoon_A2_v2_1.wav` | lose, ♪acto3-calma |

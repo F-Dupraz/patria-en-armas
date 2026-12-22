@@ -28,7 +28,7 @@ RS = STR + 'Snare Drum, Rope Tension/'
 # percusión: nombre -> capas de suave a fuerte; cada capa es una lista de archivos que rotan
 PERC = {
     'bombo':    [[BL + 'bombo_%d_%d.wav' % (v, r) for r in (1, 2, 3)] for v in (1, 2, 3)],      # bombo legüero: ver bombo.py
-    'aro':      [[BL + 'aro_%d.wav' % r for r in (1, 2, 3, 4)]],
+    'aro':      [[G + 'EthnicLargeStick_rimshot_%d.wav' % r for r in (1, 2, 3)]],      # palo contra el aro de madera; el del loop de bombo.py suena cortado
     'caja':     [[P3 + 'p_rr%d.wav' % i for i in (1, 2, 3, 4)] + [P3 + 'pp_rr1.wav'], [P3 + 'mp_rr1.wav', P3 + 'p_rr2.wav'],
                  [P3 + 'f_rr1.wav', P3 + 'f_rr2.wav'], [P3 + 'fff_rr1.wav', P3 + 'f_rr2.wav']],
     'cuerda':   [[RS + 'Hi/RopeSnare_hi_sn_Main_vl2_rr1.wav', RS + 'Hi/RopeSnare_hi_sn_Main_vl2_rr2.wav'],
@@ -130,7 +130,9 @@ def tocar(inst, notas, L, semilla, humano=1.0):
         for t, d, n, v in notas:
             c = capas[min(len(capas) - 1, int((v - 1) / 127 * len(capas)))]
             rr[id(c)] = rr.get(id(c), -1) + 1
-            x = _golpe(c[rr[id(c)] % len(c)]) * (v / 100) ** 1.7 * 10 ** (rng.normal(0, 0.5 * humano) / 20)
+            x = _golpe(c[rr[id(c)] % len(c)])
+            if inst == 'aro': x = soxr.resample(x, SR * 2 ** (rng.uniform(-1, 1) / 12), SR, 'HQ')      # nunca dos golpes iguales
+            x = x * (v / 100) ** 1.7 * 10 ** (rng.normal(0, 0.5 * humano) / 20)
             if inst == 'crece2':                    # el crescendo tiene que LLEGAR al tiempo pedido
                 e = np.convolve(np.abs(x).max(1), np.ones(2400) / 2400, 'same'); t -= np.argmax(e) / SR
             sumar(buf, x, int(round((t + rng.normal(0, 0.0025) * humano) * SR)))

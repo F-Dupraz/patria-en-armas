@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patria en Armas · propuesta de audio</title>
+<meta name="claude:search" content="Reproductor de la propuesta de audio de Patria en Armas, un tower defense histórico. Compara la música y los 32 efectos actuales con los nuevos, cruza las capas de calma y oleada, y simula una batalla. Fondo pergamino con botones azules.">
 <style>
 :root{--tinta:#3b2a1a;--tinta2:#6b5236;--perg:#ead9ad;--perg2:#d8c28c;--perg3:#c4a96e;--blanco:#f6f2e4;--azul:#1f3a6e;--azul2:#35569b;--cel:#74acdf;--oro:#e0ae32;--rojo:#b3142a}
 *{box-sizing:border-box}
@@ -36,6 +37,9 @@ label{display:inline-flex;align-items:center;gap:7px;font-size:14px}input[type=r
 <p>Claro = lo que suena hoy en el juego. <b>Azul = la propuesta.</b> Mejor con auriculares.</p>
 <p class="nota">El sonido actual es bastante más bajo. Con «Emparejar» se comparan al mismo volumen, así el más fuerte no gana de arriba. Sin tildar, el actual suena tal cual está hoy.</p>
 <p id="aviso" role="status"></p>
+<h2>¿Es este el sonido raro?</h2>
+<p>Los mismos 13 segundos del Acto II, en calma.</p>
+<div class="fila" id="aro"></div>
 <h2>Música</h2>
 <p class="nota">«Ir a la unión» salta a 4 segundos antes de que el tema vuelva a empezar: si hay un corte, se escucha ahí. En los actos, el control pasa de calma a oleada sin frenar el tema.</p>
 <div id="temas"></div>
@@ -46,7 +50,12 @@ label{display:inline-flex;align-items:center;gap:7px;font-size:14px}input[type=r
 <p class="nota">▶ rota entre variantes, como en el juego. Los números tocan una en particular.</p>
 <div id="efectos"></div>
 </main>
-<script id="motor-actual" type="text/plain">/*MOTOR*/</script>
+<script>
+// el js/audio.js del juego, tal cual, adentro de una función: así no hace falta eval, que muchas vistas previas bloquean
+function MOTOR(window, document) {
+/*MOTOR*/
+}
+</script>
 <script>
 var DATOS = /*DATOS*/;
 var AUDIO = {/*AUDIO*/};
@@ -61,7 +70,7 @@ var AUDIO = {/*AUDIO*/};
   function viejo(salida) {
     var TD = { Save: { data: {}, save: function () {} } };
     var w = { TD: TD, setTimeout: function (f, t) { return setTimeout(f, t); }, setInterval: function (f, t) { return setInterval(f, t); }, btoa: function (s) { return btoa(s); } };
-    new Function('window', 'document', $('motor-actual').textContent)(w, { addEventListener: function () {}, hidden: false });
+    MOTOR(w, { addEventListener: function () {}, hidden: false });
     var destino = Object.getOwnPropertyDescriptor(C, 'destination');
     Object.defineProperty(C, 'destination', { value: salida, configurable: true });
     try { TD.Audio.build(C); } finally { if (destino) Object.defineProperty(C, 'destination', destino); else delete C.destination; }
@@ -72,6 +81,7 @@ var AUDIO = {/*AUDIO*/};
   function abrir() {
     if (!C) {
       if (!AC) { $('aviso').textContent = 'Este navegador no tiene Web Audio.'; throw 0; }
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}      // iPhone: que suene aunque esté en silencio
       C = new AC(); window.CTX = C;
       var tope = C.createDynamicsCompressor(); tope.threshold.value = -3; tope.knee.value = 0; tope.ratio.value = 20; tope.attack.value = .002; tope.release.value = .12;
       var comp = gan(C.destination); comp.gain.value = db(-1.7); tope.connect(comp);     // el compresor suma ~1,7 dB por su cuenta
@@ -161,6 +171,14 @@ var AUDIO = {/*AUDIO*/};
     temas.forEach(function (t) { t.i.style.width = son && son.t === t ? Math.max(0, (C.currentTime - son.cero) % son.dur) / son.dur * 100 + '%' : '0'; });
     requestAnimationFrame(cuadro);
   })();
+
+  /* ---- el aro: antes y ahora ---- */
+  [['▶ Solo el aro de antes', 'aro-antes', ''], ['▶ Tema antes', 'tema-antes', ''], ['▶ Tema corregido', 'tema-ahora', 'nuevo']].forEach(function (q) {
+    boton(q[0], q[2], function () {
+      abrir(); pararBatalla(); apagarMusica(); var yo = turno;
+      bufer('comparacion/' + q[1] + '.m4a').then(function (b) { if (yo !== turno) return; var f = C.createBufferSource(), g = gan(N.mus); f.buffer = b; f.connect(g); f.start(); son = { g: g, cg: [], f: [f] }; });
+    }, $('aro'));
+  });
 
   /* ---- lista de efectos ---- */
   DATOS.orden.forEach(function (o) {

@@ -19,7 +19,7 @@ BASE = {
     'trompeta': dict(pan=.24, sala=-9, hp=170, eq=[H(6000, -1)]), 'trompeta_s': dict(pan=.24, sala=-9, hp=170),
     'trombon': dict(pan=.34, sala=-9, hp=60), 'trombon_s': dict(pan=.34, sala=-10, hp=60), 'tuba': dict(pan=.1, sala=-12, hp=35), 'tuba_s': dict(pan=.1, sala=-12, hp=35),
     'timbal': dict(pan=-.05, sala=-10, hp=45),
-    'bombo': dict(pan=0, sala=-13, hp=38, eq=[P(2500, 2, .8)]), 'aro': dict(pan=.14, sala=-13, hp=300, eq=[H(6000, -3)]),
+    'bombo': dict(pan=0, sala=-13, hp=38, eq=[P(2500, 2, .8)]), 'aro': dict(pan=.14, sala=-7, hp=220, humano=3, eq=[P(3500, -4, .7), H(6000, -6)]),
     'caja': dict(pan=-.14, sala=-12, hp=130, eq=[P(400, -2, 1), H(5000, 3)]), 'cuerda': dict(pan=-.1, sala=-13, hp=110, eq=[P(3500, 4, .7)]),
     'tambor': dict(pan=.18, sala=-13, hp=60, eq=[P(2500, 3, .8)]), 'marcha': dict(pan=.03, sala=-13, hp=38, eq=[P(2000, 3, .8)]),
     'gran': dict(pan=0, sala=-12, hp=30), 'tom': dict(pan=.2, sala=-12, hp=60), 'platos': dict(pan=.05, sala=-10, hp=250),
@@ -27,17 +27,17 @@ BASE = {
 }
 # rol de cada pista: sonoridad relativa a la melodía (dB)
 NIVEL = {
-    'menu': {'criolla.punteo': 0, 'criolla.acomp': -4.5, 'flauta_e': 0, 'violin': -.5, 'violines': -2, 'flauta': -7, 'violas': -7, 'violas.col': -12, 'chelos': -10, 'contra_p': -6, 'bombo': -5, 'aro': -13},
+    'menu': {'criolla.punteo': 0, 'criolla.acomp': -4.5, 'flauta_e': 0, 'violin': -.5, 'violines': -2, 'flauta': -7, 'violas': -7, 'violas.col': -12, 'chelos': -10, 'contra_p': -6, 'bombo': -5, 'aro': -20},
     'acto1-calma': {'piccolo': -2, 'flauta': 0, 'violas': -8, 'violas.col': -12, 'chelos': -11, 'contra_p': -5, 'criolla': -6, 'caja': -10, 'marcha': -7},
     'acto1-oleada': {'piccolo': -.5, 'piccolo.2': -5, 'trompeta': -2, 'trompeta.2': -6, 'corno': -1, 'violines': -4, 'caja': -4, 'cuerda': -4, 'marcha': -3, 'tambor': -7, 'platos': -10,
                      'tuba_s': -5, 'chelos_s': -9, 'trombon_s': -9, 'corno_s': -9, 'violas': -12, 'chelos': -12},
-    'acto2-calma': {'flauta_e': 0, 'violin': -5, 'violines': 0, 'violas': -7, 'chelos.mel': -1, 'criolla': -4.5, 'bombo': -5, 'aro': -13, 'contra_p': -6, 'violas.col': -11, 'chelos': -10, 'contra': -11},
-    'acto2-oleada': {'corno': 0, 'violas': -5, 'trompeta': 0, 'trompeta.2': -5, 'violines': -1, 'flauta': -5, 'trombon': -4, 'piccolo': -8, 'criolla': -7, 'bombo': -2, 'aro': -11, 'caja': -9,
+    'acto2-calma': {'flauta_e': 0, 'violin': -5, 'violines': 0, 'violas': -7, 'chelos.mel': -1, 'criolla': -4.5, 'bombo': -5, 'aro': -23, 'contra_p': -6, 'violas.col': -11, 'chelos': -10, 'contra': -11},
+    'acto2-oleada': {'corno': 0, 'violas': -5, 'trompeta': 0, 'trompeta.2': -5, 'violines': -1, 'flauta': -5, 'trombon': -4, 'piccolo': -8, 'criolla': -7, 'bombo': -2, 'aro': -17, 'caja': -9,
                      'violas_s': -10, 'chelos_s': -7, 'contra_s': -7, 'platos': -9, 'timbal': -7, 'crece2': -10, 'tuba': -7, 'violas.col': -12, 'chelos': -11, 'tambor': -6},
-    'acto3-calma': {'fagot': 0, 'violin': 0, 'chelos.mel': 0, 'flauta': -7, 'criolla': -4, 'contra_p': -5, 'bombo': -2.5, 'aro': -13, 'yunque': -16, 'violas.col': -10, 'chelos': -9, 'chelos_t': -9, 'contra': -9},
-    'acto3-oleada': {'corno': 0, 'violas': -5, 'violines': -1, 'trompeta': -5, 'trombon': -3, 'bombo': -.5, 'aro': -12, 'gran': -6, 'tambor': -7, 'caja': -9, 'yunque': -10, 'platos': -10, 'crece2': -10,
+    'acto3-calma': {'fagot': 0, 'violin': 0, 'chelos.mel': 0, 'flauta': -7, 'criolla': -4, 'contra_p': -5, 'bombo': -2.5, 'aro': -25, 'yunque': -16, 'violas.col': -10, 'chelos': -9, 'chelos_t': -9, 'contra': -9},
+    'acto3-oleada': {'corno': 0, 'violas': -5, 'violines': -1, 'trompeta': -5, 'trombon': -3, 'bombo': -.5, 'aro': -20, 'gran': -6, 'tambor': -7, 'caja': -9, 'yunque': -10, 'platos': -10, 'crece2': -10,
                      'chelos_s': -5, 'contra_s': -6, 'violas_s': -10, 'tuba': -6, 'timbal': -7, 'violas.col': -11, 'violines.col': -11, 'violines_t': -7, 'chelos_t': -7},
-    'jefe': {'trombon': 1.5, 'corno': 1.5, 'trompeta': 2.5, 'trompeta.2': -5, 'violines': 2.5, 'violines.8': -2, 'piccolo': -6, 'bombo': -.5, 'aro': -10, 'gran': -6, 'tom': -1, 'tambor': -2, 'caja': -8, 'platos': -9,
+    'jefe': {'trombon': 1.5, 'corno': 1.5, 'trompeta': 2.5, 'trompeta.2': -5, 'violines': 2.5, 'violines.8': -2, 'piccolo': -6, 'bombo': -.5, 'aro': -15, 'gran': -6, 'tom': -1, 'tambor': -2, 'caja': -8, 'platos': -9,
              'crece2': -9, 'gong': -9, 'chelos_s': -4, 'contra_s': -6, 'violas_s': -9, 'violines_s': -10, 'tuba': -6, 'trombon_s': -3, 'corno_s': -5, 'trompeta_s': -4, 'timbal': -5,
              'violines_t': -8, 'chelos_t': -8, 'violas': -11, 'chelos': -10},
 }

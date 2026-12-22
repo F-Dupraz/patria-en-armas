@@ -256,7 +256,7 @@ def acto2():
             for i, n in enumerate(g): o.add('criolla', t + q + i * .06 - .1, 1.8, n, (84 if q == 0 else 72) + i)
         # bombo legüero: chacarera (3/4 y 6/8 cruzados), aro contestando
         c.ritmo('bombo', b, {2: 60, 4: 72} if par else {0: 48, 2: 62, 4: 74, 5: 40}, .95 if intro else .92)
-        c.ritmo('aro', b, {0: 44, 1: 32, 3: 40})
+        c.ritmo('aro', b, {1: 36, 3: 44} if par else {3: 40})
         fuerte = {0: 92, 2: 78, 3: 60, 4: 96, 5: 58} if par else {0: 88, 1: 52, 2: 80, 4: 98, 5: 66}
         o.ritmo('bombo', b, fuerte, 1.0 if b >= 24 else .9); o.ritmo('aro', b, {0: 62, 1: 54, 3: 66} if par else {0: 60, 3: 64})
         o.ritmo('caja', b, {0: 60, 1: 34, 2: 48, 3: 58, 4: 38, 5: 44} if b % 8 != 7 else {0: 64, 1: 50, 2: 58, 3: 66, 3.5: 60, 4: 72, 4.5: 68, 5: 80, 5.5: 80})

@@ -14,38 +14,38 @@
   },
   "acto2-calma": {
    "archivo": "musica/acto2-calma.m4a",
-   "loopStart": 0.4103125,
-   "loopEnd": 77.2103125,
+   "loopStart": 0.3909166666666667,
+   "loopEnd": 77.19091666666667,
    "duracion": 76.8
   },
   "acto2-oleada": {
    "archivo": "musica/acto2-oleada.m4a",
-   "loopStart": 0.4103125,
-   "loopEnd": 77.2103125,
+   "loopStart": 0.3909166666666667,
+   "loopEnd": 77.19091666666667,
    "duracion": 76.8
   },
   "acto3-calma": {
    "archivo": "musica/acto3-calma.m4a",
-   "loopStart": 0.44404166666666667,
-   "loopEnd": 75.11070833333333,
+   "loopStart": 0.4490625,
+   "loopEnd": 75.11572916666667,
    "duracion": 74.66666666666667
   },
   "acto3-oleada": {
    "archivo": "musica/acto3-oleada.m4a",
-   "loopStart": 0.44404166666666667,
-   "loopEnd": 75.11070833333333,
+   "loopStart": 0.4490625,
+   "loopEnd": 75.11572916666667,
    "duracion": 74.66666666666667
   },
   "jefe": {
    "archivo": "musica/jefe.m4a",
-   "loopStart": 0.467625,
-   "loopEnd": 70.867625,
+   "loopStart": 0.3640833333333333,
+   "loopEnd": 70.76408333333333,
    "duracion": 70.4
   },
   "menu": {
    "archivo": "musica/menu.m4a",
-   "loopStart": 0.4343958333333333,
-   "loopEnd": 84.91439583333333,
+   "loopStart": 0.47702083333333334,
+   "loopEnd": 84.95702083333333,
    "duracion": 84.48
   }
  },
