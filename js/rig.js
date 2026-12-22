@@ -567,7 +567,8 @@
     m.t = t;
     m.walk = near(m.walk, tw, k); m.ready = near(m.ready, tr, k); m.cheer = near(m.cheer, th, k); m.dizzy = near(m.dizzy, td, k);
     m.cast = near(m.cast, tc, tc ? kc : k);
-    m.cyc = (o.dist != null ? o.dist : t * 60 * (o.s || 1)) / ((CH.horse ? CH.horse.stride : R.STRIDE) * (o.s || 1));
+    var s = (o.s || 1) * (o.k || 1);                      // la zancada se achica con la figura: no patina
+    m.cyc = (o.dist != null ? o.dist : t * 60 * s) / ((CH.horse ? CH.horse.stride : R.STRIDE) * s);
     return m;
   }
   function near(a, b, k) { a += (b - a) * k; return Math.abs(a - b) < 0.01 ? b : a; }
@@ -624,13 +625,13 @@
   // Dibuja la unidad con los pies en (x, y). Devuelve false si todavía no hay imagen.
   R.draw = function (c, x, y, o) {
     if (!R.ready(o)) return false;
-    var s = o.s || 1, v = o.view || 0, f = o.face < 0 ? -1 : 1, sq = o.sq || 0, fw = o.fw == null ? 1 : o.fw;
+    var s = (o.s || 1) * (o.k || 1), v = o.view || 0, f = o.face < 0 ? -1 : 1, sq = o.sq || 0, fw = o.fw == null ? 1 : o.fw;   // k: tamaño en el mapa
     begin(c, o, s);
     var m = memo(o);
     VW = v ? (v > 0 ? R.cur.front : R.cur.back) : R.cur.side;
     var cuadro = null;
     if (o.lote && !o.down && !CH.horse && c.getTransform) {
-      var mt = c.getTransform(), res = Math.ceil(Math.sqrt(mt.a * mt.a + mt.b * mt.b) * s * 4) / 4;
+      var mt = c.getTransform(), res = Math.ceil(Math.sqrt(mt.a * mt.a + mt.b * mt.b) * s * 20) / 20;      // casi 1:1, sin borronear
       cuadro = frame(o, m, v, res, GEAR);
     } else solve(o, m, !v);
     c.save();
@@ -653,10 +654,11 @@
   // Solo el sombrero, centrado en (x, y): para cuando sale volando
   R.hat = function (c, x, y, o, rot, s) {
     if (!R.ready(o)) return false;
-    begin(c, o, s || 1);
+    s = (s || 1) * (o.k || 1);
+    begin(c, o, s);
     VW = R.cur.side;
     c.save();
-    c.translate(x, y); c.rotate(rot || 0); c.scale(s || 1, s || 1);
+    c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
     piece('sombrero', 0, 5, 0);                          // 5 = centro de la copa respecto del pivote
     c.restore();
     return true;

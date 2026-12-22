@@ -469,7 +469,7 @@
   };
 
   // Alto visual: el de los ilustrados (hBar) incluye el sombrero, así la barra y los carteles no lo pisan
-  Soldier.prototype.topH = function () { return this.o.hBar && TD.Rig.ready(this.o) ? this.o.hBar * (this.o.s || 1) : this.h; };
+  Soldier.prototype.topH = function () { return this.o.hBar && TD.Rig.ready(this.o) ? this.o.hBar * (this.o.s || 1) * (this.o.k || 1) : this.h; };
 
   Soldier.prototype.cheer = function () { if (!this.dead) this.cheerT = CHEER; };
   Soldier.prototype.cast = function () { if (!this.dead) this.castT = CAST; };
@@ -567,7 +567,8 @@
     var fl = this.hitFlash > 0 ? this.hitFlash / 0.08 : 0;
     o.sq = fl * 0.08;
     var rig = TD.Rig.ready(o), hb = this.topH(), big = rig && o.kind === 'cav';       // el caballo ilustrado ocupa más
-    D.shadow(ctx, this.x, this.y + 1, big ? 19 : this.isHero ? 13 : 8, big ? 7 : this.isHero ? 5 : 3.5);
+    var k = rig ? o.k || 1 : 1;
+    D.shadow(ctx, this.x, this.y + 1, (big ? 19 : this.isHero ? 13 : 8) * k, (big ? 7 : this.isHero ? 5 : 3.5) * k);
     if (this.isHero) {
       ctx.strokeStyle = 'rgba(224,174,50,' + (0.65 + Math.sin(this.anim * 4) * 0.2) + ')'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(this.x, this.y, big ? 24 : 17, big ? 9 : 7, 0, 0, TAU); ctx.stroke();
@@ -592,6 +593,7 @@
       spd: def.spd, engage: 80, regen: def.regen
     }, def.look);
     this.isHero = true; this.key = key; this.def = def;
+    this.o.k = TD.ESCALA.heroe;
     this.level = 1; this.xp = 0; this.ranks = [0, 0, 0]; this.pendingUps = 0;
     this.pow = 1; this.cdMul = 1;
     this.abCd = 6; this.reviveT = 0;

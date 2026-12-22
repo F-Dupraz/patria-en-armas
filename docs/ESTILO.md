@@ -39,6 +39,21 @@ Unidad de medida `u` = 1 unidad del mundo (1280×720), con `s = 1`.
 | Héroes | 1,25 – 1,35 |
 | Jefes montados | 1,7 |
 
+### Escala en el mapa
+
+Las figuras se dibujan con las proporciones de arriba y en el mapa se achican con `look.k`
+(`TD.ESCALA` en `js/data.js`):
+
+| Figura | `k` | Alto en el mapa (u) | Celular 667×375 |
+|---|---|---|---|
+| Tropa (propia y enemiga) | **0,80** | ~47 (infante con sombrero) | ~25 px |
+| Héroes | **0,85** | ~64 | ~33 px |
+
+- Solo afecta el dibujo en el mapa; menús y retratos van a tamaño completo.
+- Todo rig nuevo que camine por el mapa **tiene que llevar `k`** (también los enemigos).
+- No bajar de 0,80 en tropa: en celular, que es donde más se juega, se pierde la lectura.
+- El ancho del camino (42 u) y las casas están pensados para estas medidas.
+
 **La lógica no se toca:** `h`, `r`, `cy()`, `muzzle()`, `s`, `spd` y los rangos quedan como están.
 `cy()` y `muzzle()` deciden de dónde sale y adónde llega un proyectil: moverlos cambia el balance.
 El arte se acomoda a esos puntos. Si la barra de vida pisa un sombrero, se agrega un campo
@@ -520,7 +535,7 @@ capa reemplaza algo (un penacho por otro), tiene que taparlo entero.
 1. `art-src/<personaje>.svg`: copiar `sanmartin.svg` y redibujar, respetando los nombres.
 2. `scripts/export-art.js`: sumarlo a `PERSONAJES` y correrlo.
 3. `js/rig-chars.js`: sumar su entrada (`weapon`, `grip`, `keys`).
-4. `js/data.js`: `rig: '<personaje>'` y `hBar` en su `look`.
+4. `js/data.js`: `rig: '<personaje>'`, `hBar` y `k` (escala en el mapa) en su `look`.
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 

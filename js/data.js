@@ -343,6 +343,10 @@
   TD.HERO_KEYS = ['sanmartin', 'belgrano', 'guemes'];
 
   // Aspecto de los soldados propios
+  /* Tamaño de las figuras ilustradas EN EL MAPA (look.k). Solo afecta el dibujo: `s`, `h`, rangos y
+   * demás quedan igual. Los menús y retratos no lo usan. Ver docs/ESTILO.md, sección 1. */
+  TD.ESCALA = { tropa: 0.8, heroe: 0.85 };
+
   TD.LOOKS = {
     granadero: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', trim: '#f6f2e4', plume: '#cf2b2b', weapon: 'sable' },
     guardia: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', trim: '#74acdf', plume: '#74acdf', weapon: 'sable', s: 1.12 },
@@ -362,6 +366,7 @@
     for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) look[k] = base[k];
     look.rig = act === 0 ? 'patricio' : 'granadero';
     look.lote = true;                                             // son muchos: cuadros en caché (rig.js)
+    look.k = TD.ESCALA.tropa;
     look.hBar = (act === 0 ? 59 : 61) + (level >= 3 ? 4 : 0);     // los penachos del III son más altos
     look.gear = [];
     for (i = 1; branch >= 0 && i <= level; i++) look.gear.push(pre + i);
