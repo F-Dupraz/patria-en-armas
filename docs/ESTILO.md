@@ -395,6 +395,9 @@ Tiradores, Gauchos y Artillería ya tienen todos estos estados; el Cuartel, toda
 Edificio por código (`towerGranaderos` en `js/art.js`): casa colonial encalada, contorno de tinta
 y 3 tonos. La rama se lee por la **forma del techo** y el nivel por lo que se suma.
 
+Se dibuja a 1,15 (`CUARTEL_K`) para quedar a la par de las otras torres. Es solo visual; si cambia,
+se ajusta también el alto del cuartel en `D.towerTop`.
+
 ```
               I                      II                     III
  Guardia   zócalo y almenas       + torreón y escudo     + 2.º torreón, escudo de oro, puerta herrada
