@@ -214,6 +214,102 @@
       }
     }
   };
+
+  /* ---------------- enemigos ----------------
+   * `hunch` encorva el torso siempre (rad). `box` es la caja del cuadro en caché, medida: los
+   * enemigos aparecen de a decenas y cuanto más ajustada, más cuadros entran. */
+  var E = window.TD.RIG_CHARS;
+  function copia(base, cambios) {
+    var c = {}, k;
+    for (k in base) c[k] = base[k];
+    for (k in cambios) c[k] = cambios[k];
+    return c;
+  }
+  // Fusileros que cargan a la bayoneta: las poses de los Patricios
+  var FUSILERO = { weapon: { piece: 'fusil', trail: null, reach: 27 }, twoHand: true, grip: 2.2, keys: E.patricio.keys };
+  function llevando(base, side, front) {                        // misma pelea, otra forma de marchar
+    var k = { side: copia(base.side, side), front: copia(base.front, front || {}) };
+    return k;
+  }
+
+  // Casaca roja: fusil al hombro y el otro brazo braceando, bien de desfile
+  E.casaca = copia(FUSILERO, { twoHand: false, hombro: true, keys: llevando(E.patricio.keys,
+    { idle: [8.4, -14, -132, -1.5, -11], walk: [8, -15, -137, 8, -14] },
+    { idle: [10.6, -14, -92, 8, -10.6], walk: [10.6, -15.5, -96, 8, -11] }) });
+  E.realista = copia(FUSILERO, {});                             // en porte, cruzado adelante
+  E.frances = copia(FUSILERO, { keys: llevando(E.patricio.keys,
+    { idle: [9.6, -15.5, -88, -1.5, -11], walk: [9, -16, -80, 10, -17] }) });
+  E.pesado = copia(FUSILERO, {});
+  E.pesadoBrit = E.pesado;
+  E.pesadoFr = E.pesado;
+  E.veterano = copia(FUSILERO, {});
+
+  // Cazador: fusil largo, siempre adelante. x + len·cos cae en muzzle() (entities.js) una vez
+  // achicado al 80 %: -2,25 · 0,8 = -1,8 y 26,25 · 0,8 = 21
+  E.cazador = {
+    weapon: { piece: 'fusil', trail: null, reach: 30 },
+    gun: { x: -2.25, y: -23.25, len: 26.25, grip: 3.75, fore: 14.4, load: { side: [3.6, -10.5], front: [8.5, -10.5] } },
+    twoHand: true, grip: 2.2,
+    keys: llevando(E.tirador.keys,
+      { idle: [3.5, -15.5, -20, 11, -18.5], walk: [3.5, -16, -16, 11, -18.5], guard: [4, -16, -8, 12.5, -18] },
+      { idle: [9.5, -12.5, -146, -3, -18], walk: [9.5, -13, -146, -3, -18.5] })
+  };
+
+  // Explorador: agazapado, con el sable corto bajo
+  E.explorador = {
+    weapon: { piece: 'sable-corto', trail: [17, 10] }, hunch: 0.2, grip: 2.2,
+    keys: llevando(E.sanmartin.keys,
+      { idle: [8.6, -13, -12, 1, -11], walk: [9, -13.5, 4, 2, -12], guard: [9.6, -15, -20, -4, -13] },
+      { idle: [10, -12, -30, 8, -11], walk: [10, -12.5, -24, 8, -11.5] })
+  };
+
+  // Infiltrado: la daga baja y por delante
+  E.infiltrado = {
+    weapon: { piece: 'daga', trail: [16, 9] }, hunch: 0.08, grip: 2.2,
+    keys: llevando(E.sanmartin.keys,
+      { idle: [8, -13.5, 18, -3, -12], walk: [8.6, -14, 30, -2, -12.5], guard: [9, -16, -8, -5, -13] },
+      { idle: [10, -12.5, 60, 9, -11], walk: [10, -13, 66, 9, -11.5] })
+  };
+
+  // Cirujano: pega a maletinazos (ángulo 90 = colgando de la manija)
+  E.cirujano = {
+    weapon: { piece: 'maletin', trail: false }, grip: 2.2,
+    keys: {
+      side: {
+        idle: [7, -13.5, 90, -1.5, -11], walk: [7, -14, 82, 3, -11.5], guard: [9, -16, 66, -4, -14],
+        raise: [-3, -30, -105, 8, -17], hit: [11, -18, -4, -4, -16], follow: [9, -14, 56, -6, -15],
+        up: [4, -32, -90, -5, -27], point: [11, -23, -6, -6, -15], cheerB: [-7, -28], limp: [5, -12, 90, -5, -11],
+        down: [-7, -27, -150, 10, -25]
+      },
+      front: {
+        idle: [11, -13, 90, -8, -10.6], walk: [11, -13.5, 90, -8, -11], guard: [11.5, -16, 70, -9, -14],
+        raise: [10, -31, -96, 9, -14], hit: [8, -15, 20, 9, -15], follow: [9, -13, 70, 9, -14],
+        up: [10, -32, -90, 10, -27], point: [11, -27, -50, 10, -14], cheerB: [10, -30], limp: [9, -11, 90, 7, -10],
+        down: [14, -27, -30, 14, -27]
+      }
+    }
+  };
+  // sin "-" en los puños libres de frente: ya se espejan solos
+  ['idle', 'walk', 'guard'].forEach(function (n) { E.cirujano.keys.front[n][3] = Math.abs(E.cirujano.keys.front[n][3]); });
+
+  // Caballería ligera: las poses del granadero montado
+  E.caballeria = {
+    weapon: { piece: 'sable', trail: [23, 14] },
+    horse: { stride: 34, seat: -27, rider: 0.9 },
+    grip: 2.2,
+    keys: E.granaderoCab.keys
+  };
+
+  // Caja del cuadro de cada uno (u): medida sobre todas las poses y vistas, con 1 u de aire. La usa
+  // el caché de la tropa en masa (rig.js); si cambia un arma o una pose, hay que volver a medir.
+  var CAJAS = {
+    casaca: [-45, -75, 96, 100], realista: [-39, -69, 84, 88], frances: [-39, -69, 84, 88],
+    explorador: [-29, -57, 64, 66], caballeria: [-35, -80, 72, 84], pesado: [-39, -69, 84, 88],
+    cazador: [-41, -72, 89, 92], cirujano: [-29, -55, 61, 63], infiltrado: [-28, -54, 60, 62],
+    veterano: [-39, -73, 84, 92]
+  };
+  Object.keys(CAJAS).forEach(function (n) { var c = CAJAS[n]; E[n].box = { x: c[0], y: c[1], w: c[2], h: c[3] }; });
+
   window.TD.RIG_CHARS.tiradorAzul = window.TD.RIG_CHARS.tirador;      // Acto I: mismo tirador, otra casaca
   var C = window.TD.RIG_CHARS;
   C.gauchoCab.keys = C.guemes.keys;

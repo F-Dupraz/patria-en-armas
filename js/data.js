@@ -206,38 +206,38 @@
 
   // --- Comunes ---
   E.casaca = { name: 'Casaca roja', trait: 'Común', hp: 55, spd: 40, armor: 'ligera', gold: 5, lives: 1, dmg: 6, rate: 1.0, r: 9,
-    look: { kind: 'inf', coat: '#cf2b2b', pants: '#d9d4c4', hat: 'shako', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'musket' } };
+    look: { kind: 'inf', coat: '#cf2b2b', pants: '#d9d4c4', hat: 'shako', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'musket', rig: 'casaca', hBar: 57 } };
   E.realista = { name: 'Infante realista', trait: 'Común', hp: 70, spd: 38, armor: 'ligera', gold: 6, lives: 1, dmg: 7, rate: 1.0, r: 9,
-    look: { kind: 'inf', coat: '#b3142a', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', weapon: 'musket' } };
+    look: { kind: 'inf', coat: '#b3142a', pants: '#f1ecdc', hat: 'bicorne', trim: '#e9c64a', weapon: 'musket', rig: 'realista', hBar: 54 } };
   E.frances = { name: 'Soldado francés', trait: 'Común', hp: 95, spd: 42, armor: 'media', gold: 8, lives: 1, dmg: 8, rate: 1.0, r: 9,
-    look: { kind: 'inf', coat: '#2b4a9a', pants: '#f1ecdc', hat: 'kepi', trim: '#f6f2e4', weapon: 'musket' } };
+    look: { kind: 'inf', coat: '#2b4a9a', pants: '#f1ecdc', hat: 'shako', trim: '#f6f2e4', weapon: 'musket', rig: 'frances', hBar: 62 } };
 
   // --- Rápidos ---
   E.explorador = { name: 'Explorador', trait: 'Rápido', hp: 38, spd: 88, armor: 'ligera', gold: 5, lives: 1, dmg: 5, rate: 0.8, r: 8,
-    look: { kind: 'inf', coat: '#7a6a45', pants: '#5a4a35', hat: 'gorro', weapon: 'sable', s: 0.9 } };
+    look: { kind: 'inf', coat: '#7a6a45', pants: '#5a4a35', hat: 'gorro', weapon: 'sable', s: 0.9, rig: 'explorador', hBar: 48 } };
   E.caballeria = { name: 'Caballería ligera', trait: 'Rápido', hp: 120, spd: 92, armor: 'media', gold: 11, lives: 1, dmg: 10, rate: 0.9, r: 13,
-    look: { kind: 'cav', coat: '#b3142a', pants: '#f1ecdc', hat: 'shako', trim: '#e9c64a', plume: '#e9c64a', horse: '#5b3a20', weapon: 'sable' } };
+    look: { kind: 'cav', coat: '#b3142a', pants: '#f1ecdc', hat: 'shako', trim: '#e9c64a', plume: '#e9c64a', horse: '#5b3a20', weapon: 'sable', rig: 'caballeria', hBar: 68 } };
 
   // --- Lentos y blindados ---
   E.pesado = { name: 'Infantería pesada', trait: 'Blindado', hp: 340, spd: 24, armor: 'pesada', gold: 20, lives: 2, dmg: 14, rate: 1.2, r: 11,
-    look: { kind: 'inf', coat: '#8f0f20', pants: '#3a3a44', hat: 'bearskin', trim: '#e9c64a', weapon: 'musket', s: 1.3, cuirass: true } };
+    look: { kind: 'inf', coat: '#8f0f20', pants: '#3a3a44', hat: 'bearskin', trim: '#e9c64a', weapon: 'musket', s: 1.3, cuirass: true, rig: 'pesado', hBar: 60 } };
   E.pesado_brit = { name: 'Granadero británico', trait: 'Blindado', hp: 300, spd: 25, armor: 'pesada', gold: 18, lives: 2, dmg: 13, rate: 1.2, r: 11,
-    look: { kind: 'inf', coat: '#b8201f', pants: '#e9e4d4', hat: 'bearskin', trim: '#f6f2e4', weapon: 'musket', s: 1.3, cuirass: true } };
+    look: { kind: 'inf', coat: '#b8201f', pants: '#e9e4d4', hat: 'bearskin', trim: '#f6f2e4', weapon: 'musket', s: 1.3, cuirass: true, rig: 'pesadoBrit', hBar: 60 } };
   E.pesado_fr = { name: 'Infante de marina', trait: 'Blindado', hp: 380, spd: 25, armor: 'pesada', gold: 22, lives: 2, dmg: 15, rate: 1.2, r: 11,
-    look: { kind: 'inf', coat: '#1f3878', pants: '#f1ecdc', hat: 'bearskin', trim: '#e9c64a', weapon: 'musket', s: 1.3, cuirass: true } };
+    look: { kind: 'inf', coat: '#1f3878', pants: '#f1ecdc', hat: 'bearskin', trim: '#e9c64a', weapon: 'musket', s: 1.3, cuirass: true, rig: 'pesadoFr', hBar: 60 } };
 
   // --- Tiradores: disparan a soldados y torres ---
   E.cazador = { name: 'Cazador', trait: 'Tirador', hp: 65, spd: 36, armor: 'ligera', gold: 10, lives: 1, dmg: 6, rate: 1.0, r: 9,
     ranged: { range: 125, dmg: 9, rate: 1.7, towerDmg: 10 },
-    look: { kind: 'inf', coat: '#2f5a3a', pants: '#3a3a35', hat: 'shako', trim: '#1b1b1b', plume: '#2f5a3a', weapon: 'musket', aim: true } };
+    look: { kind: 'inf', coat: '#2f5a3a', pants: '#3a3a35', hat: 'shako', trim: '#1b1b1b', plume: '#2f5a3a', weapon: 'musket', aim: true, rig: 'cazador', hBar: 65 } };
 
   // --- Élites ---
   E.cirujano = { name: 'Cirujano de campaña', trait: 'Élite: cura aliados', elite: 'heal', hp: 420, spd: 34, armor: 'media', gold: 40, lives: 2, dmg: 8, rate: 1.2, r: 10,
-    look: { kind: 'inf', coat: '#f1ecdc', pants: '#3a3a44', hat: 'bicorne', weapon: 'none', s: 1.2, cross: true } };
+    look: { kind: 'inf', coat: '#f1ecdc', pants: '#3a3a44', hat: 'bicorne', weapon: 'none', s: 1.2, maletin: true, rig: 'cirujano', hBar: 52 } };
   E.espia = { name: 'Infiltrado', trait: 'Élite: se vuelve invisible', elite: 'invis', hp: 330, spd: 58, armor: 'ligera', gold: 40, lives: 2, dmg: 14, rate: 0.9, r: 10,
-    look: { kind: 'inf', coat: '#3b3340', pants: '#2a2530', hat: 'gaucho', hatc: '#1d1a22', weapon: 'sable', s: 1.15, cape: '#2a2230' } };
+    look: { kind: 'inf', coat: '#3b3340', pants: '#2a2530', hat: 'gaucho', hatc: '#1d1a22', weapon: 'sable', s: 1.15, cape: '#2a2230', rig: 'infiltrado', hBar: 50 } };
   E.veterano = { name: 'Veterano de línea', trait: 'Élite: regenera vida', elite: 'regen', hp: 750, spd: 30, armor: 'pesada', gold: 50, lives: 3, dmg: 20, rate: 1.1, r: 12,
-    look: { kind: 'inf', coat: '#7d0e1c', pants: '#f1ecdc', hat: 'bearskin', trim: '#e9c64a', plume: '#e9c64a', weapon: 'musket', s: 1.45, cuirass: true } };
+    look: { kind: 'inf', coat: '#7d0e1c', pants: '#f1ecdc', hat: 'bearskin', trim: '#e9c64a', plume: '#e9c64a', weapon: 'musket', s: 1.45, cuirass: true, rig: 'veterano', hBar: 66 } };
 
   // --- Navales: avanzan por el río y cañonean las torres de la costa ---
   E.lancha = { name: 'Lancha cañonera', trait: 'Naval', naval: true, hp: 240, spd: 28, armor: 'media', gold: 18, lives: 2, r: 24,
@@ -346,6 +346,12 @@
   /* Tamaño de las figuras ilustradas EN EL MAPA (look.k). Solo afecta el dibujo: `s`, `h`, rangos y
    * demás quedan igual. Los menús y retratos no lo usan. Ver docs/ESTILO.md, sección 1. */
   TD.ESCALA = { tropa: 0.8, heroe: 0.85, torre: 0.82 };   // torre: la dotación; tiene que coincidir con muzzle()
+
+  // La tropa enemiga (no los jefes, que todavía son dibujo por código): misma escala y en caché
+  Object.keys(E).forEach(function (id) {
+    var look = E[id].look;
+    if (look.rig) { look.k = TD.ESCALA.tropa; look.lote = true; }
+  });
 
   TD.LOOKS = {
     granadero: { kind: 'inf', coat: '#1f3a6e', pants: '#f1ecdc', hat: 'morrion', trim: '#f6f2e4', plume: '#cf2b2b', weapon: 'sable' },

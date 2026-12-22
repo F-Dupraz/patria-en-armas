@@ -152,6 +152,8 @@ No se agregan colores sin sumarlos acá.
 | Azul marina francesa | `#35539c` | `#1f3878` | `#142653` |
 | Verde cazador | `#457852` | `#2f5a3a` | `#1f3d28` |
 | Gaucho (cuero) | `#a9743d` | `#8a5a2b` | `#5f3d1d` |
+| Pardo (explorador) | `#96845a` | `#7a6a45` | `#574b30` |
+| Violeta oscuro (infiltrado) | `#53495a` | `#3b3340` | `#2a2230` |
 
 ### Materiales
 
@@ -477,7 +479,7 @@ root (pies)
 
 | Vista | Orden |
 |---|---|
-| Perfil | pierna atrás, brazo atrás, capa, pierna adelante, torso, cabeza, sombrero, arma, brazo adelante |
+| Perfil | pierna atrás, brazo atrás, capa, pierna adelante, torso, cabeza, sombrero, arma, brazo adelante (con `hombro`, el arma al hombro va antes de la cabeza) |
 | Frente | capa, piernas, torso, cabeza, sombrero, brazos, arma, manos |
 | Espalda | arma, piernas, torso, brazos, mochila o capa, cabeza, sombrero |
 
@@ -486,7 +488,7 @@ root (pies)
 - **Tropa en masa (`lote: true` en el `look`):** la pose se redondea a cuadros fijos, cada cuadro
   se arma una vez y queda en caché (`frame()` en `rig.js`). Es obligatorio para todo lo que
   aparezca de a decenas: pieza por pieza son ~25 imágenes por soldado. Héroes y caídos no usan
-  caché; los jinetes, solo si su rig declara `box` (hoy, los gauchos). El dibujo tiene que entrar
+  caché; los jinetes, solo si su rig declara `box` (gauchos y caballería). El dibujo tiene que entrar
   en `BOX`; si no entra (lanza, caballo), el rig declara su propia `box`, medida y sin sobrantes:
   el caché tiene un tope de píxeles.
   Lo mismo con edificios: lo quieto se pinta una vez (`cuartelQuieto` en `art.js`) y en cada
@@ -502,7 +504,8 @@ root (pies)
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
 - **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados),
-  Tiradores, Gauchos (a pie y montados) y Artilleros.
+  Tiradores, Gauchos (a pie y montados), Artilleros, las diez tropas enemigas de tierra y tres
+  barcos (lancha, bergantín y vapor). Faltan los jefes montados y el buque insignia.
 
 ### Lámina de referencia: San Martín
 
@@ -558,6 +561,55 @@ y recarga, solo aparecen en rigs con `gun`.
 (y todos con `Rojo`). La columna «baquetear» solo aparece en rigs con `ram`.
 
 ![Artilleros: vistas y animaciones](img/artillero.png)
+
+### Tropa enemiga
+
+Diez rigs de a pie o a caballo, hechos con las mismas piezas y pivotes que Patricios, Tiradores y
+Granaderos: cambian paleta, sombrero, torso, arma y accesorios. Todos van con `k` y `lote`
+(`js/data.js` los pone a todo enemigo con `rig`).
+
+| Enemigo | Rig | Qué lo distingue |
+|---|---|---|
+| Casaca roja | `casaca` | shako cilíndrico, fusil al hombro (`hombro`) |
+| Infante realista | `realista` | bicornio con divisa punzó, coleta |
+| Soldado francés | `frances` | shako acampanado, charreteras rojas, bigote |
+| Explorador | `explorador` | gorro caído, encorvado (`hunch`), sable corto |
+| Caballería ligera | `caballeria` | jinete: shako con penacho dorado, sable |
+| Infantería pesada | `pesado`, `pesadoBrit`, `pesadoFr` | gorro de pelo, torso ancho; las otras naciones son `tinte` |
+| Cazador | `cazador` | penacho verde, fusil largo (`gun`): apunta, patea y recarga |
+| Cirujano | `cirujano` | anteojos, delantal y maletín (pega a maletinazos) |
+| Infiltrado | `infiltrado` | capa larga (pieza `capa`), ala ancha, daga |
+| Veterano | `veterano` | gorro de pelo con penacho, bigote cano, galones y medallas |
+
+- La capa es una pieza del SVG (`side-`, `front-`, `back-capa`, pivote en los hombros): se mece
+  con el paso y de perfil queda detrás de la pierna de adelante.
+- El `gun` del cazador hace que la boca del fusil caiga en `muzzle()` con la escala de tropa.
+- Estados solo visuales en `Enemy`: `spawnT` (aparece), `castT` (cirujano, infiltrado, veterano),
+  `reloadT` (cazador), `burn` (gesto y tinte cálido). Frenado: boleadoras en las piernas.
+- En el perfil la paleta y el contorno son los de la sección 1; el mismo dibujo sirve para la
+  Enciclopedia, a tamaño completo.
+
+Lámina (columnas: quieto, caminar y guardia de perfil, frente y espalda; capturas con
+`tools/preview.html`, que también muestra cada uno por separado):
+
+![Enemigos de tierra](img/enemigos.png)
+
+### Barcos
+
+Por código (`barco()` en `js/draw.js`), solo de perfil: tinta, 3 tonos planos y luz cenital.
+Arboladura y casco se pintan una vez por nación y tamaño; en cada cuadro van la bandera, los
+remos, la rueda y el cañón (que retrocede y hace cabecear el casco al tirar).
+
+| Barco | Silueta | Vivo |
+|---|---|---|
+| Lancha cañonera | baja, dos remeros, una vela y cañón a proa | nación |
+| Bergantín | dos palos con velas cuadradas, foque, casco a cuadros | nación |
+| Vapor de guerra | chimenea, rueda de paletas con tambor, velas aferradas | nación |
+
+La nación sale de la bandera del `look` (`uk` roja, `fr` azul). El buque insignia (jefes navales
+11 y 12) conserva el dibujo anterior.
+
+![Barcos](img/barcos.png)
 
 ### Qué va en cada archivo
 
@@ -675,6 +727,9 @@ que taparlo entero. Cuando no puede taparlo (un pañuelo es más chico que el go
 | `sheet` | usa el dibujo de otro personaje (mismo SVG, distintas poses o caballo) |
 | `twoHand` | arma a dos manos: el brazo libre casi no se mece |
 | `overHand` | la mano libre se redibuja encima de lo que sostiene |
+| `hombro` | de perfil, el arma que apunta hacia atrás pasa por detrás de la cabeza |
+| `hunch` | cuánto va encorvado (radianes de inclinación del torso) |
+| `box` | caja del cuadro cacheado, medida sobre todas las poses (los enemigos: `CAJAS`) |
 | `swap` | piezas que una clave de `gear` reemplaza en vez de tapar |
 | `ram` | `{ x, y, push }`: baquetear. El `look` pasa `ram` (0–1, o -1) y `ramA` (ángulo) |
 | `weapon.trail: false` | lo que se empuña no es un arma: sin rayas de golpe |
@@ -696,7 +751,7 @@ distancia de cada mano sobre el fusil (`grip`, `fore`) y dónde se sostiene al r
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** capas sueltas (aparte del poncho) y barcos.
+**Lo que `rig.js` todavía no resuelve:** barcos (van por código, ver arriba).
 Fuera de los rigs con `gun`, la mano libre tampoco sigue al arma cuadro a cuadro (va por las
 `keys`). El primer personaje que necesite alguno de esos tiene que sumarlo al motor.
 

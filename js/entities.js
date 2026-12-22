@@ -32,7 +32,7 @@
   TD.steer = steer;
 
   // Duración de las poses de aparecer, habilidad y festejo (s)
-  var SPAWN = 0.35, CAST = 0.6, CHEER = 1.2;
+  var SPAWN = 0.35, CAST = 0.6, CHEER = 1.2, RELOAD = 0.9;
 
   /* =========================== ENEMIGO =========================== */
   function Enemy(g, type, pi, wi, d0) {
@@ -55,6 +55,8 @@
     this.x = 0; this.y = 0; this.ang = 0; this.face = 1;
     this.dirA = null; this.view = 0; this.fw = 1; this.hurtT = 0;
     this.aimA = 0; this.aimU = 0; this.shot = null; this.lookX = 0; this.wind = 0; this.ready = false;
+    // solo visuales (docs/ESTILO.md, sección 4): aparición, habilidad y recarga
+    this.spawnT = SPAWN; this.castT = 0; this.reloadT = 0; this.regenOn = false;
     // copia del aspecto con campos dinámicos (evita crear objetos por cuadro)
     this.o = {};
     for (k in def.look) if (Object.prototype.hasOwnProperty.call(def.look, k)) this.o[k] = def.look[k];
@@ -187,6 +189,7 @@
             e = g.enemies[i];
             if (e === this || e.dead || e.def.naval || e.hp >= e.maxHp) continue;
             if (TD.dist(e.x, e.y, this.x, this.y) < 120) {
+              this.castT = CAST;
               e.hp = Math.min(e.maxHp, e.hp + Math.min(70, e.maxHp * 0.12));
               g.addFx({ k: 'heal', x: e.x, y: e.y - e.h, dur: 0.8 });
               any = true;
@@ -201,14 +204,17 @@
         } else {
           this.invisCd -= dt;
           if (this.invisCd <= 0) {
-            this.invis = 3.5; this.invisCd = 9;
+            this.invis = 3.5; this.invisCd = 9; this.castT = CAST;
             if (this.blocker) { if (this.blocker.target === this) this.blocker.target = null; this.blocker = null; }
             g.addFx({ k: 'puff', x: this.x, y: this.y - 10, dur: 0.5, color: '#6a5a7a', seed: this.anim });
           }
         }
         break;
       case 'regen':
-        if (this.sinceHit > 2.5 && this.hp < this.maxHp) {
+        var sana = this.sinceHit > 2.5 && this.hp < this.maxHp;
+        if (sana && !this.regenOn) this.castT = CAST;                  // se arenga al empezar a reponerse
+        this.regenOn = sana;
+        if (sana) {
           this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.05 * dt);
           this.regenFx = (this.regenFx || 0) - dt;
           if (this.regenFx <= 0) { this.regenFx = 0.7; g.addFx({ k: 'heal', x: this.x, y: this.y - this.h, dur: 0.7 }); }
@@ -229,7 +235,7 @@
         if (sh.soldier) g.enemyShootSoldier(this, tg, sh.dmg); else g.enemyShootTower(this, tg, sh.dmg);
         this.atkAnim = 1; sh.ph = 1; sh.t = 0.22;
       }
-    } else if (sh.t <= 0) this.shot = null;
+    } else if (sh.t <= 0) { this.shot = null; this.reloadT = RELOAD; }
   };
 
   // Enemigos con ataque a distancia: priorizan soldados, luego torres.
@@ -272,6 +278,9 @@
     if (this.hurtT > 0) this.hurtT -= dt;
     J.tickDmg(g, this, dt);
     if (this.atkAnim > 0) this.atkAnim = Math.max(0, this.atkAnim - dt * 3.5);
+    if (this.spawnT > 0) this.spawnT -= dt;
+    if (this.castT > 0) this.castT -= dt;
+    if (this.reloadT > 0) this.reloadT -= dt;
     if (this.burnT > 0) {
       this.burnT -= dt;
       this.hp -= this.burnDps * TD.DMG.fuego[def.armor] * dt;
@@ -332,11 +341,53 @@
   function drawShip(c, e) { D.ship(c, e.x, e.y, e.o); }
   function drawUnit(c, u) { D.unit(c, u.x, u.y, u.o); }
 
+  // Alto visual: el de los ilustrados (hBar) incluye el sombrero, así la barra y los carteles no lo pisan
+  Enemy.prototype.topH = function () {
+    var o = this.o;
+    return o.hBar && TD.Rig.ready(o) ? o.hBar * (o.s || 1) * (o.k || 1) : this.h;
+  };
+
+  // Lo que solo entienden los ilustrados: paso según la distancia, gestos y fusil
+  Enemy.prototype.rigPose = function () {
+    var o = this.o, ch = TD.RIG_CHARS[o.rig], sh = this.shot;
+    o.dist = this.d;                                                   // así no patina, ni frenado
+    o.spawn = this.spawnT > 0 ? 1 - this.spawnT / SPAWN : -1;
+    o.cast = this.castT > 0 ? 1 - this.castT / CAST : -1;
+    o.burn = this.burnT > 0;
+    if (!ch.gun) return;
+    o.aimA = TD.clamp(this.aimA, -0.95, 0.85);
+    o.kick = this.aimU > 0.3 ? this.atkAnim : 0;
+    if (o.kick > 0) o.atk = 0;                                         // el retroceso no es un sablazo
+    o.antic = sh && sh.ph === 0 ? TD.clamp(1 - sh.t / 0.15, 0, 1) : 0;
+    o.reload = this.reloadT > 0 && !sh && !this.ready && this.stunT <= 0 ? 1 - this.reloadT / RELOAD : -1;
+  };
+
+  // Frenado: las boleadoras quedan enredadas en las piernas
+  function enredo(ctx, x, y, w, t) {
+    var i, s = Math.sin(t * 9) * 0.6;
+    ctx.save();
+    ctx.lineCap = 'round';
+    function cuerda() {
+      ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = '#a9743d'; ctx.lineWidth = 0.9; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(x - w, y - 2); ctx.quadraticCurveTo(x, y + 1.5, x + w, y - 5);
+    ctx.moveTo(x - w, y - 5.5); ctx.quadraticCurveTo(x, y - 1, x + w, y - 1.5); cuerda();
+    for (i = -1; i <= 1; i += 2) {
+      var bx = x + i * (w + 2.5) + s, by = y - 1 + i * 0.5;
+      ctx.beginPath(); ctx.moveTo(x + i * w, y - (i < 0 ? 5.5 : 5)); ctx.lineTo(bx, by); cuerda();
+      ctx.beginPath(); ctx.arc(bx, by, 2.1, 0, TAU);
+      ctx.fillStyle = '#e2d2a6'; ctx.fill(); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   Enemy.prototype.draw = function (ctx) {
     var def = this.def, o = this.o, x = this.x, y = this.y, t = this.anim, i;
     var fl = this.hitFlash > 0 && this.invis <= 0 ? this.hitFlash / 0.1 : 0;
     o.face = this.face; o.t = t; o.walk = this.moving; o.atk = this.atkAnim;
     o.alpha = this.invis > 0 ? 0.28 : 1;
+    var rig = false;
     if (!def.naval) {
       o.view = this.view; o.fw = this.fw; o.ready = this.ready; o.wind = this.wind;
       o.hurt = this.hurtT > 0 ? this.hurtT / 0.2 : 0;
@@ -344,7 +395,10 @@
       o.aimA = this.aimA;
       if (def.boss) { o.pistol = this.aimU; o.aimUp = 0; } else o.aimUp = this.aimU;
       o.dizzy = this.stunT > 0;
+      rig = !!o.rig && TD.Rig.ready(o);
+      if (rig) this.rigPose();
     }
+    var top = this.topH(), big = rig && o.kind === 'cav';               // el caballo ilustrado ocupa más
     o.sq = def.naval ? 0 : fl * 0.1;
     if (def.boss && !def.naval) {
       ctx.strokeStyle = 'rgba(207,43,43,' + (0.5 + Math.sin(t * 5) * 0.2) + ')'; ctx.lineWidth = 3;
@@ -358,7 +412,10 @@
         ctx.strokeStyle = 'rgba(116,172,223,0.9)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(x, y - 3, this.r * 0.9, 3.5, 0, 0, TAU); ctx.stroke();
       }
-      J.drawFlashed(ctx, x, y, 42, this.h + 26, 6, fl * 0.75, drawUnit, this);
+      var z = (o.s || 1) * (o.k || 1);
+      if (rig) J.drawFlashed(ctx, x, y, 48 * z, (big ? 92 : 80) * z, 22 * z, fl * 0.75, drawUnit, this);
+      else J.drawFlashed(ctx, x, y, 42, this.h + 26, 6, fl * 0.75, drawUnit, this);
+      if (this.slowT > 0) enredo(ctx, x, y - 3 * z, (o.kind === 'cav' ? 13 : 6) * z, t);
     }
     if (this.burnT > 0) {
       ctx.fillStyle = '#ff9b2f';
@@ -370,15 +427,15 @@
     if (this.stunT > 0) {
       for (i = 0; i < 3; i++) {
         var a = t * 6 + i * TAU / 3;
-        D.star(ctx, x + Math.cos(a) * 9, y - this.h - 2 + Math.sin(a) * 3, 3.2, true);
+        D.star(ctx, x + Math.cos(a) * 9, y - top - 2 + Math.sin(a) * 3, 3.2, true);
       }
     }
     if (def.elite && this.invis <= 0) {
       ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x - 6, y - this.h - 9); ctx.lineTo(x, y - this.h - 14); ctx.lineTo(x + 6, y - this.h - 9); ctx.lineTo(x, y - this.h - 11.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 6, y - top - 9); ctx.lineTo(x, y - top - 14); ctx.lineTo(x + 6, y - top - 9); ctx.lineTo(x, y - top - 11.5); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     if (!def.boss && this.hp < this.maxHp && this.invis <= 0) {
-      D.hpBar(ctx, x, y - this.h - 5, def.naval ? 44 : (def.elite ? 30 : 20), this.hp / this.maxHp);
+      D.hpBar(ctx, x, y - top - 5, def.naval ? 44 : (def.elite ? 30 : 20), this.hp / this.maxHp);
     }
   };
 

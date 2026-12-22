@@ -191,6 +191,10 @@
       ctx.strokeStyle = D.BLANCO; ctx.lineWidth = Math.max(1, h * 0.09);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.45, h * 0.5); ctx.moveTo(w * 0.45, 0); ctx.lineTo(0, h * 0.5);
       ctx.moveTo(w * 0.225, 0); ctx.lineTo(w * 0.225, h * 0.5); ctx.moveTo(0, h * 0.25); ctx.lineTo(w * 0.45, h * 0.25); ctx.stroke();
+      ctx.strokeStyle = D.SCARLET; ctx.lineWidth = Math.max(0.5, h * 0.035);       // aspa roja (1801)
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.45, h * 0.5); ctx.moveTo(w * 0.45, 0); ctx.lineTo(0, h * 0.5); ctx.stroke();
+      ctx.lineWidth = Math.max(0.6, h * 0.05);
+      ctx.beginPath(); ctx.moveTo(w * 0.225, 0); ctx.lineTo(w * 0.225, h * 0.5); ctx.moveTo(0, h * 0.25); ctx.lineTo(w * 0.45, h * 0.25); ctx.stroke();
     } else if (kind === 'es') {
       band(0, h, D.BLANCO);
       ctx.strokeStyle = D.PUNZO; ctx.lineWidth = Math.max(1.2, h * 0.14);
@@ -357,7 +361,6 @@
     }
     if (o.sash) { ctx.fillStyle = o.sash; ctx.fillRect(-5, -12.5, 10, 2.6); }
     if (o.poncho) ponchoShape(ctx, o);
-    if (o.cross) { ctx.fillStyle = D.SCARLET; ctx.fillRect(-1, -19.5, 2, 7); ctx.fillRect(-3.5, -17, 7, 2); }
     if (o.epaulettes) { ctx.fillStyle = D.GOLD; ctx.fillRect(-6.5, -22.5, 3.5, 2.2); ctx.fillRect(3, -22.5, 3.5, 2.2); }
   }
   function ponchoShape(ctx, o) {
@@ -550,9 +553,8 @@
         hx = 4.5 + P.sway * 2.5; hy = -11.5;
         if (P.ready > 0) { hx = 6 + P.str * 4; hy = -17; }
         PW.fx = hx; PW.fy = hy;
-        if (draw && o.cross && P.ready <= 0) {
+        if (draw && o.maletin && P.ready <= 0) {
           ctx.fillStyle = '#5a3b22'; D.rr(ctx, hx - 2.5, hy + 0.5, 5.5, 4.2, 1); ctx.fill();
-          ctx.fillStyle = D.BLANCO; ctx.fillRect(hx - 0.2, hy + 1.3, 1, 2.6); ctx.fillRect(hx - 1.1, hy + 2.1, 2.8, 1);
         }
         break;
     }
@@ -664,7 +666,7 @@
           }
           break;
         default:
-          if (o.cross) {
+          if (o.maletin) {
             ctx.fillStyle = '#5a3b22'; D.rr(ctx, ws * 6.4 - 2.7, -11, 5.5, 4.2, 1); ctx.fill();
           }
           break;
@@ -863,12 +865,246 @@
   };
 
   /* Barco. (x, y) = centro en la línea de flotación. o: ship, flag, face, t, s */
+  /* ---------------- Barcos ----------------
+   * Lancha, bergantín y vapor en el estilo ilustrado (docs/ESTILO.md): tinta, 3 tonos planos y luz
+   * solo cenital, porque el perfil se espeja. Lo quieto (arboladura y casco) se pinta una vez; en
+   * cada cuadro van la bandera, los remos, la rueda y el cañón. El buque insignia sigue abajo. */
+  var TINTA = '#2a1a10';
+  var T_MADERA = ['#8a6238', '#6b4a2b', '#4a3320'], T_NEGRO = ['#4a3626', '#2a1c12', '#1a1008'],
+      T_PANO = ['#f6f2e4', '#f1ecdc', '#cfc6ad'], T_HIERRO = ['#6a6a70', '#46464c', '#2a2a30'],
+      T_ORO = ['#f7dc8a', '#e0ae32', '#8a6412'], T_PIEL = ['#f2cba4', '#e2b388', '#b98862'], T_TEJA = ['#c4654a', '#a8513a', '#7f3a28'];
+  var NACION = { uk: ['#e85a4f', '#cf2b2b', '#991c22'], fr: ['#4569bd', '#2b4a9a', '#1d3370'] };
+  // caja de cada capa cacheada: [x, y, ancho, alto] en u, con los pies del barco en (0, 0)
+  var BARCOS = { lancha: [-30, -36, 62, 46], bergantin: [-42, -54, 96, 64], vapor: [-48, -48, 102, 58] };
+  var CAPAS = {};
+
+  // pieza de 3 tonos: base, luz sobre `yl`, sombra bajo `ys` y el contorno
+  function pieza(c, camino, tonos, yl, ys, w) {
+    c.save();
+    c.beginPath(); camino(c);
+    c.fillStyle = tonos[1]; c.fill();
+    c.clip();
+    if (yl != null) { c.fillStyle = tonos[0]; c.fillRect(-80, -90, 160, yl + 90); }
+    if (ys != null) { c.fillStyle = tonos[2]; c.fillRect(-80, ys, 160, 40); }
+    c.restore();
+    c.beginPath(); camino(c);
+    c.strokeStyle = TINTA; c.lineWidth = w || 1.6; c.stroke();
+  }
+  function caja(x, y, w, h) { return function (c) { c.rect(x, y, w, h); }; }
+  function disco(x, y, r) { return function (c) { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); }; }
+  function poli(p) {
+    return function (c) { c.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); };
+  }
+  // palo, verga o cabo: un trazo de color sobre otro de tinta más grueso
+  function palo(c, x0, y0, x1, y1, color, w) {
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+    c.strokeStyle = TINTA; c.lineWidth = w + 1.6; c.stroke();
+    c.strokeStyle = color; c.lineWidth = w; c.stroke();
+  }
+  function cabo(c, p) {
+    c.beginPath(); c.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+    c.strokeStyle = 'rgba(42,26,16,0.7)'; c.lineWidth = 0.7; c.stroke();
+  }
+  // vela cuadrada hinchada hacia proa
+  function vela(c, x, y0, y1, w0, w1) {
+    var h = y1 - y0;
+    pieza(c, function (c) {
+      c.moveTo(x - w0 / 2, y0); c.lineTo(x + w0 / 2, y0);
+      c.quadraticCurveTo(x + w1 / 2 + 6, y0 + h * 0.55, x + w1 / 2, y1);
+      c.quadraticCurveTo(x, y1 - h * 0.22, x - w1 / 2, y1);
+      c.quadraticCurveTo(x - w0 / 2 + 6, y0 + h * 0.55, x - w0 / 2, y0);
+      c.closePath();
+    }, T_PANO, y0 + h * 0.22, y0 + h * 0.68, 1.2);
+    palo(c, x - w0 / 2 - 1.5, y0, x + w0 / 2 + 1.5, y0, T_MADERA[1], 1.4);
+  }
+  // marinero chibi asomado: torso de la casaca, cabeza y sombrero de hule
+  function marinero(c, x, y, ropa) {
+    pieza(c, function (c) { c.moveTo(x - 3.6, y); c.quadraticCurveTo(x - 4.2, y - 6.5, x, y - 6.8); c.quadraticCurveTo(x + 4.2, y - 6.5, x + 3.6, y); c.closePath(); }, ropa, y - 4.5, y - 1.5, 1.2);
+    pieza(c, disco(x + 0.4, y - 10, 3.9), T_PIEL, y - 11.5, y - 8, 1.2);
+    c.fillStyle = TINTA; c.beginPath(); c.arc(x + 2.6, y - 10, 0.75, 0, TAU); c.fill();
+    pieza(c, function (c) { c.moveTo(x - 3.8, y - 11.6); c.quadraticCurveTo(x - 3.6, y - 16.4, x + 0.4, y - 16.4); c.quadraticCurveTo(x + 4.4, y - 16.4, x + 4.4, y - 11.8); c.closePath(); }, T_NEGRO, y - 14.4, null, 1.1);
+    palo(c, x - 4.4, y - 11.6, x + 5.4, y - 11.8, T_NEGRO[1], 1.1);
+  }
+  // casco: tablazón, franja de la nación y portas
+  function casco(c, forma, tonos, franja, y, nac) {
+    pieza(c, forma, tonos, y - 5, y + 3.2);
+    c.save(); c.beginPath(); forma(c); c.clip();
+    c.fillStyle = franja[1]; c.fillRect(-60, y, 120, 3.6);
+    c.fillStyle = franja[0]; c.fillRect(-60, y, 120, 1.1);
+    c.fillStyle = nac[1]; c.fillRect(-60, y - 5.6, 120, 2);
+    c.strokeStyle = tonos[2]; c.lineWidth = 0.6; c.beginPath(); c.moveTo(-60, y + 6.4); c.lineTo(60, y + 6.4); c.stroke();
+    c.restore();
+    c.beginPath(); forma(c); c.strokeStyle = TINTA; c.lineWidth = 1.6; c.stroke();
+  }
+  function porta(c, x, y) {
+    pieza(c, caja(x - 1.7, y, 3.4, 3.4), T_NEGRO, null, null, 0.9);
+  }
+
+  var PINTAR = {
+    lancha: {
+      atras: function (c, nac) {
+        cabo(c, [-22, -6, -5, -30, 22, -9]);
+        palo(c, -5, -5, -5, -31, T_MADERA[1], 1.8);
+        vela(c, -5, -29, -19, 17, 14);
+        marinero(c, -14, -4, nac); marinero(c, 2, -4, nac);
+      },
+      casco: function (c, nac) {
+        casco(c, function (c) {
+          c.moveTo(-24, -7); c.quadraticCurveTo(-2, -4.5, 19, -7); c.lineTo(28, -11);
+          c.quadraticCurveTo(25, 2, 15, 5.5); c.lineTo(-17, 5.5); c.quadraticCurveTo(-25, 2, -24, -7); c.closePath();
+        }, T_MADERA, T_PANO, -1.6, nac);
+      }
+    },
+    bergantin: {
+      atras: function (c, nac) {
+        cabo(c, [-35, -13, -12, -48, 13, -44, 50, -19]);
+        palo(c, -12, -8, -12, -49, T_MADERA[1], 2.2);
+        palo(c, 13, -8, 13, -45, T_MADERA[1], 2.2);
+        pieza(c, poli([14.5, -41, 46, -18, 15.5, -14]), T_PANO, -30, -21, 1.2);      // foque
+        palo(c, 36, -10, 51, -19.5, T_MADERA[1], 1.8);
+        vela(c, -12, -44, -34, 17, 19); vela(c, -12, -31, -16, 21, 24);
+        vela(c, 13, -40, -31, 15, 17); vela(c, 13, -28, -15, 19, 22);
+        pieza(c, poli([-12, -49, -12, -53.5, -3, -51.2]), nac, -51.5, null, 1);      // gallardete
+        marinero(c, -29, -8, nac);
+      },
+      casco: function (c, nac) {
+        casco(c, function (c) {
+          c.moveTo(-36, -14); c.lineTo(-24, -13.4); c.lineTo(-22, -9.6); c.lineTo(33, -9.6); c.lineTo(44, -14);
+          c.quadraticCurveTo(40, 2, 28, 5.5); c.lineTo(-28, 5.5); c.quadraticCurveTo(-37, 1, -36, -14); c.closePath();
+        }, T_NEGRO, T_PANO, -4, nac);
+        for (var x = -20; x <= 28; x += 12) porta(c, x, -3.9);
+        pieza(c, caja(-33, -10.6, 3, 3.6), T_ORO, -9, null, 0.9); pieza(c, caja(-28.4, -10.6, 3, 3.6), T_ORO, -9, null, 0.9);   // ventanas de popa
+      }
+    },
+    vapor: {
+      atras: function (c, nac) {
+        cabo(c, [-41, -12, -27, -40, 0, -30, 27, -38, 52, -18]);
+        [[-27, -42], [27, -40]].forEach(function (m) {                             // palos con el trapo aferrado
+          palo(c, m[0], -8, m[0], m[1], T_MADERA[1], 2.2);
+          palo(c, m[0] - 10, m[1] + 8, m[0] + 10, m[1] + 8, T_MADERA[1], 1.4);
+          pieza(c, function (c) { c.moveTo(m[0] - 9, m[1] + 8.5); c.quadraticCurveTo(m[0], m[1] + 14.5, m[0] + 9, m[1] + 8.5); c.closePath(); }, T_PANO, m[1] + 9.6, m[1] + 11, 1);
+          pieza(c, poli([m[0], m[1], m[0], m[1] - 4.5, m[0] - 9, m[1] - 2.2]), nac, m[1] - 2.6, null, 1);
+        });
+        marinero(c, -16, -8, nac);
+        pieza(c, poli([-3.6, -8, -3.2, -33, 7.2, -33, 7.6, -8]), T_NEGRO, -29, -14);  // chimenea
+        pieza(c, caja(-3.4, -29, 10.8, 3.6), nac, -28, -26.4, 1);
+        pieza(c, caja(-4.4, -35.4, 12.8, 3), T_HIERRO, -34.2, null, 1.2);
+      },
+      casco: function (c, nac) {
+        casco(c, function (c) {
+          c.moveTo(-43, -12.5); c.lineTo(-32, -10); c.lineTo(36, -10); c.lineTo(52, -14);
+          c.quadraticCurveTo(46, 2, 33, 5.5); c.lineTo(-33, 5.5); c.quadraticCurveTo(-44, 1, -43, -12.5); c.closePath();
+        }, T_NEGRO, T_TEJA, 1, nac);
+        for (var x = -32; x <= 34; x += 11) if (x < -12 || x > 16) porta(c, x, -3.6);
+      }
+    }
+  };
+
+  // una capa de un barco, pintada una sola vez para esta nación y este tamaño
+  function capa(tipo, parte, flag, res) {
+    var key = tipo + parte + flag + res, cv = CAPAS[key];
+    if (cv) return cv;
+    var B = BARCOS[tipo];
+    cv = CAPAS[key] = document.createElement('canvas');
+    cv.width = Math.ceil(B[2] * res); cv.height = Math.ceil(B[3] * res);
+    var c = cv.getContext('2d');
+    c.setTransform(res, 0, 0, res, -B[0] * res, -B[1] * res);
+    c.lineJoin = c.lineCap = 'round';
+    PINTAR[tipo][parte](c, NACION[flag] || NACION.uk);
+    return cv;
+  }
+
+  function banderaPopa(c, x, y, alto, kind, t) {
+    var w = 13, h = 8.5, y0 = y - alto + 1, wave = Math.sin(t * 5) * h * 0.12;
+    palo(c, x, y, x, y - alto, T_MADERA[1], 1.4);
+    D.flag(c, x, y0, w, h, kind, t, -1);
+    c.beginPath();
+    c.moveTo(x, y0);
+    if (kind === 'fr') { c.lineTo(x - w, y0 + wave * 0.6); c.lineTo(x - w, y0 + h + wave * 0.6); }
+    else {
+      c.quadraticCurveTo(x - w * 0.5, y0 + wave, x - w, y0 - wave * 0.5); c.lineTo(x - w, y0 + h - wave * 0.5);
+      c.quadraticCurveTo(x - w * 0.5, y0 + h + wave, x, y0 + h);
+    }
+    c.lineTo(x, y0 + h); c.closePath();
+    c.strokeStyle = TINTA; c.lineWidth = 1; c.stroke();
+    pieza(c, disco(x, y - alto, 1.8), T_ORO, y - alto - 0.3, null, 0.9);
+  }
+  // cañón asomado: (x, y) es la boca en reposo
+  function canon(c, x, y, largo, atras) {
+    pieza(c, poli([x - largo - atras, y - 2.6, x - atras, y - 1.8, x - atras, y + 1.8, x - largo - atras, y + 2.6]), T_HIERRO, y - 0.6, y + 0.9, 1.2);
+    pieza(c, caja(x - 1.6 - atras, y - 2.5, 2.2, 5), T_HIERRO, y - 0.8, y + 1.2, 1);
+  }
+  function remo(c, x, y, fase) {
+    var a = 1.9 + Math.sin(fase) * 0.45, lift = Math.max(0, Math.cos(fase)) * 3,        // al volver, la pala sale del agua
+        ex = x + Math.cos(a) * 14, ey = y + Math.sin(a) * 11 - lift;
+    palo(c, x - Math.cos(a) * 4, y - 3, ex, ey, T_MADERA[0], 1.3);
+    pieza(c, function (c) { c.ellipse(ex, ey, 3.2, 1.6, a * 0.5, 0, TAU); }, T_MADERA, ey - 0.3, null, 1);
+    pieza(c, disco(x - Math.cos(a) * 1.5, y - 2, 1.8), T_PIEL, y - 2.4, null, 0.9);      // la mano del remero
+  }
+  function rueda(c, x, y, r, t, nac) {
+    var i, a, giro = t * 3.2;
+    pieza(c, disco(x, y, r), T_NEGRO, y - r * 0.4, y + r * 0.5);
+    for (i = 0; i < 8; i++) {
+      a = giro + i * TAU / 8;
+      palo(c, x, y, x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, T_MADERA[1], 1.3);
+      pieza(c, disco(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.9), T_MADERA, y + Math.sin(a) * r - 0.6, null, 0.9);
+    }
+    // tambor de la rueda: media luna pintada que tapa la mitad de arriba
+    var R = r + 2.5;
+    pieza(c, function (c) { c.moveTo(x - R, y + 0.5); c.arc(x, y + 0.5, R, Math.PI, TAU); c.closePath(); }, nac, y - R * 0.6, y - 2.5);
+    c.beginPath(); c.arc(x, y + 0.5, R - 3, Math.PI, TAU);
+    c.strokeStyle = TINTA; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = T_ORO[1]; c.lineWidth = 1.3; c.stroke();
+    for (i = 1; i < 4; i++) { a = Math.PI + i * Math.PI / 4; palo(c, x, y - 0.5, x + Math.cos(a) * (R - 3), y + 0.5 + Math.sin(a) * (R - 3), T_ORO[1], 0.9); }
+    pieza(c, disco(x, y - 0.5, 2.2), T_ORO, y - 1, y + 0.8, 1);
+  }
+
+  function barco(ctx, x, y, o) {
+    var tipo = o.ship, t = o.t || 0, f = o.face < 0 ? -1 : 1, s = o.s || 1, B = BARCOS[tipo];
+    var tiro = o.atk || 0, nac = NACION[o.flag] || NACION.uk, i;
+    var proa = tipo === 'lancha' ? 27 : tipo === 'bergantin' ? 40 : 46, popa = tipo === 'lancha' ? 24 : tipo === 'bergantin' ? 36 : 43;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    if (o.alpha != null) ctx.globalAlpha = o.alpha;
+    if (!o.noWake) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (i = 0; i < 3; i++) {
+        var wx = -f * (popa + 6 + i * 10 + (t * 14) % 10) * s;
+        ctx.moveTo(wx, 5 + i * 1.5); ctx.lineTo(wx - f * 6, 6 + i * 1.5);
+      }
+      ctx.stroke();
+    }
+    ctx.translate(-f * tiro * 2.2 * s, Math.sin(t * 1.6) * 1.2);
+    ctx.scale(f * s, s);
+    ctx.rotate(Math.sin(t * 1.1) * 0.02 - tiro * 0.035);                 // el cañonazo lo hace cabecear
+    var m = ctx.getTransform ? ctx.getTransform() : null;
+    var res = m ? Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 20) / 20 : 3;
+    if (tipo === 'lancha') banderaPopa(ctx, -22, -6, 17, o.flag, t);
+    else if (tipo === 'bergantin') banderaPopa(ctx, -35, -13, 16, o.flag, t);
+    else banderaPopa(ctx, -41, -11, 16, o.flag, t);
+    ctx.drawImage(capa(tipo, 'atras', o.flag, res), B[0], B[1], B[2], B[3]);
+    if (tipo === 'lancha') canon(ctx, 21, -10.5, 11, tiro * 4);
+    ctx.drawImage(capa(tipo, 'casco', o.flag, res), B[0], B[1], B[2], B[3]);
+    if (tipo === 'lancha') { remo(ctx, -13, -3, t * 4.2); remo(ctx, 3, -3, t * 4.2 + 0.5); }
+    else if (tipo === 'bergantin') canon(ctx, 14, -2.2, 5, tiro * 3);
+    else { rueda(ctx, 2, -1, 10.5, t, nac); canon(ctx, 28, -2, 6, tiro * 3); }
+    // espuma en la línea de flotación
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (i = -popa + 5; i < proa - 9; i += 11) {
+      var sube = Math.sin(t * 4 + i) * 0.7;
+      ctx.moveTo(i, 6 + sube); ctx.quadraticCurveTo(i + 3.5, 4.4 + sube, i + 7, 6 + sube);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Buque insignia (jefes navales), todavía con el dibujo anterior
   D.ship = function (ctx, x, y, o) {
-    var kind = o.ship, t = o.t || 0, f = o.face < 0 ? -1 : 1, s = o.s || 1;
-    var L = kind === 'lancha' ? 24 : kind === 'bergantin' ? 36 : kind === 'vapor' ? 42 : 56;
-    var H = kind === 'lancha' ? 26 : kind === 'bergantin' ? 40 : kind === 'vapor' ? 40 : 52;
-    var masts = kind === 'lancha' ? [0] : kind === 'bergantin' ? [-13, 13] : kind === 'vapor' ? [-22, 24] : [-34, -4, 34];
-    var steam = kind === 'vapor' || kind === 'insignia';
+    if (BARCOS[o.ship]) return barco(ctx, x, y, o);
+    var t = o.t || 0, f = o.face < 0 ? -1 : 1, s = o.s || 1;
+    var L = 56, H = 52, masts = [-34, -4, 34];
     var i;
     // estela
     ctx.save();
@@ -891,10 +1127,10 @@
       var mx = masts[i], mh = H - (i === masts.length - 1 && masts.length > 1 ? 6 : 0);
       ctx.strokeStyle = '#3d2a1c'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(mx, -7); ctx.lineTo(mx, -mh - 6); ctx.stroke();
-      var sw2 = kind === 'lancha' ? 16 : 20, n = kind === 'lancha' ? 1 : 2, j;
+      var sw2 = 20, n = 2, j;
       for (j = 0; j < n; j++) {
         var y0 = -12 - j * (mh - 10) / n, y1 = y0 - (mh - 14) / n, ww = sw2 * (1 - j * 0.22);
-        ctx.fillStyle = steam ? '#e2d8bd' : '#efe6cc';
+        ctx.fillStyle = '#e2d8bd';
         ctx.beginPath();
         ctx.moveTo(mx - ww / 2, y1); ctx.lineTo(mx + ww / 2, y1);
         ctx.quadraticCurveTo(mx + ww / 2 + 5, (y0 + y1) / 2, mx + ww / 2, y0);
@@ -905,11 +1141,8 @@
       }
     }
     // chimenea
-    if (steam) {
-      var fx = kind === 'vapor' ? 2 : 16;
-      ctx.fillStyle = '#1e1b1a'; ctx.fillRect(fx - 3.5, -30, 7, 23);
-      ctx.fillStyle = D.SCARLET; ctx.fillRect(fx - 3.5, -27, 7, 3);
-    }
+    ctx.fillStyle = '#1e1b1a'; ctx.fillRect(12.5, -30, 7, 23);
+    ctx.fillStyle = D.SCARLET; ctx.fillRect(12.5, -27, 7, 3);
     // casco
     ctx.fillStyle = '#2b1d14';
     ctx.beginPath();
@@ -927,18 +1160,15 @@
     ctx.strokeStyle = '#3d2a1c'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(L + 6, -10); ctx.lineTo(L + 17, -15); ctx.stroke();
     // rueda de paletas
-    if (steam) {
-      var px = kind === 'vapor' ? 2 : 6;
-      ctx.fillStyle = '#5a3b22';
-      ctx.beginPath(); ctx.arc(px, -1, 9, Math.PI, TAU); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.beginPath();
-      for (i = 0; i < 5; i++) {
-        var a = Math.PI + (i / 4) * Math.PI;
-        ctx.moveTo(px, -1); ctx.lineTo(px + Math.cos(a) * 9, -1 + Math.sin(a) * 9);
-      }
-      ctx.stroke();
+    ctx.fillStyle = '#5a3b22';
+    ctx.beginPath(); ctx.arc(6, -1, 9, Math.PI, TAU); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath();
+    for (i = 0; i < 5; i++) {
+      var a = Math.PI + (i / 4) * Math.PI;
+      ctx.moveTo(6, -1); ctx.lineTo(6 + Math.cos(a) * 9, -1 + Math.sin(a) * 9);
     }
+    ctx.stroke();
     // bandera en popa
     D.flagPole(ctx, -L + 3, -9, 13, o.flag, t, 12, 7.5, -1);
     ctx.restore();

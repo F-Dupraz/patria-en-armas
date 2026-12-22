@@ -7,7 +7,7 @@
  *   rig    nombre del personaje en TD.RIG
  *   dist   distancia recorrida (u del mundo): marca el paso, así no patina
  *   cast   0→1 grito de la habilidad · cheer 0→1 festejo · spawn 0→1 aparición (<0 = no)
- *   down   caído
+ *   down   caído · burn se está quemando (gesto y tinte)
  *   gear   mejoras que se ven: por cada una se dibuja encima la pieza <pieza>_<mejora>
  * Los que tienen arma de fuego (CH.gun) además usan:
  *   aimUp 0→1 fusil al hombro · aimA elevación en rad (+ hacia abajo) · kick 1→0 retroceso
@@ -190,6 +190,7 @@
     P.fx = K.idle[0]; P.fy = K.idle[1] + br * 0.25; P.fa = K.idle[2] + br * 2; P.bx = K.idle[3]; P.by = K.idle[4] + br * 0.2; P.ba = K.idle[5] == null ? -90 : K.idle[5];
     P.lean = 0; P.dx = 0; P.dy = br * 0.22 * idle; P.head = 0; P.step = 0; P.trail = 0; P.eyes = ''; P.shout = false; P.crouch = 0;
     P.rod = false; P.free = false; P.aiming = 0; P.both = false;
+    if (CH.hunch) { P.lean += CH.hunch; P.head -= CH.hunch * 0.6; }      // encorvado de fábrica
     if (CH.ram && o.ram >= 0) idle = 0;
     if (CH.gun && (o.aimUp > 0 || o.reload >= 0)) idle = 0;
 
@@ -253,6 +254,7 @@
       P.lean -= 0.34 * hurt; P.dx -= 2.4 * hurt; P.head -= 0.16 * hurt; P.fy -= 1.5 * hurt; P.by -= 3 * hurt; P.bx += 2 * hurt;
       P.eyes = '-dolor'; P.shout = false;
     }
+    if (o.burn && !o.down) { P.eyes = '-dolor'; P.shout = true; }        // se está quemando
     if (m.dizzy > 0) {
       key(m.dizzy, 'limp');
       P.lean += (0.1 + Math.sin(t * 5) * 0.1) * m.dizzy; P.head += Math.sin(t * 5 + 1) * 0.16 * m.dizzy; P.crouch = Math.max(P.crouch, m.dizzy * 0.8);
@@ -409,14 +411,18 @@
     rest('vaina', fl * 0.35);
     armAt('b', P.bx, P.by);
     rest('faldon', fl);
+    rest('capa', fl * 0.9 - 0.06);
     ctx.restore();
     leg('a', 0);
     ctx.save(); upper();
     rest('torso');
     poncho(w);
+    // fusil al hombro (CH.hombro): cuando apunta hacia atrás pasa por detrás de la cabeza
+    var alHombro = CH.hombro && P.fa < -100 && P.fa > -160;
+    if (alHombro) weaponAt(P.fx, P.fy, P.fa);
     headPieces(o, true);
     trail(P.fx, P.fy, P.fa, P.trail);
-    weaponAt(P.fx, P.fy, P.fa);
+    if (!alHombro) weaponAt(P.fx, P.fy, P.fa);
     if (o.flag) cloth(P.fx, P.fy, P.fa, 1, o.flag, o, m);
     if (P.rod) ramrod(P.bx, P.by);
     armAt('a', P.fx, P.fy);
@@ -477,7 +483,7 @@
     // la bandera va detrás de todo, del lado opuesto al arma
     if (CH.off) { ctx.save(); upper(); ctx.scale(-ws, 1); banner(P.bx, P.by, P.ba, 1, o, m); ctx.restore(); }
     if (v > 0) {
-      ctx.save(); upper(); rest('faldon', sway); rest('vaina', sway - 0.1 * w); ctx.restore();
+      ctx.save(); upper(); rest('capa', sway * 0.7); rest('faldon', sway); rest('vaina', sway - 0.1 * w); ctx.restore();
       legs();
       ctx.save(); upper();
       rest('torso'); poncho(0); headPieces(o, false);
@@ -488,7 +494,7 @@
       ctx.save(); upper(); weapon(); ctx.restore();
       legs();
       ctx.save(); upper();
-      rest('vaina', sway + 0.1 * w); rest('torso'); rest('faldon', sway); arms(); poncho(0);
+      rest('vaina', sway + 0.1 * w); rest('torso'); rest('faldon', sway); arms(); poncho(0); rest('capa', sway * 0.7);
       headPieces(o, false);
       ctx.restore();
     }
@@ -712,9 +718,10 @@
     if (pano && quieto) { per = TAU / 4; pasos = 8; }
     QO.t = per ? Math.floor((t % per) / per * pasos) * per / pasos : pano ? QM.cyc * TAU / (4 + QM.walk * 5) : 0;
     QO.blink = QO.ram < 0 && blinks(t); QO.look = quieto ? Math.round(glance(t)) : 0;
+    QO.burn = !!o.burn;
     QO.noHat = !!o.noHat; QO.down = false; QO.flag = o.flag || null;
     var key = [o.rig, gear ? gear.join('') : '', pano ? pano.colors[0] + pano.cloth[0] : '', v, res, QO.noHat, QM.walk, QM.cyc, QM.ready, QM.cheer, QO.cheer, QM.dizzy, QM.cast, QO.cast,
-      QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload, QO.ram, QO.ramA].join();
+      QO.wind, QO.atk, QO.hurt, QO.t, QO.blink, QO.look, QO.aimUp, QO.aimA, QO.kick, QO.antic, QO.reload, QO.ram, QO.ramA, QO.burn].join();
     var cv = CUADROS.get(key);
     if (cv) return cv;
     cv = document.createElement('canvas');
@@ -725,6 +732,12 @@
     solve(QO, QM, !v);
     if (CH.horse) { if (v) mountFront(QO, QM, v); else mountSide(QO, QM); }
     else if (v) drawFront(QO, QM, v); else drawSide(QO, QM);
+    if (QO.burn) {                                              // tinte cálido, horneado en el cuadro
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.globalCompositeOperation = 'source-atop';
+      x.fillStyle = 'rgba(255,110,20,0.3)';
+      x.fillRect(0, 0, cv.width, cv.height);
+    }
     ctx = fuera;
     CUADROS.set(key, cv);
     pixeles += cv.width * cv.height;
