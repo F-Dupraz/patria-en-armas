@@ -163,6 +163,8 @@ No se agregan colores sin sumarlos acá.
 | Acero | `#f2f2f6` | `#d9d9de` | `#9a9a9e` |
 | Bronce y oro | `#f7dc8a` | `#e0ae32` | `#8a6412` |
 | Teja | `#c4654a` | `#a8513a` | `#7f3a28` |
+| Paja (techo de mangrullo, andamio) | `#d6bc6c` | `#b89a4e` | `#8a7a3e` |
+| Bolsa de arena | `#e2d2a6` | `#cdb98a` | `#a08453` |
 
 ### Terreno
 
@@ -281,7 +283,7 @@ movimiento no cambian.
 | Anticipación | `wind` | — | últimos 0,3 s antes de pegar |
 | Golpe y recuperación | `atk` 1→0 | que el primer cuadro sea el de contacto | 0,29 s |
 | Disparar | `aimU`, `shot` | retroceso visible | `ph` 0 y 1 |
-| Recargar | solo torres | pose de recarga en tiradores a pie (solo visual) | entre tiros |
+| Recargar | pose con baqueta en Tiradores (`reload`) | tiradores a pie enemigos (solo visual) | entre tiros |
 | Daño | `hurtT`, `hitFlash`, `sq` | — | 0,2 s |
 | Aturdido | `dizzy`, estrellas | cara y brazos flojos | mientras dure `stunT` |
 | Frenado | anillo celeste | boleadoras enredadas en las piernas | mientras dure `slowT` |
@@ -313,6 +315,8 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 | Deshabilitada | transparencia y humo | dotación agachada, daños |
 | Venta | desaparece | **nuevo:** efecto que no ocupa el solar |
 
+Tiradores ya tiene todos estos estados; las otras torres, todavía no.
+
 ### Cuartel (Patricios y Granaderos)
 
 Edificio por código (`towerGranaderos` en `js/art.js`): casa colonial encalada, contorno de tinta
@@ -331,6 +335,36 @@ y 3 tonos. La rama se lee por la **forma del techo** y el nivel por lo que se su
 
 El Acto I son Patricios (fusil con bayoneta, cargan a pie); desde el II, Granaderos (sable,
 cargan a caballo). La elección de rig y piezas está en `TD.barracksLook` (`js/data.js`).
+
+### Tiradores (mangrullo)
+
+Torre por código (`towerTiradores` en `js/art.js`): mangrullo de madera con la dotación arriba.
+Lo quieto se pinta una vez, en dos capas (detrás y delante de la dotación). La rama se lee por la
+**silueta** (alta y techada contra ancha y llena de gente) y el nivel por lo que se suma.
+
+```
+               I                          II                            III
+ Precisión   techo de paja,             + base de piedra, franja      + teja, troneras, cornisa y
+ (1 tirador, parapeto alto              de color y blanco de tiro     escudo de oro, haz de fusiles,
+  más alta)                                                           bandera en el techo
+ Cadencia    2 tiradores, estacada,     + bolsas de arena y barril    + 3.er tirador, pendón punzó,
+ (abierta,   cajón de cartuchos                                       armero y bandera grande
+  más ancha)
+```
+
+| Tirador | I | II | III |
+|---|---|---|---|
+| Precisión | capa corta de cuero | penacho blanco, bigote y catalejo | capa larga y galón de oro, charreteras, doble penacho, fusil con bronce |
+| Cadencia | mangas arremangadas, pañuelo punzó y canana | segundo fusil a la espalda y bigote | tercer fusil (en cruz), penacho punzó y cartucho entre los dientes |
+
+- El rig es `tirador`. En el Acto I es `tiradorAzul`: el mismo SVG con la casaca repintada al
+  exportar (`de` + `tinte` en `scripts/export-art.js`). La elección está en `TD.riflemanLook`.
+- La dotación va al 82 % (`TD.ESCALA.torre`). Ese número y `gun` de `js/rig-chars.js` hacen que la
+  boca del fusil caiga en `muzzle()` (`js/towers.js`): no se cambia uno sin los otros.
+- El escudo, la franja y los banderines van en azul y rojo en el Acto I, celeste y blanco después.
+- Estados solo visuales: `buildT` (andamio y la dotación que aparece), `castT`, `cheerT`; sin
+  blancos hace rato, se dan vuelta a mirar el campo; fuera de combate, agachados; al venderla,
+  las tablas vuelan y se desvanecen (efecto `desarme` en `js/draw.js`).
 
 ---
 
@@ -391,7 +425,8 @@ root (pies)
 - **Preview:** `tools/preview.html` muestra cada personaje × vista × animación, con zoom, tamaño
   real de celular y modo silueta.
 - **Generados, no editar a mano:** `img/*.png`, `js/rig-data.js` y `js/mapa-data.js`.
-- **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios y Granaderos (a pie y montados).
+- **Personajes ya migrados:** San Martín, Belgrano, Güemes, Patricios, Granaderos (a pie y montados) y
+  Tiradores.
 
 ### Lámina de referencia: San Martín
 
@@ -422,6 +457,14 @@ dibujo, hay que volver a sacarla.
 
 ![Granaderos: vistas y animaciones](img/granadero.png)
 
+### Lámina de referencia: Tiradores
+
+`tools/preview.html?rig=tirador&zoom=1.5&t=0.82`. Las mejoras son los looks `tirador-precision1` …
+`tirador-cadencia3` (y los mismos con `tiradorAzul`). Las tres últimas columnas, apuntar, disparo
+y recarga, solo aparecen en rigs con `gun`.
+
+![Tiradores: vistas y animaciones](img/tirador.png)
+
 ### Qué va en cada archivo
 
 | Archivo | Contiene | ¿Se edita? |
@@ -445,6 +488,7 @@ Los largos de brazos y piernas salen de la distancia entre pivotes del perfil.
 | Cuerpo | `torso`, `cabeza`, `sombrero` | las 3 |
 | Cara | `cara`, `ojos`, `boca`, `boca-grito`, `ojos-cerrados`, `ojos-dolor`, `ojos-mareo` | perfil y frente |
 | Arma | la que diga `weapon.piece` | perfil (sirve para las 3) |
+| Ojos al apuntar | `ojos-apunta` (solo rigs con `gun`) | perfil y frente |
 | Opcionales | `faldon`, `vaina`, `charretera` (perfil), `charretera-a` y `-b` | según el uniforme |
 | Mano libre | la que diga `off.piece` (el asta) | perfil (sirve para las 3) |
 
@@ -521,8 +565,9 @@ Una mejora no redibuja al soldado: apoya piezas encima.
  look: { gear: ['g1', 'g2'] }   qué claves se prenden, de abajo hacia arriba
 ```
 
-Claves de hoy: `g1`–`g3` (Guardia) y `a1`–`a3` (Asalto). Cada nivel suma sobre el anterior. Si una
-capa reemplaza algo (un penacho por otro), tiene que taparlo entero.
+Claves de hoy: `g1`–`g3` (Guardia), `a1`–`a3` (Asalto), `p1`–`p3` (Precisión) y `c1`–`c3`
+(Cadencia). Cada nivel suma sobre el anterior. Si una capa reemplaza algo (un penacho por otro),
+tiene que taparlo entero.
 
 ### Otros campos de `rig-chars.js`
 
@@ -531,6 +576,12 @@ capa reemplaza algo (un penacho por otro), tiene que taparlo entero.
 | `sheet` | usa el dibujo de otro personaje (mismo SVG, distintas poses o caballo) |
 | `twoHand` | arma a dos manos: el brazo libre casi no se mece |
 | `weapon.reach` | u desde el puño hasta la punta, para las rayas de estocada |
+| `gun` | arma de fuego: activa apuntar, retroceso y recarga (ver abajo) |
+
+`gun` es `{ x, y, len, grip, fore, load }`: pivote del hombro (`x`, `y`), largo hasta la boca,
+distancia de cada mano sobre el fusil (`grip`, `fore`) y dónde se sostiene al recargar
+(`load.side`, `load.front`). Quien dibuja pasa en el `look` `aimUp` (0–1, cuánto está apuntando),
+`aimA` (ángulo), `kick` (retroceso), `antic` (anticipación) y `reload` (0–1, o -1).
 
 ### Sumar un personaje
 
@@ -541,8 +592,9 @@ capa reemplaza algo (un penacho por otro), tiene que taparlo entero.
 5. `sw.js`: listar sus PNG y subir la versión del caché.
 6. `tools/preview.html`: revisar todo, y después la sección 6.
 
-**Lo que `rig.js` todavía no resuelve:** la mano libre no sigue al fusil cuadro a cuadro (va por las `keys`), recarga, capas sueltas (el poncho solo está en los jinetes) y barcos. El primer
-personaje que necesite alguno de esos tiene que sumarlo al motor.
+**Lo que `rig.js` todavía no resuelve:** capas sueltas (el poncho solo está en los jinetes) y barcos.
+Fuera de los rigs con `gun`, la mano libre tampoco sigue al arma cuadro a cuadro (va por las
+`keys`). El primer personaje que necesite alguno de esos tiene que sumarlo al motor.
 
 ---
 

@@ -1173,6 +1173,22 @@
           ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * 9 * p, f.y - 8 + Math.sin(a) * 6 * p - 6 * p, 4 + 3 * p, 0, TAU); ctx.fill();
         }
         break;
+      case 'desarme':
+        // tablas y dos shakos que saltan y se desvanecen (sin azar: es el mismo siempre)
+        ctx.globalAlpha = 1 - p * p;
+        for (i = 0; i < 9; i++) {
+          a = -2.75 + i * 0.3;
+          r = 46 + (i % 3) * 16;
+          ctx.save();
+          ctx.translate(f.x + Math.cos(a) * r * p, f.y - 24 - (i % 4) * 9 + Math.sin(a) * r * p + 90 * p * p);
+          ctx.rotate(a + p * (i % 2 ? 7 : -7));
+          ctx.fillStyle = i % 4 === 0 ? '#2a1c12' : '#8a6238'; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.2;
+          if (i % 4 === 0) { ctx.beginPath(); ctx.moveTo(-4, 4); ctx.lineTo(-5, -5); ctx.lineTo(5, -5); ctx.lineTo(4, 4); ctx.closePath(); }
+          else { ctx.beginPath(); ctx.rect(-7, -1.8, 14, 3.6); }
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        break;
       case 'pellets':
         ctx.globalAlpha = 1 - p;
         ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';

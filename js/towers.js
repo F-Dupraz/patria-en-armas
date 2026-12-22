@@ -16,6 +16,7 @@
     this.st = TD.merge(this.def.base);
     this.cd = 0.4; this.aim = -0.5; this.face = 1; this.recoil = 0; this.anim = Math.random() * 5; this.shots = 0;
     // seguimiento del blanco y estado de los que atienden la torre (para animarlos)
+    this.castT = 0; this.cheerT = 0; this.buildT = 0;              // solo visuales
     this.tgt = null; this.scanT = 0; this.since = 9; this.lastRate = 1; this.aimL = 0.3; this.aimU = 0; this.reload = -1;
     this.maxHp = 140; this.hp = 140; this.disT = 0; this.buffT = 0; this.abCd = 0;
     this.soldiers = [];
@@ -178,6 +179,9 @@
     var g = this.g, st = this.st, i;
     this.anim += dt;
     if (this.popT > 0) this.popT -= dt;
+    if (this.buildT > 0) this.buildT -= dt;
+    if (this.castT > 0) this.castT -= dt;
+    if (this.cheerT > 0) this.cheerT -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 3.2);
     if (this.buffT > 0) this.buffT -= dt;
@@ -426,7 +430,7 @@
         var perp = Math.abs(px * dy - py * dx);
         if (perp <= 16 + o.r) { o.damage(this.branch === 0 ? 320 : 220, 'perf', { pierce: 0.5 }); n++; }
       }
-      this.recoil = 1;
+      this.recoil = 1; this.castT = 0.6;
       g.addFx({ k: 'tracer', x: m.x, y: m.y, x2: ex, y2: ey, dur: 0.45, w: 6, color: '#ffe9a0' });
       g.addFx({ k: 'flash', x: m.x, y: m.y, ang: ang, dur: 0.15, s: 2.2 });
       g.addText(this.x, this.y - 96, '¡Tiro certero!', '#ffffff', 17);
