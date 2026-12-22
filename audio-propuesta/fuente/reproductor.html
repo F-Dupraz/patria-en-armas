@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patria en Armas · propuesta de audio</title>
+<style>
+:root{--tinta:#3b2a1a;--tinta2:#6b5236;--perg:#ead9ad;--perg2:#d8c28c;--perg3:#c4a96e;--blanco:#f6f2e4;--azul:#1f3a6e;--azul2:#35569b;--cel:#74acdf;--oro:#e0ae32;--rojo:#b3142a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--perg);color:var(--tinta);font:16px/1.45 Georgia,serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 8px;border-bottom:2px solid var(--perg3);padding-bottom:4px}
+p{margin:6px 0}.nota{color:var(--tinta2);font-size:14px}
+button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1.5px solid #2a1a10;border-radius:9px;background:var(--blanco);color:var(--tinta);cursor:pointer}
+button:hover{background:#fff}button:focus-visible,input:focus-visible{outline:3px solid #2f6ea8;outline-offset:2px}
+button.nuevo{background:var(--azul);color:var(--blanco)}button.nuevo:hover{background:var(--azul2)}
+button.on{background:var(--oro);color:#2a1a10}
+.barra{position:sticky;top:0;z-index:2;background:var(--perg2);border-bottom:2px solid #2a1a10;padding:8px 16px}
+.barra>div{max-width:868px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+label{display:inline-flex;align-items:center;gap:7px;font-size:14px}input[type=range]{accent-color:var(--azul)}input[type=checkbox]{width:18px;height:18px;accent-color:var(--azul)}
+.tema{background:var(--blanco);border:1.5px solid #2a1a10;border-radius:12px;padding:12px 14px;margin:12px 0}
+.tema h3{margin:0;font-size:18px}.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pista{position:relative;height:14px;border:1.5px solid #2a1a10;border-radius:7px;background:var(--perg2);margin-top:10px;overflow:hidden;cursor:pointer}
+.pista i{position:absolute;inset:0 auto 0 0;width:0;background:var(--cel)}
+.capas{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}.capas input{flex:1;min-width:90px}
+.ef{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--perg3)}
+.ef b{font-size:16px}.ef .bot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.ef .bot button{min-width:44px;padding:6px 10px}
+#aviso{color:var(--rojo);font-weight:bold}
+@media(max-width:560px){.ef{grid-template-columns:1fr}.ef .bot{justify-content:flex-start}}
+</style></head><body>
+<div class="barra"><div>
+<button id="parar">■ Parar todo</button>
+<label>Música <input type="range" id="vm" min="0" max="1" step=".01" value=".8"></label>
+<label>Efectos <input type="range" id="ve" min="0" max="1" step=".01" value=".8"></label>
+<label><input type="checkbox" id="parejo" checked> Emparejar volumen actual/nuevo</label>
+</div></div>
+<main>
+<h1>Patria en Armas · propuesta de audio</h1>
+<p>Claro = lo que suena hoy en el juego. <b>Azul = la propuesta.</b> Mejor con auriculares.</p>
+<p class="nota">El sonido actual es bastante más bajo. Con «Emparejar» se comparan al mismo volumen, así el más fuerte no gana de arriba. Sin tildar, el actual suena tal cual está hoy.</p>
+<p id="aviso" role="status"></p>
+<h2>Música</h2>
+<p class="nota">«Ir a la unión» salta a 4 segundos antes de que el tema vuelva a empezar: si hay un corte, se escucha ahí. En los actos, el control pasa de calma a oleada sin frenar el tema.</p>
+<div id="temas"></div>
+<h2>Batalla de prueba</h2>
+<p>40 segundos con todo encima: calma, oleada, jefe y victoria. Sirve para ver si los efectos se distinguen entre sí y sobre la música.</p>
+<div class="fila"><button id="bact">▶ Actual</button><button id="bnue" class="nuevo">▶ Nueva</button><span id="bfase" class="nota" role="status"></span></div>
+<h2>Efectos</h2>
+<p class="nota">▶ rota entre variantes, como en el juego. Los números tocan una en particular.</p>
+<div id="efectos"></div>
+</main>
+<script id="motor-actual" type="text/plain">/*MOTOR*/</script>
+<script>
+var DATOS = /*DATOS*/;
+var AUDIO = {/*AUDIO*/};
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, db = function (d) { return Math.pow(10, d / 20); };
+  var AC = window.AudioContext || window.webkitAudioContext, C, N = {}, V = {}, cache = {}, rota = {}, son = null, turno = 0, relojes = [];
+
+  /* ---- arranque: un solo contexto para lo nuevo y para dos copias del motor actual (música y efectos) ---- */
+  function viejo(salida) {
+    var TD = { Save: { data: {}, save: function () {} } };
+    var w = { TD: TD, setTimeout: function (f, t) { return setTimeout(f, t); }, setInterval: function (f, t) { return setInterval(f, t); }, btoa: function (s) { return btoa(s); } };
+    new Function('window', 'document', $('motor-actual').textContent)(w, { addEventListener: function () {}, hidden: false });
+    var destino = Object.getOwnPropertyDescriptor(C, 'destination');
+    Object.defineProperty(C, 'destination', { value: salida, configurable: true });
+    try { TD.Audio.build(C); } finally { if (destino) Object.defineProperty(C, 'destination', destino); else delete C.destination; }
+    setInterval(function () { TD.Audio.tick(0.8); }, 90);
+    return TD.Audio;
+  }
+  function gan(d) { var g = C.createGain(); g.connect(d); return g; }
+  function abrir() {
+    if (!C) {
+      if (!AC) { $('aviso').textContent = 'Este navegador no tiene Web Audio.'; throw 0; }
+      C = new AC(); window.CTX = C;
+      var tope = C.createDynamicsCompressor(); tope.threshold.value = -3; tope.knee.value = 0; tope.ratio.value = 20; tope.attack.value = .002; tope.release.value = .12;
+      var comp = gan(C.destination); comp.gain.value = db(-1.7); tope.connect(comp);     // el compresor suma ~1,7 dB por su cuenta
+      N.salida = tope; N.mus = gan(tope); N.ef = gan(tope); V.mus = gan(tope); V.ef = gan(tope);
+      V.pm = gan(V.mus); V.pe = gan(V.ef); V.am = viejo(V.pm); V.ae = viejo(V.pe); vol();
+    }
+    if (C.state !== 'running') C.resume();
+  }
+  function vol() { if (!C) return; var m = $('vm').value, e = $('ve').value; m = m * m / .64; e = e * e / .64; N.mus.gain.value = V.mus.gain.value = m; N.ef.gain.value = V.ef.gain.value = e; }
+  $('vm').oninput = $('ve').oninput = vol;
+  function bufer(f) {
+    if (cache[f]) return cache[f];
+    var s = atob(AUDIO[f]), b = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    var p = new Promise(function (ok, mal) { C.decodeAudioData(b.buffer, ok, mal); });
+    p.catch(function () { delete cache[f]; $('aviso').textContent = 'Este navegador no pudo decodificar AAC. Probá con Chrome, Edge, Safari o Firefox.'; });
+    if (f.indexOf('musica/')) cache[f] = p;                    // la música no se guarda: ocupa mucha memoria
+    return p;
+  }
+
+  /* ---- efectos ---- */
+  function nuevo(n, i, extra) {
+    var e = DATOS.efectos[n]; if (i == null) { i = rota[n] = ((rota[n] == null ? -1 : rota[n]) + 1) % e.archivos.length; }
+    return bufer(e.archivos[i]).then(function (b) { var s = C.createBufferSource(), g = gan(N.ef); s.buffer = b; g.gain.value = e.volumen * (extra || 1); s.connect(g); s.start(); });
+  }
+  function actual(n, i, dif) { V.pe.gain.value = dif; V.ae.last = {}; V.ae.play(n, i); }
+  function parejo(n) { var e = DATOS.efectos[n]; return $('parejo').checked ? db(e.nuevo + 20 * Math.log10(e.volumen) - e.actual) : 1; }
+
+  /* ---- música ---- */
+  function union(bs, dur) {           // busca en el colchón el punto donde el final y el principio más se parecen
+    var sr = bs[0].sampleRate, n = Math.round(dur * sr), a = Math.round(.02 * sr), z = Math.round(.48 * sr), c = new Float32Array(z - a), i, k, m, t = 0, mej = 9;
+    bs.forEach(function (b) { for (k = 0; k < b.numberOfChannels; k++) { var x = b.getChannelData(k); for (i = a; i < z; i++) c[i - a] = Math.max(c[i - a], Math.abs(x[i] - x[i + n])); } });
+    for (i = 0; i < c.length - 8; i++) { m = 0; for (k = 0; k < 8; k++) m += c[i + k]; if (m < mej) { mej = m; t = i; } }
+    return (a + t + 4) / sr;
+  }
+  function apagarMusica() {
+    turno++; if (!C) return; V.am.setTrack(null);
+    if (son) { var s = son; son = null; s.g.gain.setTargetAtTime(0, C.currentTime, .04); s.f.forEach(function (f) { try { f.stop(C.currentTime + .3); } catch (e) {} }); }
+    pintar();
+  }
+  function tocar(t, desde, nivel) {
+    abrir(); apagarMusica(); var yo = turno, dur = DATOS.musica[t.capas[0]].duracion;
+    return Promise.all(t.capas.map(function (c) { return bufer('musica/' + c + '.m4a'); })).then(function (bs) {
+      if (yo !== turno) return;
+      var ini = union(bs, dur), g = gan(N.mus), cuando = C.currentTime + .06; g.gain.value = db(DATOS.gananciaMusica);
+      son = { t: t, g: g, cg: [], f: [], ini: ini, dur: dur, cero: cuando - (desde || 0) };
+      bs.forEach(function (b, i) {
+        var f = C.createBufferSource(), cg = gan(g); f.buffer = b; f.loop = true; f.loopStart = ini; f.loopEnd = ini + dur;
+        f.connect(cg); f.start(cuando, ini + (desde || 0)); son.f.push(f); son.cg.push(cg);
+      });
+      capa(nivel == null ? (t.sl ? +t.sl.value : 0) : nivel, 0); pintar();
+    });
+  }
+  function capa(v, seg) {             // cruce de potencia constante
+    if (!son || son.cg.length < 2) return; var n = C.currentTime, p = [Math.cos(v * Math.PI / 2), Math.sin(v * Math.PI / 2)];
+    son.cg.forEach(function (g, i) { if (seg) g.gain.setTargetAtTime(p[i], n, seg / 3); else g.gain.value = p[i]; });
+  }
+  function musActual(t, nivel) {
+    abrir(); apagarMusica(); V.pm.gain.value = $('parejo').checked ? db(-18 + DATOS.gananciaMusica - t.lufs) : 1;
+    V.am.setTrack(t.viejo); V.am.setIntensity(nivel); son = null; t.act = true; pintar();
+  }
+  var temas = DATOS.temas, caja = $('temas');
+  function boton(txt, cls, f, padre) { var b = document.createElement('button'); b.textContent = txt; b.className = cls || ''; b.onclick = f; padre.appendChild(b); return b; }
+  temas.forEach(function (t) {
+    var d = document.createElement('div'); d.className = 'tema'; d.innerHTML = '<h3></h3><p class="nota"></p><div class="fila"></div>';
+    d.children[0].textContent = t.nombre; d.children[1].textContent = t.nota; var f = d.children[2];
+    t.ba = boton('▶ Actual', '', function () { musActual(t, t.capas.length > 1 ? Math.round(t.sl.value) : t.nivel); }, f);
+    t.bn = boton('▶ Nuevo', 'nuevo', function () { tocar(t, 0); }, f);
+    boton('Ir a la unión', '', function () { tocar(t, DATOS.musica[t.capas[0]].duracion - 4); }, f);
+    if (t.capas.length > 1) {
+      var c = document.createElement('div'); c.className = 'capas'; c.innerHTML = '<span>Calma</span><input type="range" min="0" max="1" step=".01" value="0"><span>Oleada</span>';
+      t.sl = c.children[1]; t.sl.setAttribute('aria-label', 'De calma a oleada, ' + t.nombre); d.appendChild(c);
+      t.sl.oninput = function () { if (son && son.t === t) capa(+t.sl.value, .15); else if (t.act) V.am.setIntensity(Math.round(t.sl.value)); };
+      t.bo = boton('Entra la oleada', '', function () { var a = +t.sl.value < .5 ? 1 : 0; t.sl.value = a; if (son && son.t === t) capa(a, 1.2); else if (t.act) V.am.setIntensity(a); else tocar(t, 0); pintar(); }, f);
+    }
+    var p = document.createElement('div'); p.className = 'pista'; p.innerHTML = '<i></i>'; d.appendChild(p); t.i = p.firstChild;
+    p.onclick = function (e) { var r = p.getBoundingClientRect(); tocar(t, (e.clientX - r.left) / r.width * DATOS.musica[t.capas[0]].duracion); };
+    caja.appendChild(d);
+  });
+  function pintar() {
+    temas.forEach(function (t) {
+      if (V.am && V.am.want !== t.viejo) t.act = false;
+      t.bn.classList.toggle('on', !!(son && son.t === t)); t.ba.classList.toggle('on', !!t.act);
+      if (t.bo) t.bo.textContent = +t.sl.value < .5 ? 'Entra la oleada' : 'Vuelve la calma';
+    });
+  }
+  (function cuadro() {
+    temas.forEach(function (t) { t.i.style.width = son && son.t === t ? Math.max(0, (C.currentTime - son.cero) % son.dur) / son.dur * 100 + '%' : '0'; });
+    requestAnimationFrame(cuadro);
+  })();
+
+  /* ---- lista de efectos ---- */
+  DATOS.orden.forEach(function (o) {
+    var n = o[0], e = DATOS.efectos[n], d = document.createElement('div'); d.className = 'ef';
+    d.innerHTML = '<div><b></b> <span class="nota"></span></div><div class="bot"></div>'; d.firstChild.children[0].textContent = n; d.firstChild.children[1].textContent = o[1];
+    var b = d.lastChild; boton('▶ Actual', '', function () { abrir(); actual(n, n === 'star' ? (d.k = ((d.k == null ? -1 : d.k) + 1) % 3) : undefined, parejo(n)); }, b);
+    boton('▶ Nuevo', 'nuevo', function () { abrir(); nuevo(n); }, b);
+    if (e.archivos.length > 1) e.archivos.forEach(function (_, i) { boton(i + 1, '', function () { abrir(); nuevo(n, i); }, b).setAttribute('aria-label', n + ', variante ' + (i + 1)); });
+    $('efectos').appendChild(d);
+  });
+
+  /* ---- batalla de prueba: la misma secuencia para los dos ---- */
+  function guion() {
+    var s = 7, az = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, l = [[.6, 'build'], [2.2, 'build'], [3.6, 'upgrade'], [5, 'wave']], t;
+    function cada(n, a, b, paso) { for (t = a + az() * paso; t < b; t += paso * (.5 + az())) l.push([t, n]); }
+    cada('shot', 6, 36, .34); cada('hit', 7, 36, .4); cada('slash', 9, 36, .6); cada('cannon', 7, 36, 1.9); cada('bola', 8, 36, 1.7); cada('die', 8, 36, .9);
+    l.slice().forEach(function (q) { if (q[1] === 'cannon') l.push([q[0] + .55, 'boom']); if (q[1] === 'die') l.push([q[0] + .06, 'coin']); });
+    [[13, 'horn'], [16, 'ready'], [17, 'ability'], [19, 'life'], [21, 'boss'], [26, 'disabled'], [30, 'levelup'], [37, 'win']].forEach(function (q) { l.push(q); });
+    return l.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  function batalla(esNueva) {
+    abrir(); pararBatalla(); apagarMusica();
+    var t1 = temas[1], jefe = temas[4], b = $(esNueva ? 'bnue' : 'bact'), l = guion(); b.classList.add('on');
+    var listos = esNueva ? Promise.all(l.map(function (q) { return Promise.all(DATOS.efectos[q[1]].archivos.map(bufer)); })) : Promise.resolve(), yo = turno;
+    listos.then(function () {
+      if (yo !== turno) return;
+      var en = function (s, f) { relojes.push(setTimeout(f, s * 1000)); }, fase = function (x) { $('bfase').textContent = x; };
+      fase('Calma'); if (esNueva) tocar(t1, 0, 0); else musActual(t1, 0);
+      en(5, function () { fase('Oleada'); if (esNueva) capa(1, 1.2); else V.am.setIntensity(1); });
+      en(21, function () { fase('Jefe'); if (esNueva) tocar(jefe, 0); else V.am.setIntensity(2); });
+      en(37, function () { fase('Victoria'); apagarMusica(); }); en(41, pararBatalla);
+      var dif = $('parejo').checked ? db(DATOS.difBatalla) : 1;
+      l.forEach(function (q) { en(q[0], function () { if (esNueva) nuevo(q[1]); else { V.pe.gain.value = dif; V.ae.play(q[1]); } }); });
+    });
+  }
+  function pararBatalla() { relojes.forEach(clearTimeout); relojes = []; $('bfase').textContent = ''; $('bact').classList.remove('on'); $('bnue').classList.remove('on'); }
+  $('bact').onclick = function () { batalla(false); }; $('bnue').onclick = function () { batalla(true); };
+  $('parar').onclick = function () { pararBatalla(); apagarMusica(); };
+  temas.forEach(function (t) { [t.ba, t.bn].forEach(function (b) { b.addEventListener('click', pararBatalla); }); });
+  window.PRUEBA = { N: N, V: V, son: function () { return son; } };
+})();
+</script></body></html>
