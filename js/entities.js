@@ -585,6 +585,11 @@
       // el enemigo solo frena por su blocker: si no tiene, o no lo está alcanzando y yo sí, paso a ser yo
       var bl = e.blocker;
       if (bl !== this && (!bl || bl.dead || bl.target !== e || (!inMelee(e, bl) && inMelee(e, this)))) e.blocker = this;
+      // si ya lo frena otro y aparece un enemigo suelto, voy a frenar a ese
+      else if (bl !== this) {
+        var libre = this.findTarget();
+        if (libre && !libre.blocker) { this.target = e = libre; libre.blocker = this; }
+      }
       this.idleT = 0;
       // se planta al costado del enemigo, cara a cara (el de adelante) o flanqueando
       if (this.eTgt !== e) { this.eTgt = e; this.eSide = this.x >= e.x ? 1 : -1; }
