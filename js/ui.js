@@ -160,7 +160,7 @@
     if (!g) return TD.TOP_H;
     if (g.ventana == null) {
       var y1 = 0, z = TD.LUPA, i, p, q = {}, d;
-      g.slots.forEach(function (s) { y1 = Math.max(y1, s.y + 17 * z.tropa); });
+      g.slots.forEach(function (s) { y1 = Math.max(y1, s.y + TD.corrido(s).y + 17 * z.tropa); });
       for (i = 0; i < g.paths.length; i++) {
         p = g.paths[i];
         for (d = 0; d < p.length; d += 20) { p.at(d, q); if (q.x > 0 && q.x < TD.W) y1 = Math.max(y1, q.y + (p.naval ? 34 : 24 * z.camino)); }
@@ -194,7 +194,7 @@
   // La bandeja va abajo, salvo que tape justo lo que se eligió: entonces sube bajo la barra.
   function sheetTop(g, wt) {
     var s = g.sel && (g.sel.tower || g.sel.slot);
-    return !!s && wt.oy + (s.y + 16 * V.zoom) * wt.f + 6 > H - CSH - 8;
+    return !!s && wt.oy + (s.y + TD.corrido(s).y + 16 * V.zoom) * wt.f + 6 > H - CSH - 8;
   }
 
   UI.closeSheet = function () {
@@ -330,10 +330,11 @@
     if (C) UI.button(ctx, x + w - 52, y + 8, 44, 40, '×', endTutorial, { size: 22 });
     else UI.button(ctx, x + w - 44, y + 8, 34, 26, '×', endTutorial, { size: 18 });
     // las flechas del mapa se ubican pasando por la transformación del mundo
-    if (tu.step === 0 && g.slots.length) arrow(ctx, wt.ox + g.slots[0].x * wt.f, wt.oy + (g.slots[0].y - 30 * V.zoom) * wt.f);
+    var c0 = TD.corrido(tu.step === 3 ? g.towers[0] : g.slots[0]);
+    if (tu.step === 0 && g.slots.length) arrow(ctx, wt.ox + (g.slots[0].x + c0.x) * wt.f, wt.oy + (g.slots[0].y + c0.y - 30 * V.zoom) * wt.f);
     else if (tu.step === 1) { if (C) pulseRect(ctx, CR.pick || CR.build); else arrow(ctx, 232 + 2 * 184 + 89, TD.BAR_Y); }
     else if (tu.step === 2) { if (C) pulseRect(ctx, CR.wave); else arrow(ctx, 1126, TD.BAR_Y); }
-    else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + g.towers[0].x * wt.f, wt.oy + (g.towers[0].y - 96 * TD.zoomDe(g.towers[0])) * wt.f);
+    else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + (g.towers[0].x + c0.x) * wt.f, wt.oy + (g.towers[0].y + c0.y - 96 * TD.zoomDe(g.towers[0])) * wt.f);
   }
 
   /* ================================================================
@@ -1733,7 +1734,7 @@
   function drawField(ctx, g, dibuja) {
     if (UI.modal !== 'pause') { soltarFoto(); dibuja(); return; }
     var cv = ctx.canvas, sobre = '';
-    g.slots.forEach(function (s, i) { if (!s.tower && TD.dist(g.mx, g.my, s.x, s.y - 4) < 30 * V.zoom) sobre += i + '.'; });
+    g.slots.forEach(function (s, i) { var c = TD.corrido(s); if (!s.tower && TD.dist(g.mx, g.my, s.x + c.x, s.y + c.y - 4) < 30 * V.zoom) sobre += i + '.'; });
     if (g.armed) sobre += '/' + g.slots.indexOf(g.slotAt(g.mx, g.my));                    // el alcance de la torre armada
     var clave = [cv.width, cv.height, W, H, g.time, g.diff, TD.Juice.opt('nums'), sobre, TD.Rig.hojas].join();
     ctx.save();

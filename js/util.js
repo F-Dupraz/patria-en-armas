@@ -36,8 +36,63 @@
     var V = TD.View, z = V.zoom;
     if (z === 1 || !o) return z;
     if (o.def && o.def.naval) return V.zoomNaval;
-    if (o.slot) return TD.clamp((o.y - V.top - 3) / TD.Draw.towerTop(o), 1, z);
+    if (o.slot) return TD.clamp((o.y + TD.corrido(o).y - V.top - 3) / TD.Draw.towerTop(o), 1, z);
     return z;
+  };
+  /* Con la lupa, un solar pegado al camino lo pisaría: se dibuja corrido hacia afuera, él y su torre
+   * (`corr`, lo calcula TD.apartar). La posición de la partida es la de siempre. */
+  var QUIETO = { x: 0, y: 0 };
+  TD.corrido = function (o) {
+    if (TD.View.zoom === 1 || !o) return QUIETO;
+    return (o.slot ? o.slot.corr : o.corr) || QUIETO;
+  };
+  // Busca para cada solar el lugar más cercano donde su base no toque el camino ni otro solar
+  TD.apartar = function (g) {
+    var RX = 52, RY = 25, LEJOS = 60, borde = 24 * TD.LUPA.camino + 3, pasos = [], i, x, y, vuelta;
+    for (y = -LEJOS; y <= LEJOS; y += 3) for (x = -LEJOS; x <= LEJOS; x += 3) if (x * x + y * y <= LEJOS * LEJOS) pasos.push([x, y, Math.sqrt(x * x + y * y)]);
+    pasos.sort(function (a, b) { return a[2] - b[2]; });
+    var pts = [], q = {}, d;
+    g.paths.forEach(function (p) { if (!p.naval) for (d = 0; d <= p.length; d += 6) { p.at(d, q); pts.push([q.x, q.y]); } });
+    // cuánto se mete la base (una elipse) en el camino, en u
+    function pisa(cx, cy, cerca) {
+      var peor = 0, j, k, a, m, dx, dy;
+      for (j = 0; j < 20; j++) {
+        a = j / 20 * Math.PI * 2; x = cx + Math.cos(a) * RX; y = cy + Math.sin(a) * RY; m = Infinity;
+        for (k = 0; k < cerca.length; k++) { dx = cerca[k][0] - x; dy = cerca[k][1] - y; m = Math.min(m, dx * dx + dy * dy); }
+        peor = Math.max(peor, borde - Math.sqrt(m));
+      }
+      return peor;
+    }
+    function encima(s, cx, cy) {                                       // cuánto se monta sobre otro solar
+      var peor = 0;
+      g.slots.forEach(function (o) {
+        if (o === s) return;
+        var ex = (cx - o.x - o.corr.x) / (RX * 2), ey = (cy - o.y - o.corr.y) / (RY * 2);
+        peor = Math.max(peor, 1 - Math.sqrt(ex * ex + ey * ey));
+      });
+      return peor * 50;
+    }
+    g.slots.forEach(function (s) { s.corr = { x: 0, y: 0 }; });
+    for (vuelta = 0; vuelta < 2; vuelta++) g.slots.forEach(function (s) {
+      var cerca = pts.filter(function (p) { return Math.abs(p[0] - s.x) < 160 && Math.abs(p[1] - s.y) < 130; }), mejor = null, mn = Infinity;
+      for (i = 0; i < pasos.length; i++) {
+        var p = pasos[i], cx = s.x + p[0], cy = s.y + p[1], nota;
+        if (p[2] * 0.12 >= mn) break;                                // más lejos ya no puede mejorar
+        if (p[0] && (cx < 54 || cx > TD.W - 54) && Math.abs(cx - TD.W / 2) > Math.abs(s.x - TD.W / 2)) continue;
+        if (p[1] > 0 && cy > (g.waterY != null ? 372 : 584)) continue;
+        if (p[1] < 0 && cy < 118) continue;
+        nota = p[2] * 0.12 + encima(s, cx, cy) * 2;
+        if (nota < mn) nota += pisa(cx, cy, cerca) * 2;
+        if (nota < mn) { mn = nota; mejor = p; }
+      }
+      if (mejor) s.corr = { x: mejor[0], y: mejor[1] };
+    });
+  };
+  // Lleva el lienzo a donde se dibuja el dueño `o` de lo que hay en (x, y): corrido y agrandado
+  TD.lupaDe = function (ctx, x, y, o) {
+    var c = TD.corrido(o);
+    if (c.x || c.y) ctx.translate(c.x, c.y);
+    TD.lupa(ctx, x, y, TD.zoomDe(o));
   };
   // Escala el lienzo alrededor de (x, y)
   TD.lupa = function (ctx, x, y, z) {
