@@ -576,7 +576,11 @@
     for (i = 0; i < this.slots.length; i++) {
       s = this.slots[i];
       var c = TD.corrido(s), sx = s.x + c.x, sy = s.y + c.y;
-      if (s.tower) { if (!(Math.abs(x - sx) < 30 * z + pad && y > sy - 62 * z - pad && y < sy + 16 * z + pad)) continue; d = TD.dist(x, y, sx, sy - 23 * z); }
+      if (s.tower) {                                                       // caja ajustada: el camino de al lado es del héroe
+        var tp = pad / 2;
+        if (!(Math.abs(x - sx) < 25 * z + tp && y > sy - 54 * z - tp && y < sy + 12 * z + tp)) continue;
+        d = TD.dist(x, y, sx, sy - 21 * z);
+      }
       else { d = TD.dist(x, y, sx, sy - 4); if (d >= 30 * z + pad) continue; }
       if (!pad && z === 1) return s;
       if (d < bd) { bd = d; best = s; }
@@ -633,6 +637,7 @@
       h.hx = p.x; h.hy = p.y;
       h.release();
       this.addFx({ k: 'marker', x: p.x, y: p.y, dur: 0.6 });
+      this.sel = null;                                  // una orden por toque: el próximo ya no lo mueve
       return;
     }
     // enemigo: muestra su ficha
