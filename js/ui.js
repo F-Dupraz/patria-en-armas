@@ -21,7 +21,7 @@
     tut: null, heroBack: 'menu',
     logTab: 0, logBack: 'menu', logNew: {}, logFocus: null,
     heroSel: -1, logPage: 0, iosHelp: false, creditos: false,     // solo para el diseño compacto / instalación
-    buildOpen: false, infoKey: '', infoT: 0
+    infoKey: '', infoT: 0
   };
   TD.UI = UI;
 
@@ -98,7 +98,7 @@
   function goNow(screen) {
     TD.Logros.flush();                 // contadores de la batalla que se deja
     UI.screen = screen; UI.modal = null; UI.confirmReset = 0; UI.settings = false;
-    UI.iosHelp = false; UI.creditos = false; UI.heroSel = -1; UI.logPage = 0; UI.buildOpen = false;
+    UI.iosHelp = false; UI.creditos = false; UI.heroSel = -1; UI.logPage = 0;
     if (screen !== 'game') UI.game = null;
   }
 
@@ -121,7 +121,7 @@
   function startNow(idx) {
     TD.Logros.flush();
     UI.game = new TD.Game(idx, heroKey());
-    UI.screen = 'game'; UI.buildOpen = false; UI.infoKey = '';
+    UI.screen = 'game'; UI.infoKey = '';
     UI.modal = 'brief'; UI.modalT = 0;
     UI.tut = (TD.levelDef(idx).tutorial && !TD.Save.data.tutorialDone) ? { step: 0, t: 0 } : null;
   }
@@ -148,10 +148,9 @@
 
   /* ---------------- el mundo dentro de la vista ---------------- */
   // Diseño compacto de batalla: el mapa ocupa toda la pantalla debajo de la barra superior (CT).
-  // Lo demás flota encima y solo cuando hace falta: el héroe abajo a la izquierda, el botón
-  // «Construir» abajo a la derecha y una bandeja (CSH de alto) con las torres o las mejoras,
-  // que se abre al tocar un solar, una torre o ese botón. El mundo de 1280x720 se achica lo
-  // justo para que entre lo mismo que dejan ver las barras del diseño clásico.
+  // Lo demás flota encima y solo cuando hace falta: el héroe abajo a la izquierda y una
+  // bandeja (CSH de alto) con las torres o las mejoras, que se abre al tocar un solar o una
+  // torre. El mundo de 1280x720 se achica lo justo para que entre lo mismo que dejan ver las barras del diseño clásico.
   var CT = 46, CSH = 100;
   var WT = { f: 1, ox: 0, oy: 0, ax: 0, ay: 0, aw: TD.W, ah: TD.H };
   // Desde qué altura del mundo se muestra: con la lupa las torres crecen hacia arriba, así que la
@@ -183,11 +182,11 @@
   }
 
   /* ---------------- bandeja de construcción (solo diseño compacto) ---------------- */
-  // Está abierta si hay un solar o una torre elegidos, una torre «armada» o se tocó «Construir».
+  // Está abierta si hay un solar o una torre elegidos, o una torre «armada» (teclas 1 a 4).
   function sheetKind(g) {
     if (!g || g.state === 'won' || g.state === 'lost') return null;
     if (g.sel && g.sel.tower) return 'tower';
-    if ((g.sel && g.sel.slot) || g.armed || UI.buildOpen) return 'build';
+    if ((g.sel && g.sel.slot) || g.armed) return 'build';
     return null;
   }
 
@@ -199,7 +198,6 @@
 
   UI.closeSheet = function () {
     var g = UI.game;
-    UI.buildOpen = false;
     if (g) { g.armed = null; g.mode = null; if (g.sel && (g.sel.tower || g.sel.slot)) g.sel = null; }
   };
 
@@ -252,7 +250,6 @@
     if (UI.screen !== 'game' || !g) return;
     var wt = worldLayout();
     UI.infoT += dt;
-    if (g.sel && !g.sel.slot) UI.buildOpen = false;
     g.mx = (UI.mx - wt.ox) / wt.f; g.my = (UI.my - wt.oy) / wt.f;
     if (!UI.modal) {
       g.update(dt);
@@ -274,7 +271,7 @@
   // Mismo recorrido para pantalla táctil chica: sin teclas y con la bandeja de torres
   var TUT_C = [
     'Tocá un solar vacío (los círculos de piedra con banderín) para elegir dónde construir.',
-    'Ahora elegí una torre en la bandeja que se abrió. Los Tiradores son un buen comienzo.',
+    'Ahora elegí una torre en la bandeja que se abre al tocar un solar. Los Tiradores son un buen comienzo.',
     'Si te alcanza el oro, construí otra defensa. Después tocá «Llamar oleada», arriba, para empezar.',
     'Cada enemigo abatido da oro: usalo para levantar más defensas. Las mejoras de las torres se habilitan desde la próxima batalla.',
     'Podés adelantar la próxima oleada para ganar oro extra. Tocá a tu héroe y después el mapa para moverlo.'
@@ -319,8 +316,8 @@
   function drawTutorial(ctx, g) {
     var tu = UI.tut, x = 300, y = 54, w = 680, h = 62, wt = WT;
     if (C) {
-      // arriba, bajo la barra; si la bandeja subió, abajo entre el héroe y «Construir»
-      var x0 = CHERO.x + CHERO.w + 8, x1 = W - CBLD - 16;
+      // arriba, bajo la barra; si la bandeja subió, abajo a la derecha del héroe
+      var x0 = CHERO.x + CHERO.w + 8, x1 = W - 8;
       w = Math.min(640, x1 - x0); x = (W - w) / 2; y = CT + 6;
       if (sheetKind(g) && sheetTop(g, wt)) { x = (x0 + x1 - w) / 2; y = H - h - 8; }
     }
@@ -331,8 +328,8 @@
     else UI.button(ctx, x + w - 44, y + 8, 34, 26, '×', endTutorial, { size: 18 });
     // las flechas del mapa se ubican pasando por la transformación del mundo
     var c0 = TD.corrido(tu.step === 3 ? g.towers[0] : g.slots[0]);
-    if (tu.step === 0 && g.slots.length) arrow(ctx, wt.ox + (g.slots[0].x + c0.x) * wt.f, wt.oy + (g.slots[0].y + c0.y - 30 * V.zoom) * wt.f);
-    else if (tu.step === 1) { if (C) pulseRect(ctx, CR.pick || CR.build); else arrow(ctx, 232 + 2 * 184 + 89, TD.BAR_Y); }
+    if ((tu.step === 0 || (C && tu.step === 1 && !CR.pick)) && g.slots.length) arrow(ctx, wt.ox + (g.slots[0].x + c0.x) * wt.f, wt.oy + (g.slots[0].y + c0.y - 30 * V.zoom) * wt.f);
+    else if (tu.step === 1) { if (C) pulseRect(ctx, CR.pick); else arrow(ctx, 232 + 2 * 184 + 89, TD.BAR_Y); }
     else if (tu.step === 2) { if (C) pulseRect(ctx, CR.wave); else arrow(ctx, 1126, TD.BAR_Y); }
     else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + (g.towers[0].x + c0.x) * wt.f, wt.oy + (g.towers[0].y + c0.y - 96 * TD.zoomDe(g.towers[0])) * wt.f);
   }
@@ -1265,8 +1262,7 @@
 
   /* ---------------- HUD compacto (celular) ---------------- */
   var CHERO = { x: 8, w: 196, h: 68 };     // tarjeta del héroe, abajo a la izquierda
-  var CBLD = 62;                           // lado del botón «Construir», abajo a la derecha
-  var CR = { wave: null, pick: null, build: null };   // recuadros que señala el tutorial
+  var CR = { wave: null, pick: null };   // recuadros que señala el tutorial
 
   function towerButtonC(ctx, g, key, x, y, w, h) {
     var def = TD.TOWERS[key], can = g.gold >= def.cost, hov = UI.hover(x, y, w, h);
@@ -1307,7 +1303,7 @@
   }
 
   // Un marcador de entrada que cae debajo de la bandeja, de la tarjeta del héroe o del botón
-  // «Construir» se corre hasta quedar a la vista (devuelve la nueva y, en px del mundo).
+  // Lo que caiga debajo de la bandeja o del héroe se corre hasta quedar a la vista (devuelve la nueva y, en px del mundo).
   function dodgeY(wt, kind, top, ex, ey, r) {
     var vx = wt.ox + ex * wt.f, vy = wt.oy + ey * wt.f, rr = r * wt.f + 6, lim;
     if (kind && top) {
@@ -1318,7 +1314,7 @@
       if (vy + rr > lim) vy = lim - rr;
     } else {
       lim = H - CHERO.h - 14;
-      if (vy + rr > lim && (vx - rr < CHERO.x + CHERO.w || vx + rr > W - CBLD - 14)) vy = lim - rr;
+      if (vy + rr > lim && vx - rr < CHERO.x + CHERO.w) vy = lim - rr;
     }
     return (vy - wt.oy) / wt.f;
   }
@@ -1333,7 +1329,7 @@
       a = TD.clamp((7 - UI.infoT) / 0.6, 0, 1);
       if (a <= 0) return;
     }
-    var x0 = CHERO.x + CHERO.w + 10, x1 = W - CBLD - 18, maxW = x1 - x0 - 24, lines, pw, ph;
+    var x0 = CHERO.x + CHERO.w + 10, x1 = W - 10, maxW = x1 - x0 - 24, lines, pw, ph;
     D.font(ctx, 13, false);
     lines = Math.min(2, countLines(ctx, info, maxW));
     pw = lines > 1 ? maxW + 24 : Math.min(maxW, ctx.measureText(info).width) + 24;
@@ -1393,7 +1389,7 @@
 
   function drawHUDC(ctx, g, wt) {
     var mid = W / 2, kind = UI.modal ? null : sheetKind(g), top = !!kind && sheetTop(g, wt), low = !!kind && !top;
-    CR.wave = CR.pick = CR.build = null;
+    CR.wave = CR.pick = null;
 
     // --- marcadores de entrada, sobre el mundo y agrandados para el dedo ---
     if (g.canCall() && !UI.modal) {
@@ -1438,16 +1434,6 @@
     var hReady = !h.dead && h.abCd <= 0;
     UI.button(ctx, bx, hy + 27, hw, 35, hReady ? h.def.ability.name : (h.dead ? 'Caído' : Math.ceil(h.abCd) + ' s'), function () { h.useAbility(); }, { size: 14, disabled: !hReady, primary: hReady });
     if (!h.dead && h.abCd > 0) cooldownOverlay(ctx, bx, hy + 27, hw, 35, h.abCd / h.abilityCd());
-
-    // --- botón «Construir»: abre la bandeja de torres (o la cierra si quedó arriba) ---
-    var cbx = W - CBLD - 8, cby = H - CBLD - 8;
-    CR.build = { x: cbx, y: cby, w: CBLD, h: CBLD };
-    UI.button(ctx, cbx, cby, CBLD, CBLD, '', function () {
-      if (sheetKind(g)) UI.closeSheet(); else { UI.buildOpen = true; g.sel = null; g.mode = null; }
-      TD.Audio.play('click');
-    }, { active: !!kind });
-    K.hammerIcon(ctx, cbx + CBLD / 2, cby + 23);
-    fit(ctx, kind ? 'Cerrar' : 'Construir', cbx + CBLD / 2, cby + CBLD - 11, CBLD - 8, 12.5, D.INK, 'center', true);
 
     if (kind) drawSheet(ctx, g, kind, top);
     else if (!UI.tut && !UI.modal) infoPill(ctx, g);
@@ -2221,7 +2207,6 @@
       // con el dedo se perdona la puntería: el radio de toque nunca baja de unos 24 px reales
       var pad = V.touch ? TD.clamp(24 / (V.css * wt.f) - 30, 0, 28) : 0;
       UI.game.click((x - wt.ox) / wt.f, (y - wt.oy) / wt.f, pad);
-      if (!UI.game.sel && !UI.game.armed) UI.buildOpen = false;      // tocar el mapa vacío cierra la bandeja
     }
   };
 

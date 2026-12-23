@@ -359,17 +359,6 @@
     if (!on) cross(ctx, x + 6, y + 6, 3.4);
   };
 
-  S.hammerIcon = function (ctx, x, y) {
-    at(ctx, x, y, 1, function () {
-      ctx.rotate(-0.62);
-      D.rr(ctx, -3, -5, 6, 24, 2.5); ink(ctx, 2.4); fill(ctx, T.madera[1]);
-      ctx.fillStyle = T.madera[0]; ctx.fillRect(-2, -3, 1.8, 20);
-      D.rr(ctx, -13, -14, 26, 11, 3); ink(ctx, 2.4); fill(ctx, T.acero[2]);
-      D.rr(ctx, -12, -13, 23, 6, 2); fill(ctx, T.acero[1]);
-      ctx.fillStyle = T.acero[0]; ctx.fillRect(-10, -12, 14, 1.8);
-    });
-  };
-
   S.padlock = function (ctx, x, y) {
     ctx.beginPath(); ctx.moveTo(x - 4.5, y + 1); ctx.lineTo(x - 4.5, y - 3); ctx.arc(x, y - 3, 4.5, Math.PI, 0); ctx.lineTo(x + 4.5, y + 1);
     ink(ctx, 4); ink(ctx, 2, T.acero[2]);
@@ -496,5 +485,5 @@
   fija('heart', function (ctx, x, y, s) { return [s, x, y, [-s * 1.5 - 2, -s * 1.5 - 2, s * 3 + 4, s * 3 + 4]]; });
   fija('towerIcon', function (ctx, key, x, y, s) { return [key + s, x, y, [-20 * s, -20 * s, 40 * s, 40 * s]]; });
   fija('pauseIcon', ico(14)); fija('soundIcon', ico(17)); fija('musicIcon', ico(16));
-  fija('hammerIcon', ico(28)); fija('padlock', ico(15));
+  fija('padlock', ico(15));
 })();
