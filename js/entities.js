@@ -298,7 +298,7 @@
     if (b && (b.dead || b.target !== this)) this.blocker = b = null;
     if (b) {
       var dd = TD.dist(this.x, this.y, b.x, b.y);
-      if (dd < 66) { held = true; contact = dd < this.r + 24; }
+      if (dd < 66) { held = true; contact = inMelee(this, b); }
     }
     // a quemarropa pelea con la bayoneta; si no, dispara
     if (contact && !def.naval && !def.boss) this.shot = null;
@@ -337,6 +337,9 @@
     }
     if (this.moving && this.d >= this.path.length) g.enemyReached(this);
   };
+
+  // a esta distancia el enemigo y el soldado se pegan
+  function inMelee(e, s) { return TD.dist(e.x, e.y, s.x, s.y) < e.r + 24; }
 
   function drawShip(c, e) { D.ship(c, e.x, e.y, e.o); }
   function drawUnit(c, u) { D.unit(c, u.x, u.y, u.o); }
@@ -576,9 +579,12 @@
     }
     if (!e) {
       e = this.findTarget();
-      if (e) { this.target = e; if (!e.blocker) e.blocker = this; }
+      if (e) this.target = e;
     }
     if (e) {
+      // el enemigo solo frena por su blocker: si no tiene, o no lo está alcanzando y yo sí, paso a ser yo
+      var bl = e.blocker;
+      if (bl !== this && (!bl || bl.dead || bl.target !== e || (!inMelee(e, bl) && inMelee(e, this)))) e.blocker = this;
       this.idleT = 0;
       // se planta al costado del enemigo, cara a cara (el de adelante) o flanqueando
       if (this.eTgt !== e) { this.eTgt = e; this.eSide = this.x >= e.x ? 1 : -1; }
