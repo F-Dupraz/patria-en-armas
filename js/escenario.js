@@ -66,6 +66,8 @@
     this.reservas.push([x0 - w, y0 - (y1 - y0) * k, x1 + w, y1]);
   };
 
+  // Dónde se ve un solar (en celular puede estar corrido, ver TD.apartar)
+  Escena.prototype.solar = function (s) { var c = TD.corrido(s); return { x: s.x + c.x, y: s.y + c.y }; };
   // ¿Se puede poner algo que ocupa este rectángulo? Ni caminos, ni solares, ni otra cosa
   Escena.prototype.libre = function (x0, y0, x1, y1, aire) {
     var g = this.g, i, j, r, x, y, z = this.z.tropa;
@@ -74,7 +76,7 @@
       if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false;
     }
     for (i = 0; i < g.slots.length; i++) {
-      r = g.slots[i];
+      r = this.solar(g.slots[i]);
       if (x0 < r.x + 46 * z && x1 > r.x - 46 * z && y0 < r.y + 24 * z && y1 > r.y - 46 * z) return false;      // aire para la torre
     }
     var m = (aire == null ? 29 : aire) + 24 * (this.z.camino - 1), nx = Math.ceil((x1 - x0) / 9), ny = Math.ceil((y1 - y0) / 9);
@@ -157,7 +159,7 @@
       for (i = 0; i < puestas.length; i++) if (pisa(b, puestas[i].b) && !pisa(it.b0, puestas[i].b0)) return false;
       for (i = 0; i < E.limpias.length; i++) if (pisa(b, E.limpias[i]) && !pisa(it.b0, E.limpias[i])) return false;
       for (i = 0; i < E.g.slots.length; i++) {
-        s = E.g.slots[i];
+        s = E.solar(E.g.slots[i]);
         if (pisa(b, [s.x - 40 * zt, s.y - 34 * zt, s.x + 40 * zt, s.y + 20 * zt])) return false;
       }
       nx = Math.ceil((b[2] - b[0]) / 12); ny = Math.ceil((b[3] - b[1]) / 12);
@@ -978,7 +980,7 @@
     GRANDE = 1;
     E.todas = E.items;
     if (E.z !== LISO) recomponer(E);
-    E.g.slots.forEach(function (sl) {                    // el descampado donde se levanta la torre
+    E.g.slots.map(function (sl) { return E.solar(sl); }).forEach(function (sl) {                    // el descampado donde se levanta la torre
       // el mismo centro que el cerco de piedras, y angosto para que la calle no lo muerda
       var z = E.z.tropa, ry = 22 * z;
       if (z > 1 && E.g.waterY != null) ry = Math.min(ry, D.CLIFF_Y - 2 - sl.y);         // sin pisar la barranca

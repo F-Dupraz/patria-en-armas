@@ -123,7 +123,7 @@
     // claros alrededor de lo propio
     cx.globalCompositeOperation = 'destination-out';
     for (i = 0; i < g.slots.length; i++) {
-      var sl = g.slots[i];
+      var sl = visto(g.slots[i]);
       if (sl.tower) hole(cx, sl.x, sl.y - 30 * z, 74 * z);
       else hole(cx, sl.x, sl.y - 4, 44 * z);
     }
@@ -132,6 +132,8 @@
     cx.globalCompositeOperation = 'source-over';
   };
 
+  // Un solar donde se lo ve (en celular puede estar corrido, ver TD.apartar)
+  function visto(s) { var c = TD.corrido(s); return { x: s.x + c.x, y: s.y + c.y, tower: s.tower }; }
   function hole(cx, x, y, r, k) {
     x /= SC; y /= SC; r /= SC;
     var gr = cx.createRadialGradient(x, y, r * 0.45, x, y, r);
@@ -188,7 +190,7 @@
     // claros tibios: no se borra toda la sombra, sólo la mayor parte
     cx.globalCompositeOperation = 'destination-out';
     for (i = 0; i < g.slots.length; i++) {
-      sl = g.slots[i];
+      sl = visto(g.slots[i]);
       if (sl.tower) hole(cx, sl.x, sl.y - 26, 100, 0.8);
       else hole(cx, sl.x, sl.y - 4, 46, 0.6);
     }
@@ -423,7 +425,7 @@
     cx.fillRect(0, 0, FW, FH);
     cx.globalCompositeOperation = 'destination-out';
     for (i = 0; i < g.slots.length; i++) {
-      p = g.slots[i];
+      p = visto(g.slots[i]);
       if (p.tower) hole(cx, p.x, p.y - 26, 100, 0.8);
       else hole(cx, p.x, p.y - 4, 46, 0.6);
     }

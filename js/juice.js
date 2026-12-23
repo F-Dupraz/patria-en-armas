@@ -263,8 +263,8 @@
     for (i = 0; i < a.length; i++) {
       p = a[i];
       f = p.life / p.max;
-      z = p.ax != null ? TD.zoomDe(p.de) : 1;
-      if (z !== 1) { ctx.save(); TD.lupa(ctx, p.ax, p.ay, z); }
+      z = p.ax != null ? TD.View.zoom : 1;
+      if (z !== 1) { ctx.save(); TD.lupaDe(ctx, p.ax, p.ay, p.de); }
       switch (p.k) {
         case 'spark':
           ctx.globalAlpha = Math.min(1, f * 1.6);
@@ -344,8 +344,10 @@
   var baseFx = D.fx;
   D.fx = function (ctx, f) {
     var z = f.k === 'sink' ? TD.View.zoomNaval : f.ax != null || PROPIOS[f.k] ? TD.zoomDe(f.de) : 1;
-    if (z === 1) { pinta(ctx, f); return; }
+    var c = TD.corrido(f.de);
+    if (z === 1 && !c.x && !c.y) { pinta(ctx, f); return; }
     ctx.save();
+    ctx.translate(c.x, c.y);
     if (LINEAS[f.k]) ctx.translate((f.x - f.ax) * (z - 1), (f.y - f.ay) * (z - 1));
     else if (f.ax != null) TD.lupa(ctx, f.ax, f.ay, z);
     else TD.lupa(ctx, f.x, f.y, z);

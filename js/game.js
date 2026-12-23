@@ -61,6 +61,7 @@
     });
     this.waterY = lvl.theme === 'rio' ? D.WATER_Y : null;
     this.slots = TD.genSlots(lvl, this.paths).map(function (s) { return { x: s[0], y: s[1], tower: null }; });
+    TD.apartar(this);                                             // solo dibujo, en celular
     this.towers = []; this.enemies = []; this.soldiers = []; this.projs = []; this.fx = []; this.texts = [];
     this.parts = []; this.nums = []; this.coins = [];
     this.trauma = 0; this.freeze = 0; this.goldPulse = 0; this.goldDeny = 0; this.goldPlus = 0; this.goldPlusT = 0; this.hurtT = 0;
@@ -574,8 +575,9 @@
     pad = pad || 0;
     for (i = 0; i < this.slots.length; i++) {
       s = this.slots[i];
-      if (s.tower) { if (!(Math.abs(x - s.x) < 30 * z + pad && y > s.y - 62 * z - pad && y < s.y + 16 * z + pad)) continue; d = TD.dist(x, y, s.x, s.y - 23 * z); }
-      else { d = TD.dist(x, y, s.x, s.y - 4); if (d >= 30 * z + pad) continue; }
+      var c = TD.corrido(s), sx = s.x + c.x, sy = s.y + c.y;
+      if (s.tower) { if (!(Math.abs(x - sx) < 30 * z + pad && y > sy - 62 * z - pad && y < sy + 16 * z + pad)) continue; d = TD.dist(x, y, sx, sy - 23 * z); }
+      else { d = TD.dist(x, y, sx, sy - 4); if (d >= 30 * z + pad) continue; }
       if (!pad && z === 1) return s;
       if (d < bd) { bd = d; best = s; }
     }
@@ -677,9 +679,9 @@
     for (i = 0; i < this.slots.length; i++) {
       s = this.slots[i];
       if (s.tower) continue;
-      var hov = TD.dist(this.mx, this.my, s.x, s.y - 4) < 30 * V.zoom;
+      var sc = TD.corrido(s), hov = TD.dist(this.mx, this.my, s.x + sc.x, s.y + sc.y - 4) < 30 * V.zoom;
       var isSel = this.sel && this.sel.slot === s;
-      ctx.save(); TD.lupa(ctx, s.x, s.y, V.zoom);
+      ctx.save(); TD.lupaDe(ctx, s.x, s.y, s);
       D.slot(ctx, s.x, s.y, hov || isSel, t, !!this.armed || isSel);
       ctx.restore();
     }
@@ -721,7 +723,7 @@
     dl.sort(byY);
     for (i = 0; i < dl.length; i++) {
       if (V.zoom === 1) { dl[i].draw(ctx); continue; }
-      ctx.save(); abrir(ctx, dl[i], V.zoom - 1); TD.lupa(ctx, dl[i].x, dl[i].y, TD.zoomDe(dl[i]));
+      ctx.save(); abrir(ctx, dl[i], V.zoom - 1); TD.lupaDe(ctx, dl[i].x, dl[i].y, dl[i]);
       dl[i].draw(ctx);
       ctx.restore();
     }
@@ -747,19 +749,19 @@
       ctx.beginPath(); ctx.ellipse(e.x, e.y, (e.r + 8) * TD.zoomDe(e), (e.r + 8) * 0.45 * TD.zoomDe(e), 0, 0, TAU); ctx.stroke();
     }
     if (this.sel && this.sel.tower) {
-      var st = this.sel.tower;
+      var st = this.sel.tower, stc = TD.corrido(st);
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(st.x, st.y + 4, 32 * TD.zoomDe(st), 13 * TD.zoomDe(st), 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(st.x + stc.x, st.y + stc.y + 4, 32 * TD.zoomDe(st), 13 * TD.zoomDe(st), 0, 0, TAU); ctx.stroke();
     }
     // habilidad lista: destello sobre la torre
     for (i = 0; i < this.towers.length; i++) {
       var tw = this.towers[i];
       if (tw.abilityReady()) {
-        var tz = TD.zoomDe(tw), py = Math.max(V.top + 12 * V.zoom, tw.y - Math.max(V.zoom > 1 ? 0 : 92, D.towerTop(tw) + 14) * tz) + Math.sin(t * 5 + i) * 2;
-        ctx.save(); TD.lupa(ctx, tw.x, py, V.zoom);
+        var tz = TD.zoomDe(tw), tc = TD.corrido(tw), tpx = tw.x + tc.x, py = Math.max(V.top + 12 * V.zoom, tw.y + tc.y - Math.max(V.zoom > 1 ? 0 : 92, D.towerTop(tw) + 14) * tz) + Math.sin(t * 5 + i) * 2;
+        ctx.save(); TD.lupa(ctx, tpx, py, V.zoom);
         ctx.fillStyle = D.GOLD; ctx.strokeStyle = D.INK; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(tw.x, py, 9, 0, TAU); ctx.fill(); ctx.stroke();
-        D.star(ctx, tw.x, py, 6, false);
+        ctx.beginPath(); ctx.arc(tpx, py, 9, 0, TAU); ctx.fill(); ctx.stroke();
+        D.star(ctx, tpx, py, 6, false);
         ctx.restore();
       }
     }
@@ -775,11 +777,11 @@
       ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
       var ty = tx.y, xx = tx.x;
       if (V.zoom > 1) {                                          // más grande, arriba de su dueño y sin meterse bajo la barra
-        if (tx.ax != null) ty = tx.ay + (ty - tx.ay) * TD.zoomDe(tx.de);
+        if (tx.ax != null) { ty = tx.ay + (ty - tx.ay) * TD.zoomDe(tx.de) + TD.corrido(tx.de).y; xx += TD.corrido(tx.de).x; }
         ty = Math.max(ty, V.top + 40); pop *= TD.LUPA.texto;
         D.font(ctx, tx.size, true);
         var mt = Math.min(TD.W / 2, ctx.measureText(tx.s).width / 2 * TD.LUPA.texto + 8);
-        xx = TD.clamp(tx.x, mt, TD.W - mt);                      // ni se corta contra el costado
+        xx = TD.clamp(xx, mt, TD.W - mt);                      // ni se corta contra el costado
       }
       ctx.translate(xx, ty - 22 * (1 - (1 - p) * (1 - p)));
       ctx.scale(pop, pop);

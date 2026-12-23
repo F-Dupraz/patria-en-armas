@@ -74,6 +74,9 @@ dibujo: posiciones, alcances, tiempos y balance son los de PC. Los números est�
 
 - **Torres pegadas al borde de arriba:** crecen lo que entre sin quedar bajo la barra (`TD.zoomDe`), y
   la ventana del mundo sube en los niveles que lo permiten (`ventana`, en `js/ui.js`).
+- **Solares junto al camino:** agrandados lo pisarían, así que se dibujan corridos hacia afuera, con su
+  torre (`TD.apartar`, en `js/util.js`). La partida usa la posición de siempre: todo lo que se dibuje o
+  se toque en un solar o una torre suma `TD.corrido(o)`, o usa `TD.lupaDe`.
 - **Efectos:** el que sale de alguien (fogonazo, humo, sombrero, chispas, cartel) va con
   `TD.ancla(efecto, dueño)`, y el proyectil, con `de` (quién tira) y `a` (la torre a la que va). Sin
   eso, en celular aparece despegado del arma. Lo que muestra un alcance real (anillos, explosiones,

@@ -826,6 +826,10 @@
     var p = this.T ? Math.min(1, this.t / this.T) : d0 / (d0 + d1 || 1), de = o.de;
     out.x = de ? (this.sx - this.dx) * (1 - p) : 0; out.y = de ? (this.sy - this.dy) * (1 - p) : 0;
     if (tg) { out.x += (this.tx - tg.x) * p; out.y += (this.ty - tg.y) * p; }
+    if (TD.View.zoom > 1) {                                            // la torre que tira, o la que recibe, puede estar corrida
+      var k = 1 / (TD.View.zoom - 1), c0 = TD.corrido(de), c1 = TD.corrido(tg);
+      out.x += (c0.x * (1 - p) + c1.x * p) * k; out.y += (c0.y * (1 - p) + c1.y * p) * k;
+    }
     return out;
   };
 
