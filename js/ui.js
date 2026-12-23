@@ -16,7 +16,7 @@
 
   var UI = {
     screen: 'menu', t: 0, zones: [], mx: -999, my: -999,
-    game: null, modal: null, modalT: 0, starSnd: 0, settings: false, drag: null,
+    game: null, modal: null, modalT: 0, starSnd: 0, winSnd: false, settings: false, drag: null,
     mapSel: 0, encyTab: 0, encySel: 0, confirmReset: 0,
     tut: null, heroBack: 'menu',
     logTab: 0, logBack: 'menu', logNew: {}, logFocus: null,
@@ -154,13 +154,29 @@
   // justo para que entre lo mismo que dejan ver las barras del diseño clásico.
   var CT = 46, CSH = 100;
   var WT = { f: 1, ox: 0, oy: 0, ax: 0, ay: 0, aw: TD.W, ah: TD.H };
+  // Desde qué altura del mundo se muestra: con la lupa las torres crecen hacia arriba, así que la
+  // ventana sube todo lo que deje el solar o el camino de más abajo de ese nivel.
+  function ventana(g, vis) {
+    if (!g) return TD.TOP_H;
+    if (g.ventana == null) {
+      var y1 = 0, z = TD.LUPA, i, p, q = {}, d;
+      g.slots.forEach(function (s) { y1 = Math.max(y1, s.y + 17 * z.tropa); });
+      for (i = 0; i < g.paths.length; i++) {
+        p = g.paths[i];
+        for (d = 0; d < p.length; d += 20) { p.at(d, q); if (q.x > 0 && q.x < TD.W) y1 = Math.max(y1, q.y + (p.naval ? 34 : 24 * z.camino)); }
+      }
+      g.ventana = TD.clamp(y1 + 6 - vis, 14, TD.TOP_H);
+    }
+    return g.ventana;
+  }
   function worldLayout() {
-    if (!C) { WT.f = 1; WT.ox = 0; WT.oy = 0; WT.ax = 0; WT.ay = 0; WT.aw = W; WT.ah = H; return WT; }
+    if (!C) { V.top = TD.TOP_H; WT.f = 1; WT.ox = 0; WT.oy = 0; WT.ax = 0; WT.ay = 0; WT.aw = W; WT.ah = H; return WT; }
     var vis = TD.BAR_Y - 28 - TD.TOP_H;                 // alto del mundo que queda a la vista en el diseño clásico
     var ah = H - CT, f = Math.min(W / TD.W, ah / vis);
     WT.f = f; WT.ay = CT; WT.ah = ah;
     WT.ox = (W - TD.W * f) / 2;
-    WT.oy = CT + (ah - vis * f) / 2 - TD.TOP_H * f;
+    V.top = ventana(UI.game, vis);
+    WT.oy = CT + (ah - vis * f) / 2 - V.top * f;
     // en pantallas muy apaisadas sobran franjas a los costados: el mundo se recorta a su ancho
     WT.ax = Math.max(0, WT.ox); WT.aw = Math.min(W, TD.W * f);
     return WT;
@@ -178,7 +194,7 @@
   // La bandeja va abajo, salvo que tape justo lo que se eligió: entonces sube bajo la barra.
   function sheetTop(g, wt) {
     var s = g.sel && (g.sel.tower || g.sel.slot);
-    return !!s && wt.oy + s.y * wt.f + 22 > H - CSH - 8;
+    return !!s && wt.oy + (s.y + 16 * V.zoom) * wt.f + 6 > H - CSH - 8;
   }
 
   UI.closeSheet = function () {
@@ -208,10 +224,27 @@
     A.setIntensity(lvl);
   }
 
+  /* Final de la batalla: una cosa a la vez, para que cada sonido se escuche.
+   *   estrellas, de a una ─► fanfarria ─► condecoraciones, de a una
+   * Si se toca un botón antes, las medallas que faltan salen en la pantalla siguiente. */
+  var ESTRELLA0 = 0.35, ESTRELLA_CADA = 0.7, FANFARRIA = 3.5, DERROTA = 3.2;
+  function estrellaEn(i) { return ESTRELLA0 + i * ESTRELLA_CADA; }
+  function finalBatalla(g) {
+    if (!g || !g.result) return false;
+    if (UI.modal !== 'end') return true;                     // recién terminó: el cartel está por salir
+    var res = g.result, A = TD.Audio, t = UI.modalT, fin;
+    if (!res.win) return t < (A.on ? DERROTA : 0.4);
+    while (UI.starSnd < res.stars && t >= estrellaEn(UI.starSnd)) { A.play('star', UI.starSnd); UI.starSnd++; }
+    fin = estrellaEn(res.stars);
+    if (t >= fin && !UI.winSnd) { UI.winSnd = true; A.play('win'); }
+    return t < fin + (A.on ? FANFARRIA : 0.4);
+  }
+
   UI.update = function (dt) {
     UI.t += dt; UI.modalT += dt;
     syncView();
     TD.Juice.updateFade(dt);
+    TD.Logros.espera = finalBatalla(UI.game);
     TD.Logros.update(dt);
     if (UI.confirmReset > 0) UI.confirmReset -= dt;
     var g = UI.game;
@@ -225,7 +258,7 @@
       g.update(dt);
       if (g.hero.pendingUps > 0 && g.state === 'running') { UI.modal = 'levelup'; UI.modalT = 0; }
     }
-    if ((g.state === 'won' || g.state === 'lost') && UI.modal !== 'end') { UI.modal = 'end'; UI.modalT = 0; UI.starSnd = 0; }
+    if ((g.state === 'won' || g.state === 'lost') && UI.modal !== 'end') { UI.modal = 'end'; UI.modalT = 0; UI.starSnd = 0; UI.winSnd = false; }
     if (UI.tut && !UI.modal) updateTutorial(dt, g);
   };
 
@@ -297,10 +330,10 @@
     if (C) UI.button(ctx, x + w - 52, y + 8, 44, 40, '×', endTutorial, { size: 22 });
     else UI.button(ctx, x + w - 44, y + 8, 34, 26, '×', endTutorial, { size: 18 });
     // las flechas del mapa se ubican pasando por la transformación del mundo
-    if (tu.step === 0 && g.slots.length) arrow(ctx, wt.ox + g.slots[0].x * wt.f, wt.oy + (g.slots[0].y - 30) * wt.f);
+    if (tu.step === 0 && g.slots.length) arrow(ctx, wt.ox + g.slots[0].x * wt.f, wt.oy + (g.slots[0].y - 30 * V.zoom) * wt.f);
     else if (tu.step === 1) { if (C) pulseRect(ctx, CR.pick || CR.build); else arrow(ctx, 232 + 2 * 184 + 89, TD.BAR_Y); }
     else if (tu.step === 2) { if (C) pulseRect(ctx, CR.wave); else arrow(ctx, 1126, TD.BAR_Y); }
-    else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + g.towers[0].x * wt.f, wt.oy + (g.towers[0].y - 96) * wt.f);
+    else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + g.towers[0].x * wt.f, wt.oy + (g.towers[0].y - 96 * TD.zoomDe(g.towers[0])) * wt.f);
   }
 
   /* ================================================================
@@ -483,7 +516,8 @@
   // estrellas, ni el caminito. Devuelve [dx, dy] respecto de cada nodo; depende solo del radio.
   var starCache = {};
   function starSpots(r, k) {
-    if (starCache[r]) return starCache[r];
+    var clave = r + '/' + TD.Mapa.Y;
+    if (starCache[clave]) return starCache[clave];
     var LV = TD.LEVELS, hw = 15.5 * k, hh = 5 * k, spots = [], vuelta, n;
     var nodos = LV.map(function (l) { return l.mapPos; }).concat([TD.Endless.LEVEL.mapPos]);
     var lados = [[0, r + 10 * k], [-(r + 19 * k), 0], [r + 19 * k, 0], [0, -(r + 10 * k)],
@@ -517,7 +551,7 @@
         spots[n] = mejor;
       }
     }
-    starCache[r] = spots;
+    starCache[clave] = spots;
     return spots;
   }
 
@@ -562,7 +596,7 @@
     if (near) {
       // la transformación del mapa achicado se guarda ahora: al tocar ya no está puesta
       var fs = TF.s, fx = TF.x, fy = TF.y;
-      UI.zone(30, 90, 800, 600, function () {
+      UI.zone(TD.Mapa.X, TD.Mapa.Y, TD.Mapa.W, TD.Mapa.H, function () {
         var px = (UI.mx - fx) / fs, py = (UI.my - fy) / fs, best = -1, bd = near * near;
         TD.LEVELS.forEach(function (lvl, n) {
           var dx = px - lvl.mapPos[0], dy = py - lvl.mapPos[1] - r * 0.25, d = dx * dx + dy * dy;
@@ -672,6 +706,7 @@
     K.star(ctx, 1166, 53, 13, true);
     D.text(ctx, TD.Save.totalStars() + ' / ' + (TD.LEVELS.length * 3), 1184, 60, 20, D.INK, 'left', true);
 
+    TD.Mapa.encuadre();
     TD.Mapa.draw(ctx);
 
     drawMapNodes(ctx, 22);
@@ -1624,10 +1659,9 @@
       D.diffIcon(ctx, rd, x + w - 62, y + 56, 1);
       D.text(ctx, TD.DIFFS[rd].name, x + w - 62, y + 102, 14, D.INK2, 'center', true);
       for (i = 0; i < 3; i++) {
-        var pop = TD.clamp((UI.modalT - 0.3 - i * 0.35) * 4, 0, 1);
+        var pop = TD.clamp((UI.modalT - estrellaEn(i)) * 4, 0, 1);
         var sc = i < res.stars ? (pop < 1 ? 0.4 + pop * 0.9 : 1) : 1;
         K.star(ctx, W / 2 - 80 + i * 80, y + 152, 30 * sc, i < res.stars && pop > 0);
-        if (i < res.stars && pop > 0 && UI.starSnd <= i) { UI.starSnd = i + 1; TD.Audio.play('star', i); }
       }
       lvl.stars.forEach(function (o, n) {
         var yy = y + 222 + n * 30, ok = res.met[n];
@@ -1699,7 +1733,7 @@
   function drawField(ctx, g, dibuja) {
     if (UI.modal !== 'pause') { soltarFoto(); dibuja(); return; }
     var cv = ctx.canvas, sobre = '';
-    g.slots.forEach(function (s, i) { if (!s.tower && TD.dist(g.mx, g.my, s.x, s.y - 4) < 30) sobre += i + '.'; });
+    g.slots.forEach(function (s, i) { if (!s.tower && TD.dist(g.mx, g.my, s.x, s.y - 4) < 30 * V.zoom) sobre += i + '.'; });
     if (g.armed) sobre += '/' + g.slots.indexOf(g.slotAt(g.mx, g.my));                    // el alcance de la torre armada
     var clave = [cv.width, cv.height, W, H, g.time, g.diff, TD.Juice.opt('nums'), sobre, TD.Rig.hojas].join();
     ctx.save();
@@ -1855,13 +1889,16 @@
     D.text(ctx, stTxt, W - ix - 2, iy + bh / 2 + 6, 16, D.INK, 'right', true);
     K.star(ctx, W - ix - 2 - stW - 14, iy + bh / 2, 11, true);
 
-    // el mapa clásico (800x600) entra achicado a la izquierda
-    var top = iy + bh + 7, avH = H - iy - top;
-    var sm = Math.min(avH / 600, (W - 2 * ix - 8 - 330) / 800), mw = 800 * sm, mh = 600 * sm, my0 = top + (avH - mh) / 2;
-    push(ctx, sm, ix - 30 * sm, my0 - 90 * sm);
+    // el mapa clásico (800x600) entra achicado a la izquierda, con una lupa de 1,1: lo que no
+    // entra se recorta de los bordes (arriba y a los costados, donde no hay nodos)
+    var top = iy + bh + 7, avH = H - iy - top, lugar = W - 2 * ix - 8 - 330;
+    var s0 = Math.min(avH / 600, lugar / 800), sm = s0 * 1.1, mw = Math.min(800 * sm, lugar), mh = Math.min(600 * sm, avH + 4), my0 = top + (avH - mh) / 2;
+    var vw = mw / sm, vh = mh / sm, vx = 30 + (800 - vw) * 0.5, vy = 90 + 600 - vh;
+    TD.Mapa.encuadre(vx, vy, vw, vh);
+    push(ctx, sm, ix - vx * sm, my0 - vy * sm);
     TD.Mapa.draw(ctx);
     // nodos de unas 14 unidades de radio en la vista, sea cual sea la escala (sin pisarse entre sí)
-    drawMapNodes(ctx, 0, Math.min(22, 14 / sm), 34 / sm);
+    drawMapNodes(ctx, 0, Math.min(22, 14 / s0), 34 / sm);
     pop(ctx);
 
     // ficha del nivel elegido

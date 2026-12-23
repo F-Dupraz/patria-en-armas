@@ -16,7 +16,7 @@
   // Horizonte raso: una franja velada y, muy lejos, alguna isleta de monte
   function horizonte(E, c) {
     var rnd = E.rnd, x, i, n, r, borde = [], arriba = [];
-    c.fillStyle = '#b5bd8c'; c.fillRect(0, 44, W, 56);
+    c.fillStyle = '#b5bd8c'; c.fillRect(0, E.z.decorado > 1 ? 0 : 44, W, E.z.decorado > 1 ? 100 : 56);
     for (x = -20; x < W + 20; x += 120 + rnd() * 190) {
       n = 3 + ((rnd() * 5) | 0);
       c.save(); c.beginPath(); c.rect(0, 0, W, 90); c.clip();
@@ -87,7 +87,7 @@
   }
   function flamenco(E, x, y, cara, fase) {
     var ROSA = '#eeb2c6';
-    E.item(y, function (c) {
+    var cuerpo = E.item(y, function (c) {
       raya(c, [x - 1, y - 12, x - 1, y], 1.6, '#a94f78'); raya(c, [x + 3, y - 12, x + 5, y - 7, x + 2, y - 5], 1.4, '#a94f78');
       ovalo(c, x, y - 15, 8, 5, ROSA, 1.2); ovalo(c, x - cara * 3, y - 14, 5, 2.6, '#d97fa2');
     });
@@ -97,11 +97,11 @@
       ctx.beginPath(); ctx.moveTo(x + cara * 6, y - 16); ctx.quadraticCurveTo(x + cara * 13, y - 19 + baja * 0.3, hx, hy); ink(ctx, 3.8); ink(ctx, 2, ROSA);
       ovalo(ctx, hx, hy, 2.8, 2.4, ROSA, 1);
       raya(ctx, [hx + cara * 2, hy, hx + cara * 6, hy + 2.6], 2, NEGRO[1]);
-    });
+    }, cuerpo);
   }
   function nandu(E, x, y, cara, fase) {
     var PLUMA = ['#a89a86', '#8a7c6a', '#6a5e50'];
-    E.item(y, function (c) {
+    var cuerpo = E.item(y, function (c) {
       sombra(c, x + 2, y + 1, 14, 4);
       raya(c, [x - 3, y - 13, x - 6, y - 6, x - 3, y], 3.4); raya(c, [x - 3, y - 13, x - 6, y - 6, x - 3, y], 1.8, '#cdb98a');
       raya(c, [x + 4, y - 13, x + 2, y - 6, x + 6, y], 3.4); raya(c, [x + 4, y - 13, x + 2, y - 6, x + 6, y], 1.8, '#cdb98a');
@@ -115,7 +115,7 @@
       ovalo(ctx, hx + cara, hy, 3.6, 3, PLUMA[0], 1.1);
       raya(ctx, [hx + cara * 4, hy + 0.5, hx + cara * 8, hy + 1.6], 2, CUERO[2]);
       ctx.fillStyle = INK; ctx.fillRect(hx + cara * 1.6, hy - 1.4, 1.4, 1.4);
-    });
+    }, cuerpo);
   }
   // Tapera: lo que queda de un rancho después de un malón de invierno
   function tapera(c, x, y) {
@@ -159,12 +159,12 @@
     caja(c, mx - 16, y0 - 10, 32, 14, MADERA[1], 1.3);                       // el puente sobre el foso
     for (i = mx - 11; i < mx + 16; i += 6) raya(c, [i, y0 - 9, i, y0 + 3], 0.8, MADERA[2]);
     // la empalizada de palo a pique, abierta en la puerta
-    E.item(y0 + 1, function (c) { lienzoDePostes(c, x0 + 2, mx - 20, y0 + 1, 20); lienzoDePostes(c, mx + 20, x1 - 2, y0 + 1, 20); });
+    E.item(y0 + 1, function (c) { lienzoDePostes(c, x0 + 2, mx - 20, y0 + 1, 20); lienzoDePostes(c, mx + 20, x1 - 2, y0 + 1, 20); }, { fijo: true });
     [x0 + 1, x1 - 1].forEach(function (x) {
       var y;
-      for (y = y0 + 10; y < y1; y += 9) (function (y) { E.item(y, function (c) { poste(c, x, y, 19); }); })(y);
+      for (y = y0 + 10; y < y1; y += 9) (function (y) { E.item(y, function (c) { poste(c, x, y, 19); }, { fijo: true }); })(y);
     });
-    E.item(y1 + 1, function (c) { lienzoDePostes(c, x0 + 2, x1 - 2, y1, 15); });
+    E.item(y1 + 1, function (c) { lienzoDePostes(c, x0 + 2, x1 - 2, y1, 15); }, { fijo: true });
     E.item(y0 + 58, function (c) { mangrullo(c, x0 + 30, y0 + 58); });
     E.item(y0 + 66, function (c) { K.rancho(c, x0 + 62, y0 + 66, 54, { puerta: 0.34, hf: 18 }); });
     E.item(y0 + 82, function (c) { K.barril(c, x0 + 140, y0 + 82); K.barril(c, x0 + 152, y0 + 85); });

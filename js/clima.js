@@ -103,7 +103,7 @@
     var thr = 1 - c, soft = 0.13, haze = 0.08 + 0.12 * c, AMAX = 0.93;
     // dos capas que derivan con distinto viento; su promedio se vuelve a llevar a [0, 1)
     var ax = t * 1.6, ay = t * 0.35, bx = -t * 1.1 + 97, by = t * 0.5 + 53;
-    var i, j, p = 0, u, v, s, n, a, e, sh;
+    var i, j, p = 0, u, v, s, n, a, e, sh, z = TD.View.zoom;            // la lupa: lo propio se ve más grande, y sus claros también
     for (j = 0; j < FH; j++) {
       v = j * SC / TEX_PX;
       for (i = 0; i < FW; i++, p += 4) {
@@ -124,11 +124,11 @@
     cx.globalCompositeOperation = 'destination-out';
     for (i = 0; i < g.slots.length; i++) {
       var sl = g.slots[i];
-      if (sl.tower) hole(cx, sl.x, sl.y - 30, 74);
-      else hole(cx, sl.x, sl.y - 4, 44);
+      if (sl.tower) hole(cx, sl.x, sl.y - 30 * z, 74 * z);
+      else hole(cx, sl.x, sl.y - 4, 44 * z);
     }
     var h = g.hero;
-    if (h && !h.dead) hole(cx, h.x, h.y - 14, 50);
+    if (h && !h.dead) hole(cx, h.x, h.y - 14 * z, 50 * z);
     cx.globalCompositeOperation = 'source-over';
   };
 
@@ -473,9 +473,12 @@
     for (i = 0; i < (lvl.fogones || []).length; i++) {
       p = lvl.fogones[i];
       var a = Math.sin(t * 9 + i * 3) * 2.2, b = Math.sin(t * 13 + i) * 1.6, x = p[0], y = p[1] - 1;
+      ctx.save();
+      if (!this.g.escenario.acompanar(ctx, p[0], p[1])) { ctx.restore(); continue; }
       llama(ctx, x, y, 7, 17 + a, b, '#e8702a', 1.3);
       llama(ctx, x - 0.5, y, 4.4, 11 + b, -a * 0.6, '#e0ae32');
       llama(ctx, x, y, 2.2, 6.5 + a * 0.4, b * 0.5, '#f7dc8a');
+      ctx.restore();
     }
     ctx.restore();
   };
@@ -526,7 +529,7 @@
         g.addFx({ k: 'smoke', x: s.tx, y: s.ty - 10, dur: 0.9, r: 6, grow: 12, rise: 22, color: '#f1ecdc' });
         TD.Audio.play('splash');
       } else if (!s.e.dead && !s.e.gone) {
-        g.addFx({ k: 'dust', x: s.tx, y: s.ty - 14, r: 16, dur: 0.4, seed: s.tx });
+        g.addFx(TD.ancla({ k: 'dust', x: s.tx, y: s.ty - 14, r: 16, dur: 0.4, seed: s.tx }, s.e));
         s.e.damage(AZ_PIEDRA, 'cont');
         TD.Audio.play('hit');
       }
@@ -539,6 +542,8 @@
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (i = 0; i < this.casas.length; i++) {
       a = this.casas[i];
+      ctx.save();
+      this.g.escenario.acompanar(ctx, a.x, a.y);              // en celular, la casa está agrandada
       for (j = 0; j < 2; j++) {
         V(ctx, a.x + (j ? 10 : -11), a.y + 1 + Math.sin(t * 2.6 + i * 2 + j * 3) * 0.6, i * 2 + j + 1, a.quien === j ? a.alza * 1.3 : 0);
       }
@@ -548,7 +553,7 @@
         ctx.globalAlpha = (1 - k) * 0.65 * Math.min(1, k * 5);
         ctx.beginPath(); ctx.arc(a.x - 24 + Math.sin(t * 2 + j) * 2, a.y - 12 - k * 16, 2 + k * 3.5, 0, TAU); ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
     ctx.restore();
   };

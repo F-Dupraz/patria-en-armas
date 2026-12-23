@@ -14,6 +14,7 @@
   var MAX_PARTS = 320, MAX_NUMS = 22, MAX_COINS = 28;
   // Contador de oro de la barra, en coordenadas del mundo (ui.js lo corrige en el diseño compacto)
   var HUD_COIN = J.HUD_COIN = { x: 112, y: 22 };
+  var LEJOS = { x: 0, y: 0 };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function easeOut(q) { return 1 - (1 - q) * (1 - q); }
@@ -108,13 +109,13 @@
     if (e.def.naval) {
       n = crit ? 6 : 4;
       for (i = 0; i < n; i++) {
-        J.part(g, { k: 'clod', x: x + rnd(-8, 8), y: y - 4, vx: rnd(-70, 70), vy: rnd(-150, -70), grav: 420, gy: e.y + 4, life: 0.8, r: rnd(1.6, 2.6), c: '#6b4a2b', vr: rnd(-12, 12) });
+        J.part(g, TD.ancla({ k: 'clod', x: x + rnd(-8, 8), y: y - 4, vx: rnd(-70, 70), vy: rnd(-150, -70), grav: 420, gy: e.y + 4, life: 0.8, r: rnd(1.6, 2.6), c: '#6b4a2b', vr: rnd(-12, 12) }, e));
       }
       return;
     }
     if (m <= 0.75) {
       // "tink": rebota en la armadura
-      for (i = 0; i < 3; i++) J.part(g, { k: 'spark', x: x, y: y, vx: rnd(-90, 90), vy: rnd(-110, -30), grav: 300, life: 0.22, r: 1.2, c: '#d9d6cc' });
+      for (i = 0; i < 3; i++) J.part(g, TD.ancla({ k: 'spark', x: x, y: y, vx: rnd(-90, 90), vy: rnd(-110, -30), grav: 300, life: 0.22, r: 1.2, c: '#d9d6cc' }, e));
       return;
     }
     n = m >= 1.25 ? 5 : 3;
@@ -122,9 +123,9 @@
     col = type === 'fuego' ? '#ffb347' : '#fff2b0';
     for (i = 0; i < n; i++) {
       var a = rnd(0, TAU), sp = rnd(70, 150) * (crit ? 1.3 : 1);
-      J.part(g, { k: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 260, life: rnd(0.16, 0.28), r: 1.4, c: col });
+      J.part(g, TD.ancla({ k: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 260, life: rnd(0.16, 0.28), r: 1.4, c: col }, e));
     }
-    if (crit || m >= 1.25) g.addFx({ k: 'star4', x: x, y: y, r: crit ? 13 : 8, dur: crit ? 0.22 : 0.16 });
+    if (crit || m >= 1.25) g.addFx(TD.ancla({ k: 'star4', x: x, y: y, r: crit ? 13 : 8, dur: crit ? 0.22 : 0.16 }, e));
   };
 
   // Números de daño: se acumulan por enemigo en una ventana corta para no saturar
@@ -150,6 +151,7 @@
       if (n.t < 0.4 && Math.abs(n.x0 - x) < 34 && Math.abs(n.y0 - y) < 30) k++;
     }
     g.nums.push({
+      ax: e.x, ay: e.y, de: e,
       x0: x, y0: y,
       x: x + (k % 2 ? 10 : -4) * (k > 0 ? 1 : 0), y: y - k * 13, s: crit ? v + '!' : String(v),
       size: crit ? 16 : (m >= 1.25 ? 13 : (m <= 0.75 ? 11 : 12)),
@@ -186,8 +188,9 @@
     pr.trailT = (pr.trailT || 0) - 1;
     if (pr.trailT > 0) return;
     pr.trailT = 2;
-    if (pr.o.fire) J.part(g, { k: 'ember', x: pr.x, y: pr.y, vx: rnd(-10, 10), vy: rnd(-20, 0), drag: 2, life: 0.35, r: 1.6 });
-    else J.part(g, { k: 'puff', x: pr.x, y: pr.y, vx: 0, vy: -6, life: 0.4, r: 1.8, c: '#e6e0d2' });
+    pr.despegue(LEJOS);                                        // la estela sale de donde se ve la bala, no de donde la calcula la lógica
+    if (pr.o.fire) J.part(g, { k: 'ember', x: pr.x, y: pr.y, vx: rnd(-10, 10), vy: rnd(-20, 0), drag: 2, life: 0.35, r: 1.6, ax: pr.x - LEJOS.x, ay: pr.y - LEJOS.y });
+    else J.part(g, { k: 'puff', x: pr.x, y: pr.y, vx: 0, vy: -6, life: 0.4, r: 1.8, c: '#e6e0d2', ax: pr.x - LEJOS.x, ay: pr.y - LEJOS.y });
   };
 
   /* ---------------- muertes ---------------- */
@@ -211,7 +214,7 @@
     g.addFx({ k: 'dust', x: u.x - dir * 14, y: u.y, r: 18, dur: 0.55, seed: u.anim || 0 });
     if (o.noHat) {
       var hy = u.y - (o.down ? (cav ? 55 : 42) : cav ? 45 : 33) * s * (o.k || 1);
-      J.part(g, { k: 'hat', x: u.x, y: hy, vx: dir * rnd(30, 70), vy: rnd(-200, -150), grav: 700, gy: u.y + rnd(2, 6), life: o2.dur || 1.5, r: 1, vr: dir * rnd(6, 11), bounce: 0.35, o: o, s: s });
+      J.part(g, TD.ancla({ k: 'hat', x: u.x, y: hy, vx: dir * rnd(30, 70), vy: rnd(-200, -150), grav: 700, gy: u.y + rnd(2, 6), life: o2.dur || 1.5, r: 1, vr: dir * rnd(6, 11), bounce: 0.35, o: o, s: s }, u));
     }
   };
 
@@ -220,7 +223,7 @@
     o.noWake = true;
     g.addFx({ k: 'sink', ground: true, x: e.x, y: e.y, o: o, h: e.h * (o.k || 1), dir: e.face || 1, dur: 2.2 });
     for (i = 0; i < 8; i++) {
-      J.part(g, { k: 'clod', x: e.x + rnd(-e.r, e.r), y: e.y - 14, vx: rnd(-80, 80), vy: rnd(-200, -90), grav: 480, gy: e.y + rnd(2, 8), life: 1.1, r: rnd(1.6, 3), c: i % 2 ? '#5a3b22' : '#3d2a1c', vr: rnd(-12, 12) });
+      J.part(g, TD.ancla({ k: 'clod', x: e.x + rnd(-e.r, e.r), y: e.y - 14, vx: rnd(-80, 80), vy: rnd(-200, -90), grav: 480, gy: e.y + rnd(2, 8), life: 1.1, r: rnd(1.6, 3), c: i % 2 ? '#5a3b22' : '#3d2a1c', vr: rnd(-12, 12) }, e));
     }
   };
 
@@ -254,12 +257,14 @@
 
   /* ---------------- dibujo ---------------- */
   J.drawParts = function (ctx, g) {
-    var a = g.parts, i, p, f;
+    var a = g.parts, i, p, f, z;
     ctx.save();
     ctx.lineCap = 'round';
     for (i = 0; i < a.length; i++) {
       p = a[i];
       f = p.life / p.max;
+      z = p.ax != null ? TD.zoomDe(p.de) : 1;
+      if (z !== 1) { ctx.save(); TD.lupa(ctx, p.ax, p.ay, z); }
       switch (p.k) {
         case 'spark':
           ctx.globalAlpha = Math.min(1, f * 1.6);
@@ -297,6 +302,7 @@
           D.star(ctx, p.x, p.y, p.r, true);
           break;
       }
+      if (z !== 1) ctx.restore();
     }
     ctx.restore();
   };
@@ -309,6 +315,7 @@
       sc = n.t < 0.12 ? 0.6 + 0.4 * easeOutBack(n.t / 0.12) : 1;
       rise = easeOut(Math.min(1, q * 1.4)) * 16;
       ctx.save();
+      TD.lupa(ctx, n.ax, n.ay, TD.zoomDe(n.de));
       ctx.globalAlpha = q > 0.6 ? (1 - q) / 0.4 : 1;
       ctx.translate(n.x, n.y - rise);
       ctx.scale(sc, sc);
@@ -325,14 +332,27 @@
       sq = Math.abs(Math.sin(p.t * 9));        // gira (se ve de canto)
       ctx.save();
       ctx.translate(p.x, p.y); ctx.scale(0.35 + sq * 0.65, 1);
-      D.coin(ctx, 0, 0, 6);
+      D.coin(ctx, 0, 0, 6 * TD.View.zoom);
       ctx.restore();
     }
   };
 
   /* ---------------- nuevos efectos para D.fx ---------------- */
+  // Los que se agrandan con la lupa alrededor de su propio punto; los demás, solo si tienen dueño
+  // (TD.ancla). Los que muestran un alcance de verdad (anillos, explosiones) no se tocan.
+  var PROPIOS = { fall: 1, marker: 1 }, LINEAS = { tracer: 1, pellets: 1 };
   var baseFx = D.fx;
   D.fx = function (ctx, f) {
+    var z = f.k === 'sink' ? TD.View.zoomNaval : f.ax != null || PROPIOS[f.k] ? TD.zoomDe(f.de) : 1;
+    if (z === 1) { pinta(ctx, f); return; }
+    ctx.save();
+    if (LINEAS[f.k]) ctx.translate((f.x - f.ax) * (z - 1), (f.y - f.ay) * (z - 1));
+    else if (f.ax != null) TD.lupa(ctx, f.ax, f.ay, z);
+    else TD.lupa(ctx, f.x, f.y, z);
+    pinta(ctx, f);
+    ctx.restore();
+  };
+  function pinta(ctx, f) {
     var p = f.t / f.dur, q, a, o;
     if (p < 0) return;
     if (p > 1) p = 1;
@@ -401,7 +421,7 @@
         return;
     }
     baseFx(ctx, f);
-  };
+  }
 
   /* ---------------- transición entre pantallas ---------------- */
   J.fade = { a: 1, dir: -1, cb: null };          // arranca negro y aclara

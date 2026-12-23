@@ -18,10 +18,35 @@
   // que acompaña la proporción de la pantalla, así los textos y botones se ven un 50 % más
   // grandes. main.js la recalcula en cada cambio de tamaño; ui.js elige el diseño según `compact`.
   //   css: píxeles CSS por unidad · touch: el último toque fue con el dedo
-  TD.View = { w: TD.W, h: TD.H, compact: false, css: 1, touch: false };
+  //   zoom / zoomNaval: la lupa del celular (ver TD.LUPA) · top: lo más alto del mundo que se ve
+  TD.View = { w: TD.W, h: TD.H, compact: false, css: 1, touch: false, zoom: 1, zoomNaval: 1, top: TD.TOP_H };
   TD.CH = 480;            // alto de la vista compacta
   TD.CW_MIN = 854;        // ancho mínimo (16:9) y máximo (bien apaisada) de la vista compacta
   TD.CW_MAX = 1280;
+
+  /* La lupa (docs/ESTILO.md, «Escala en el mapa»): en celular todo lo que está parado en el mapa
+   * se dibuja más grande, cada cosa alrededor de su punto de apoyo. Es solo dibujo: posiciones,
+   * alcances, tiempos y balance son los mismos que en PC.
+   *   tropa: soldados, héroes, torres y solares · barco · camino: ancho · decorado: casas, árboles…
+   *   texto: los carteles que flotan sobre las unidades */
+  TD.LUPA = { tropa: 1.4, barco: 1.15, camino: 1.25, decorado: 1.3, texto: 1.3 };
+
+  // Cuánto se agranda algo: las torres pegadas al borde de arriba, lo que entre sin que las corte la barra
+  TD.zoomDe = function (o) {
+    var V = TD.View, z = V.zoom;
+    if (z === 1 || !o) return z;
+    if (o.def && o.def.naval) return V.zoomNaval;
+    if (o.slot) return TD.clamp((o.y - V.top - 3) / TD.Draw.towerTop(o), 1, z);
+    return z;
+  };
+  // Escala el lienzo alrededor de (x, y)
+  TD.lupa = function (ctx, x, y, z) {
+    if (z === 1) return;
+    ctx.translate(x, y); ctx.scale(z, z); ctx.translate(-x, -y);
+  };
+  // Anota de quién sale un efecto (el fogonazo del fusil, el sombrero que vuela…): al agrandarse
+  // el dueño, el efecto se corre con él. No lo usa la lógica.
+  TD.ancla = function (f, o) { f.ax = o.x; f.ay = o.y; f.de = o; return f; };
 
   TD.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   TD.lerp = function (a, b, t) { return a + (b - a) * t; };

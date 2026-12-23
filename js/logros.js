@@ -10,7 +10,7 @@
   var TD = window.TD, D = TD.Draw;
   var TAU = Math.PI * 2;
 
-  var L = { list: [], byId: {}, byStat: {}, queue: [], cur: null, dirty: false, TOAST: 3.8 };
+  var L = { list: [], byId: {}, byStat: {}, queue: [], cur: null, dirty: false, TOAST: 3.8, espera: false };
   TD.Logros = L;
 
   // hi / mid / lo: brillo, cuerpo y sombra del metal
@@ -331,8 +331,13 @@
   };
 
   // Avisos: de a uno; si se juntan varios, pasan más rápido
+  // `espera` (la pone ui.js): en el cartel de victoria las medallas aguardan a que terminen las estrellas
   L.update = function (dt) {
     var c = L.cur;
+    if (L.espera) {
+      if (c) { if (c.t < 1.5) L.queue.unshift(c.a); L.cur = null; }      // la que recién asomaba vuelve a la fila
+      return;
+    }
     if (!c) {
       if (L.queue.length) { L.cur = { a: L.queue.shift(), t: 0 }; TD.Audio.play('medal'); }
       return;

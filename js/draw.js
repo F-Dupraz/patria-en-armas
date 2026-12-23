@@ -1230,8 +1230,11 @@
     o.alpha = a; o.rs = null;
     o.view = sy > 0.8 ? 1 : sy < -0.8 ? -1 : 0;
     o.face = Math.cos(ang) >= 0 ? 1 : -1;
+    ctx.save();
+    window.TD.lupa(ctx, x, y, window.TD.View.zoom);
     ctx.save(); ctx.globalAlpha *= a; D.shadow(ctx, x, y + 1, 17, 6); ctx.restore();
     D.unit(ctx, x, y, o);
+    ctx.restore();
   }
   var GUEMES_GAUCHOS = null;                  // los del grito de Güemes: poncho punzó
 
@@ -1317,7 +1320,7 @@
         for (i = 0; i < 5; i++) {
           var run = reach * 2 * p;
           cf.alpha = Math.min(1, Math.sin(p * Math.PI) * 2.2);
-          cf.t = f.t + i * 0.3; cf.face = f.face || 1; cf.atk = f.foot ? 0 : (p * 3 + i * 0.3) % 1; cf.s = 1.05; cf.k = window.TD.ESCALA.tropa;
+          cf.t = f.t + i * 0.3; cf.face = f.face || 1; cf.atk = f.foot ? 0 : (p * 3 + i * 0.3) % 1; cf.s = 1.05; cf.k = window.TD.ESCALA.tropa * window.TD.View.zoom;
           cf.dist = run + i * 13; cf.rs = null;
           D.unit(ctx, f.x + cf.face * (run - reach - i * 9), f.y - 34 + i * 17, cf);
         }

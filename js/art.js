@@ -44,7 +44,7 @@
   D.slot = function (ctx, x, y, hov, t, armed) {
     // En celular el mapa se ve más chico: el solar lleva un halo que late y un banderín
     // más grande, para que se distinga dónde se puede construir sin tener que adivinar.
-    var big = TD.View.compact, fk = big ? 1.6 : 1;
+    var big = TD.View.compact, fk = big ? 1.6 / TD.View.zoom * 1.05 : 1;
     if (big) {
       var pu = 0.5 + 0.5 * Math.sin(t * 3 + x * 0.05);
       ctx.fillStyle = 'rgba(255,255,255,' + (0.16 + 0.12 * pu) + ')';
@@ -1190,6 +1190,9 @@
     if (tw.buildT > 0) andamioBajo(ctx, Math.min(1, tw.buildT / 0.2));
   }
 
+  // El borde de arriba de lo que se ve, medido desde la torre (que en celular va agrandada)
+  function techo(tw) { return tw.y - (tw.y - TD.View.top) / TD.zoomDe(tw); }
+
   D.tower = function (ctx, tw) {
     var x = tw.x, y = tw.y;
     D.shadow(ctx, x, y + 5, 30, 10);
@@ -1224,11 +1227,11 @@
       ctx.beginPath(); ctx.ellipse(x, y + 4, 30 + Math.sin(tw.anim * 6) * 2, 12, 0, 0, TAU); ctx.stroke();
     }
     if (tw.disT > 0) {
-      var top = Math.max(y - D.towerTop(tw), TD.TOP_H + 14);     // que no quede bajo el HUD
+      var top = Math.max(y - D.towerTop(tw), techo(tw) + 14);     // que no quede bajo el HUD
       D.hpBar(ctx, x, top, 34, 1 - tw.disT / 5, '#9a9a9a');
       D.textO(ctx, 'fuera de combate', x, top - 6, 11, '#f0d8c8');
     } else if (tw.hp < tw.maxHp - 1) {
-      D.hpBar(ctx, x, Math.max(y - D.towerTop(tw), TD.TOP_H + 6), 34, tw.hp / tw.maxHp, D.CELESTE);
+      D.hpBar(ctx, x, Math.max(y - D.towerTop(tw), techo(tw) + 6), 34, tw.hp / tw.maxHp, D.CELESTE);
     }
   };
 

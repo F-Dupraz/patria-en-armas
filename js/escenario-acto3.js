@@ -111,7 +111,7 @@
     E.item(BORDE + 4, function (c) {
       var s;
       for (s = -1; s <= 1; s++) { palo(c, cx + s * 16, BORDE + 6, cx + s * 16, BORDE - 12, 5, MADERA[1]); raya(c, [cx + s * 16 - 3, BORDE - 5, cx + s * 16 + 3, BORDE - 5], 2, '#4a4644'); }
-    });
+    }, { fijo: true });
   }
   // Bote de remos varado, con la proa levantada
   function bote(c, x, y, cara) {
@@ -136,7 +136,8 @@
     playa(); c.closePath(); fill(c, BOLSA[1]);
     playa(); ink(c, 1.3, 'rgba(95,61,29,0.8)');
     ovalo(c, x, PIE + 6, 60, 9, BOLSA[0]);
-    E.item(438, function (c) { bote(c, x - 74, 434, 1); bote(c, x + 76, 436, -1); });
+    E.item(438, function (c) { bote(c, x - 74, 434, 1); }, { hito: true });
+    E.item(438, function (c) { bote(c, x + 76, 436, -1); }, { hito: true });
     K.bandera(E, x - 98, 432, 26, pabellon, 14, 9);
     K.bandera(E, x + 100, 434, 26, pabellon === 'uk' ? 'fr' : 'uk', 14, 9);
   }
@@ -159,13 +160,14 @@
         x += rnd() * hueco;
       }
     }
-    c.fillStyle = '#b2bd84'; c.fillRect(0, 44, W, 52);
+    c.fillStyle = '#b2bd84'; c.fillRect(0, E.z.decorado > 1 ? 0 : 44, W, E.z.decorado > 1 ? 96 : 52);
     function capa(base, cols, chico, grande, hueco) {
       c.save(); c.beginPath(); c.rect(-30, 0, W + 60, base); c.clip();       // las copas, cortadas al ras del suelo
       isletas(base, cols, chico, grande, hueco);
       c.restore();
       raya(c, [-20, base, W + 20, base], 1, 'rgba(42,26,16,0.35)');
     }
+    if (E.z.decorado > 1) capa(50, ['#a8b78a', '#9aab7e'], 9, 17, 40);      // en celular se ve un poco más arriba
     capa(72, ['#98ab7c', '#879b6e'], 8, 16, 34);
     capa(95, ['#7f9a5c', '#69844c'], 8, 17, 110);
     var borde = [], x;
@@ -274,7 +276,7 @@
         ctx.beginPath(); ctx.moveTo(x - 9 + i * 5, y - 2); ctx.quadraticCurveTo(x - 8 + i * 5, y - h, x - 6 + i * 5 + Math.sin(t * 7 + i), y - h - 2); ctx.quadraticCurveTo(x - 3 + i * 5, y - h * 0.6, x - 3 + i * 5, y - 2); ctx.closePath();
         ctx.fillStyle = i === 1 ? '#ffd76a' : '#ff9b2f'; ctx.fill();
       }
-    });
+    }, { x: x, y: y - 6 });
     K.humo(E, x + 12, y - 54, 4.6, PIEDRA[1], 0.3);
   }
   function campamento(E, x, y, texto) {
@@ -313,7 +315,7 @@
         fill(ctx, '#ff9b2f', 1);
         ovalo(ctx, x - 5.5 + i * 7, y - 3, 2.2, h * 0.24, '#ffd76a');
       }
-    });
+    }, { x: x, y: y });
     K.humo(E, x, y - 16, 5.4, '#8e877d', (x % 10) / 10);
   }
   function terminar() {

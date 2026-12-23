@@ -50,6 +50,7 @@
       V.w = TD.W; V.h = TD.H;
     }
     V.css = s;
+    V.zoom = V.compact ? TD.LUPA.tropa : 1; V.zoomNaval = V.compact ? TD.LUPA.barco : 1;
     cssW = Math.max(160, Math.floor(V.w * s));
     cssH = Math.max(90, Math.floor(V.h * s));
 

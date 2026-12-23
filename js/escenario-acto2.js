@@ -180,15 +180,17 @@
   // Desparrama algo donde haya lugar: caja = [izq, arriba, der] respecto del pie
   function sembrar(E, n, caja_, f, area) {
     var rnd = E.rnd, i, x, y, a = area || [0, 70, W, 600];
+    if (E.z.decorado > 1) n *= 2;                           // cuesta más encontrar lugar: se prueba más veces
     for (i = 0; i < n; i++) {
       x = a[0] + rnd() * (a[2] - a[0]); y = a[1] + rnd() * (a[3] - a[1]);
       if (!E.libre(x - caja_[0], y - caja_[1], x + caja_[2], y + 2, 30)) continue;
-      (function (x, y, k, seed) { E.item(y, function (c) { f(c, x, y, k, TD.rng(seed)); }); })(x, y, rnd(), 5 + ((rnd() * 1e6) | 0));
+      (function (x, y, k, seed) { E.item(y, function (c) { f(c, x, y, k, TD.rng(seed)); }, { suelto: true }); })(x, y, rnd(), 5 + ((rnd() * 1e6) | 0));
       E.reservar(x - caja_[0], y - caja_[1], x + caja_[2], y + 2);
     }
   }
   function hierbas(E, c, n, cols) {
     var rnd = E.rnd, i, x, y;
+    if (E.z.decorado > 1) n *= 0.45;                        // en celular, menos y más grandes
     for (i = 0; i < n; i++) {
       x = rnd() * W; y = 60 + rnd() * 560;
       if (E.libre(x - 4, y - 8, x + 4, y + 1, 30)) K.pasto(c, x, y, cols[i % cols.length]);
@@ -200,7 +202,7 @@
   // Caballo o mula (`mula`: orejas largas y carga). La cabeza baja a pastar: va en la capa viva
   function caballo(E, x, y, cara, pelo, fase, mula) {
     var col = PELAJES[pelo % PELAJES.length];
-    E.item(y, function (c) {
+    var cuerpo = E.item(y, function (c) {
       c.save(); c.translate(x, y); c.scale(cara, 1);
       sombra(c, 2, 1, 17, 4.6);
       [[-10, 0], [-6, 1], [7, 0], [11, 1]].forEach(function (p) { palo(c, p[0], -12, p[0] + p[1], 0, 2.4, col[1]); });
@@ -223,7 +225,7 @@
       raya(ctx, [hx - cara * 2, hy - 1.6, hx - cara * 4, hy - o], 3); raya(ctx, [hx - cara * 2, hy - 1.6, hx - cara * 4, hy - o], 1.4, col[0]);
       raya(ctx, [hx + cara, hy - 2, hx, hy - o - 0.6], 3); raya(ctx, [hx + cara, hy - 2, hx, hy - o - 0.6], 1.4, col[0]);
       ctx.fillStyle = INK; ctx.fillRect(hx + cara * 2 - 0.7, hy - 0.4, 1.4, 1.6);
-    });
+    }, cuerpo);
   }
   // El cóndor planea en círculos, con su cuello blanco
   function condor(E, x, y, rx, fase) {
@@ -396,14 +398,14 @@
 
     // el convento de San Carlos: claustro encalado, iglesia y campanario, con la huerta al lado
     D.rr(c, 1046, 446, 232, 168, 8); fill(c, BOLSA[0]); ink(c, 1.2, 'rgba(95,61,29,0.6)');
-    E.item(520, function (c) { claustro(c, 1064, 520, 120); });
+    E.item(520, function (c) { claustro(c, 1064, 520, 120); }, { hito: true });
     E.item(586, function (c) { iglesia(c, 1186, 586, TEJA[1]); });
     E.item(590, function (c) { claustro(c, 1062, 590, 112); });
     E.item(548, function (c) { K.arbol(c, 1084, 550, 9, true, TD.rng(11)); K.aljibe(c, 1124, 550); K.arbol(c, 1162, 550, 9, true, TD.rng(12)); });
     E.reservar(1040, 440, 1280, 614);
     K.bandera(E, 1052, 586, 58, D.natFlag(), 24, 15);
     K.cartel(E, 1150, 446, 'Convento de San Carlos');
-    E.item(592, function (c) { pino(c, 978, 590); });
+    E.item(592, function (c) { pino(c, 978, 590); }, { hito: true });
     E.reservar(930, 500, 1036, 600);
     K.cartel(E, 898, 590, 'El pino');
     // los caballos de los granaderos, escondidos atrás del convento
@@ -447,7 +449,7 @@
       E.reservar(x - r, y - r, x + r, y + 4);
     });
     // el campamento: carpas, fogón, cañón desarmado sobre su zorra y las mulas
-    E.item(384, function (c) { carpa(c, 540, 384); });
+    E.item(384, function (c) { carpa(c, 540, 384); }, { hito: true });
     E.item(372, function (c) { carpa(c, 592, 374); });
     E.reservar(516, 340, 616, 388);
     K.fogon(E, 566, 420);
@@ -461,7 +463,7 @@
     E.reservar(508, 430, 600, 468);
     caballo(E, 500, 384, 1, 1, 0.1, true); caballo(E, 620, 450, -1, 4, 0.55, true); caballo(E, 476, 428, 1, 0, 0.85, true);
     E.reservar(455, 350, 645, 456);
-    K.bandera(E, 520, 342, 40, D.natFlag(), 22, 14);
+    if (E.z.decorado > 1) K.bandera(E, 588, 392, 40, D.natFlag(), 22, 14); else K.bandera(E, 520, 342, 40, D.natFlag(), 22, 14);
     K.cartel(E, 560, 328, 'Campamento');
     // la casucha del correo, de piedra, con su cruz
     E.item(348, function (c) {
@@ -546,6 +548,7 @@
     // chacras y viñas: los paños de cultivo del llano
     var panos = [[16, 250, 150, 92, 0], [16, 356, 150, 84, 2], [356, 148, 170, 74, 1], [850, 150, 150, 90, 2], [380, 506, 200, 90, 1], [600, 524, 180, 80, 0], [1150, 260, 128, 66, 1]];
     panos.forEach(function (p) {
+      E.limpias.push([p[0], p[1], p[0] + p[2], p[1] + p[3]]);
       sembradio(c, p[0], p[1], p[2], p[3], p[4]);
     });
     arroyo(E, c, [[175, 244], [174, 330], [176, 444], [120, 462], [-20, 470]], 8);

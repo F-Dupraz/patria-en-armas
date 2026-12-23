@@ -23,6 +23,7 @@
     AZUL = ['#35569b', '#1f3a6e', '#152850'], PUNZO = ['#d43a4a', '#b3142a', '#800d20'],
     HOJA = ['#5f8a3a', '#4a6e30', '#2f5a3a'], CUERO = ['#a9743d', '#8a5a2b', '#5f3d1d'],
     NEGRO = ['#4a3626', '#2a1c12', '#1a1008'];
+  var LISO = { tropa: 1, camino: 1, decorado: 1 };
   var AGUA = ['#8fb3b4', '#7fa7ad', '#6d9ca8', '#5d8fa0'], HUECO = '#2a1c12';
 
   /* ---------- trazos básicos ---------- */
@@ -46,27 +47,37 @@
    * ============================================================ */
   function Escena(g) {
     this.g = g;
+    this.z = TD.View.compact ? TD.LUPA : LISO;               // en celular, todo más grande (ver TD.LUPA)
     this.rnd = TD.rng(1806 + g.idx * 101);
     this.items = [];          // lo que tiene altura: { y, f(c) }, se pinta de atrás hacia adelante
     this.vivos = [];          // lo que se mueve: f(ctx, t)
     this.reservas = [];       // [x0, y0, x1, y1] ya ocupados
+    this.limpias = [];        // paños de cultivo: nada les crece encima
   }
-  Escena.prototype.item = function (y, f) { this.items.push({ y: y, f: f }); };
-  Escena.prototype.vivo = function (f) { this.vivos.push(f); };
-  Escena.prototype.reservar = function (x0, y0, x1, y1) { this.reservas.push([x0, y0, x1, y1]); };
+  // o (opcional), para la recomposición del celular: `fijo` no crece ni se saca (cercos, empalizadas);
+  // `listo` ya viene agrandado; `suelto` es relleno: si no entra bien grande, se saca; `cartel`
+  Escena.prototype.item = function (y, f, o) { var it = { y: y, f: f, o: o || {} }; this.items.push(it); return it; };
+  // de: la pieza a la que pertenece (o {x, y}: la que haya en ese punto), para agrandarse con ella
+  Escena.prototype.vivo = function (f, de) { this.vivos.push({ f: f, de: de }); };
+  Escena.prototype.reservar = function (x0, y0, x1, y1) {
+    var k = this.z.decorado - 1, w;                               // en celular, lo que va ahí será más grande
+    if (x1 - x0 > 400 || y1 - y0 > 250) k = 0;                    // salvo el río y el horizonte, que no crecen
+    w = (x1 - x0) * k / 2;
+    this.reservas.push([x0 - w, y0 - (y1 - y0) * k, x1 + w, y1]);
+  };
 
   // ¿Se puede poner algo que ocupa este rectángulo? Ni caminos, ni solares, ni otra cosa
   Escena.prototype.libre = function (x0, y0, x1, y1, aire) {
-    var g = this.g, i, j, r, x, y;
+    var g = this.g, i, j, r, x, y, z = this.z.tropa;
     for (i = 0; i < this.reservas.length; i++) {
       r = this.reservas[i];
       if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) return false;
     }
     for (i = 0; i < g.slots.length; i++) {
       r = g.slots[i];
-      if (x0 < r.x + 46 && x1 > r.x - 46 && y0 < r.y + 24 && y1 > r.y - 46) return false;      // aire para la torre
+      if (x0 < r.x + 46 * z && x1 > r.x - 46 * z && y0 < r.y + 24 * z && y1 > r.y - 46 * z) return false;      // aire para la torre
     }
-    var m = aire == null ? 29 : aire, nx = Math.ceil((x1 - x0) / 9), ny = Math.ceil((y1 - y0) / 9);
+    var m = (aire == null ? 29 : aire) + 24 * (this.z.camino - 1), nx = Math.ceil((x1 - x0) / 9), ny = Math.ceil((y1 - y0) / 9);
     for (j = 0; j <= ny; j++) {
       y = y0 + (y1 - y0) * j / ny;
       for (i = 0; i <= nx; i++) {
@@ -81,6 +92,114 @@
     for (i = 0; i < p.length; i++) if (!p[i].naval) best = Math.min(best, p[i].nearest(x, y).dist);
     return best;
   };
+
+  /* ============================================================
+   * El decorado en celular: las mismas escenas con piezas más grandes y menos cantidad.
+   *
+   *  medir cada pieza ─► en el orden en que se compuso (primero los hitos, al final el relleno):
+   *  agrandarla sobre su base ─► ¿pisa camino, solar, paño u otra pieza? ─► achicar un poco
+   *  ─► ¿ni así? ─► el relleno se saca y los carteles se corren
+   * ============================================================ */
+  var GRANDE = 1;                          // cuánto se agranda lo que se traza directo en el suelo (pastos, juncos)
+
+  // Un lienzo que no pinta: anota hasta dónde llega el dibujo
+  function Regla() {
+    var r = { lineWidth: 1, globalAlpha: 1, font: '' }, m = [1, 0, 0, 1, 0, 0], pila = [], tapa = 0, b = [Infinity, Infinity, -Infinity, -Infinity], p, lapiz = document.createElement('canvas').getContext('2d');
+    function nada() {}
+    function pto(x, y) {
+      var X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5];
+      if (X < p[0]) p[0] = X; if (Y < p[1]) p[1] = Y; if (X > p[2]) p[2] = X; if (Y > p[3]) p[3] = Y;
+    }
+    function suma(e) {
+      if (tapa || p[0] > p[2]) return;
+      b[0] = Math.min(b[0], p[0] - e); b[1] = Math.min(b[1], p[1] - e); b[2] = Math.max(b[2], p[2] + e); b[3] = Math.max(b[3], p[3] + e);
+    }
+    r.beginPath = function () { p = [Infinity, Infinity, -Infinity, -Infinity]; };
+    r.beginPath();
+    r.save = function () { pila.push([m.slice(), tapa]); };
+    r.restore = function () { var u = pila.pop(); m = u[0]; tapa = u[1]; };
+    r.translate = function (x, y) { m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; };
+    r.scale = function (x, y) { m[0] *= x; m[1] *= x; m[2] *= y; m[3] *= y; };
+    r.rotate = function (a) { var c = Math.cos(a), s = Math.sin(a), q = m.slice(); m[0] = q[0] * c + q[2] * s; m[1] = q[1] * c + q[3] * s; m[2] = q[2] * c - q[0] * s; m[3] = q[3] * c - q[1] * s; };
+    r.moveTo = r.lineTo = pto;
+    r.quadraticCurveTo = function (a, c, x, y) { pto(a, c); pto(x, y); };
+    r.bezierCurveTo = function (a, c, d, e, x, y) { pto(a, c); pto(d, e); pto(x, y); };
+    r.arcTo = function (a, c, x, y) { pto(a, c); pto(x, y); };
+    r.rect = function (x, y, w, h) { pto(x, y); pto(x + w, y + h); pto(x + w, y); pto(x, y + h); };
+    r.ellipse = function (x, y, a, c) { r.rect(x - a, y - c, a * 2, c * 2); };
+    r.arc = function (x, y, a) { r.ellipse(x, y, a, a); };
+    r.closePath = r.setLineDash = r.strokeText = nada;
+    r.fill = function () { suma(0); };
+    r.stroke = function () { suma(r.lineWidth / 2 * Math.hypot(m[0], m[1])); };
+    r.clip = function () { suma(0); tapa = 1; };                          // lo recortado no se sale de su molde
+    r.fillRect = r.strokeRect = function (x, y, w, h) { r.beginPath(); r.rect(x, y, w, h); suma(0); };
+    r.measureText = function (s) { lapiz.font = r.font; return lapiz.measureText(s); };
+    r.fillText = function (s, x, y) { r.fillRect(x - r.measureText(s).width / 2, y - 10, r.measureText(s).width, 13); };
+    r.createLinearGradient = r.createRadialGradient = function () { return { addColorStop: nada }; };
+    r.caja = function () { return b; };
+    return r;
+  }
+  function pisa(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+
+  function recomponer(E) {
+    var z = E.z, puestas = [], KS = [z.decorado, z.decorado * 0.93, z.decorado * 0.87];
+    E.items.forEach(function (it) {
+      var r = Regla();
+      it.f(r); it.b0 = it.b = r.caja(); it.k = 1; it.dx = it.dy = 0;
+      it.ax = (it.b[0] + it.b[2]) / 2; it.ay = it.o.cartel ? (it.b[1] + it.b[3]) / 2 : TD.clamp(it.y, it.b[3] - 12, it.b[3]);
+    });
+    function caja(it, k, dy) {
+      return [it.ax + (it.b0[0] - it.ax) * k, it.ay + (it.b0[1] - it.ay) * k + dy, it.ax + (it.b0[2] - it.ax) * k, it.ay + (it.b0[3] - it.ay) * k + dy];
+    }
+    // ¿Se puede así? Lo que ya se tocaba en la composición original (el barril junto al rancho) no cuenta
+    function cabe(it, b) {
+      var i, j, s, nx, ny, zt = z.tropa;
+      for (i = 0; i < puestas.length; i++) if (pisa(b, puestas[i].b) && !pisa(it.b0, puestas[i].b0)) return false;
+      for (i = 0; i < E.limpias.length; i++) if (pisa(b, E.limpias[i]) && !pisa(it.b0, E.limpias[i])) return false;
+      for (i = 0; i < E.g.slots.length; i++) {
+        s = E.g.slots[i];
+        if (pisa(b, [s.x - 40 * zt, s.y - 34 * zt, s.x + 40 * zt, s.y + 20 * zt])) return false;
+      }
+      nx = Math.ceil((b[2] - b[0]) / 12); ny = Math.ceil((b[3] - b[1]) / 12);
+      for (j = 0; j <= ny; j++) for (i = 0; i <= nx; i++) if (E.lejosDelCamino(b[0] + (b[2] - b[0]) * i / nx, b[1] + (b[3] - b[1]) * j / ny) < 25.5 * z.camino) return false;
+      return true;
+    }
+    E.items = E.items.filter(function (it) {
+      if (it.o.sobre) return true;                                        // va arriba de otra: se resuelve al final
+      if (!it.o.fijo && !it.o.listo) {
+        var ks = it.o.suelto ? KS.slice(0, 2) : KS.concat([1.05, 1]), i, j, b, ok = false, lados = it.o.cartel ? [0, 5, -5, 10, -10, 16, -16, 24, -24, 32, -32, 42, -42] : [0];
+        for (i = 0; i < ks.length && !ok; i++) {
+          for (j = 0; j < lados.length && !ok; j++) {
+            b = caja(it, ks[i], lados[j]);
+            if (cabe(it, b)) { ok = true; it.k = ks[i]; it.dy = lados[j]; it.b = b; }
+          }
+        }
+        if (!ok && !it.o.hito && !it.o.cartel) return false;
+      }
+      if (!it.o.fijo) puestas.push(it);
+      return true;
+    });
+    // lo que va arriba de otra pieza (banderas, humo, gente en las azoteas) se agranda con ella
+    E.items = E.items.filter(function (it) { return !it.o.sobre || E.acompanar(it, it.o.sobre); });
+    E.vivos = E.vivos.filter(function (v) {
+      if (!v.de) return true;
+      if (v.de.f) { v.k = v.de.k; v.ax = v.de.ax; v.ay = v.de.ay; v.dy = v.de.dy; return E.items.indexOf(v.de) >= 0; }
+      return E.acompanar(v, v.de);
+    });
+  }
+  // Busca la pieza más chica que había en ese punto y copia su transformación; si se sacó, avisa con false
+  Escena.prototype.acompanar = function (v, p) {
+    var mejor = null, ma = Infinity, i, b, a;
+    for (i = 0; i < this.todas.length; i++) {
+      b = this.todas[i].b0; a = (b[2] - b[0]) * (b[3] - b[1]);
+      if (this.todas[i].o.sobre || this.todas[i].o.cartel || this.todas[i].o.fijo) continue;
+      if (p.x > b[0] - 3 && p.x < b[2] + 3 && p.y > b[1] - 6 && p.y < b[3] + 3 && a < ma) { ma = a; mejor = this.todas[i]; }
+    }
+    if (mejor && !p.solo) { v.k = mejor.k; v.ax = mejor.ax; v.ay = mejor.ay; v.dy = mejor.dy; return this.items.indexOf(mejor) >= 0; }
+    v.k = this.z.decorado; v.ax = p.x; v.ay = p.y; v.dy = 0;
+    return true;
+  };
+  function lupa(c, it) { if (it.dy) c.translate(0, it.dy); if (it.k) TD.lupa(c, it.ax, it.ay, it.k); }
 
   /* ============================================================
    * Suelo y calles
@@ -115,11 +234,11 @@
   }
   // El camino del enemigo: mismo ancho de siempre, con filo de tinta, huellas de carreta y piedras
   function calles(c, E, o) {
-    var paths = E.g.paths.filter(function (p) { return !p.naval; }), rnd = E.rnd, tmp = {};
+    var paths = E.g.paths.filter(function (p) { return !p.naval; }), rnd = E.rnd, tmp = {}, z = E.z.camino;
     function pasada(w, col) { paths.forEach(function (p) { recorrer(c, p); ink(c, w, col); }); }
-    pasada(52, 'rgba(42,26,16,0.55)');
-    pasada(48.5, o.borde);
-    pasada(42, o.relleno);
+    pasada(48.5 * z + 3.5, 'rgba(42,26,16,0.55)');
+    pasada(48.5 * z, o.borde);
+    pasada(42 * z, o.relleno);
     paths.forEach(function (path) {
       var d, p, i, k, s;
       // dos huellas de rueda
@@ -127,7 +246,7 @@
         c.beginPath();
         for (d = 0, k = 0; d <= path.length; d += 7, k++) {
           p = path.at(d, tmp);
-          var off = s * 9 + Math.sin(d * 0.05) * 1.2;
+          var off = s * 9 * z + Math.sin(d * 0.05) * 1.2;
           c[k % 9 < 6 && k % 9 > 0 ? 'lineTo' : 'moveTo'](p.x - Math.sin(p.ang) * off, p.y + Math.cos(p.ang) * off);
         }
         ink(c, 1.6, 'rgba(140,112,70,0.5)');
@@ -136,8 +255,8 @@
       for (d = 30; d < path.length; d += o.piedra || 95) {
         for (i = 0; i < 7; i++) {
           p = path.at(d + rnd() * 26, tmp);
-          var q = (rnd() - 0.5) * 34;
-          ovalo(c, p.x - Math.sin(p.ang) * q, p.y + Math.cos(p.ang) * q, 2.4 + rnd() * 2, 1.6 + rnd(), rnd() < 0.5 ? PIEDRA[1] : PIEDRA[0]);
+          var q = (rnd() - 0.5) * 34 * z;
+          ovalo(c, p.x - Math.sin(p.ang) * q, p.y + Math.cos(p.ang) * q, (2.4 + rnd() * 2) * z, (1.6 + rnd()) * z, rnd() < 0.5 ? PIEDRA[1] : PIEDRA[0]);
           ink(c, 0.7, 'rgba(79,74,68,0.55)');
         }
       }
@@ -250,39 +369,42 @@
   // Una cuadra: casas separadas por un pasillo, sorteando caminos y solares. Cada tanto, en
   // vez de casa queda un huerto con un frutal o el aljibe (nunca encima de una fachada)
   function cuadra(E, x0, x1, yb, o) {
-    var rnd = E.rnd, x = x0, tries = 0;
-    while (x <= x1 - 30 && tries++ < 60) {
-      if (o.huerta && rnd() < 0.2 && x + 30 <= x1) {
-        if (E.libre(x + 2, yb - 30, x + 28, yb + 1, 30)) { huerto(E, x + 15, yb - 2); x += 36; }
+    var rnd = E.rnd, x = x0, tries = 0, k = E.z.decorado;       // k: en celular, menos casas y más grandes
+    while (x <= x1 - 30 * k && tries++ < 60) {
+      if (o.huerta && rnd() < 0.2 && x + 30 * k <= x1) {
+        if (E.libre(x + 2, yb - 30 * k, x + 28 * k, yb + 1, 30)) { huerto(E, x + 15 * k, yb - 2); x += 36 * k; }
         else x += 8;
         continue;
       }
-      var w = Math.min(x1 - x, 40 + Math.floor(rnd() * 22)), hf = 22 + Math.floor(rnd() * 5), d = 14 + Math.floor(rnd() * 6);
+      var w = Math.min((x1 - x) / k, 40 + Math.floor(rnd() * 22)), hf = 22 + Math.floor(rnd() * 5), d = 14 + Math.floor(rnd() * 6);
       var puesta = null, anchos = [w, 38, 30], fondos = [d, 11], i, j;
       for (i = 0; i < anchos.length && !puesta; i++) {
         for (j = 0; j < fondos.length && !puesta; j++) {
-          var aw = Math.min(anchos[i], x1 - x);
-          if (aw >= 30 && E.libre(x, yb - hf - fondos[j], x + aw, yb)) puesta = { w: aw, d: fondos[j] };
+          var aw = Math.min(anchos[i], (x1 - x) / k);
+          if (aw >= 30 && E.libre(x, yb - (hf + fondos[j]) * k, x + aw * k, yb)) puesta = { w: aw, d: fondos[j] };
         }
       }
       if (!puesta) { x += 8; continue; }
       (function (x, w, opts, seed) {
-        E.item(yb, function (c) { casa(c, x, yb, w, opts, TD.rng(seed)); });
+        E.item(yb, function (c) { c.save(); TD.lupa(c, x, yb, k); casa(c, x, yb, w, opts, TD.rng(seed)); c.restore(); }, { listo: true });
       })(x, puesta.w, {
         hf: hf, d: puesta.d, teja: rnd() < (o.teja || 0.3), muro: MUROS[(rnd() * MUROS.length) | 0], danio: rnd() < (o.danio || 0)
       }, 7 + ((rnd() * 1e6) | 0));
-      E.reservar(x, yb - hf - puesta.d - 3, x + puesta.w + 6, yb + 5);
-      if (o.casas) o.casas.push({ x: x, w: puesta.w, yb: yb, hf: hf, d: puesta.d });
-      x += puesta.w + 9 + Math.floor(rnd() * 6);
+      E.reservar(x, yb - (hf + puesta.d) * k - 3, x + puesta.w * k + 6, yb + 5);
+      if (o.casas) o.casas.push({ x: x, w: puesta.w * k, yb: yb, hf: hf * k, d: puesta.d * k });
+      x += puesta.w * k + 9 + Math.floor(rnd() * 6);
     }
   }
   function huerto(E, x, y) {
     var azar = E.rnd(), seed = 3 + ((E.rnd() * 1e6) | 0);
+    var k = E.z.decorado;
     E.item(y, function (c) {
+      c.save(); TD.lupa(c, x, y, k);
       if (azar < 0.2) aljibe(c, x, y);
       else arbol(c, x, y, 9 + azar * 2.5, azar < 0.6, TD.rng(seed));
-    });
-    E.reservar(x - 13, y - 28, x + 13, y + 3);
+      c.restore();
+    }, { listo: true });
+    E.reservar(x - 13 * k, y - 28 * k, x + 13 * k, y + 3);
   }
   /* El damero: manzanas con dos hileras de casas y el patio libre en el medio. Las calles
    * laterales son el suelo pelado, sin filo de tinta, para no confundirlas con el camino enemigo. */
@@ -464,7 +586,7 @@
 
   /* ---------------- detalles vivos ---------------- */
   function bandera(E, x, y, alto, kind, w, h) {
-    E.vivo(function (ctx, t) { D.flagPole(ctx, x, y, alto, kind, t, w, h, 1); });
+    E.vivo(function (ctx, t) { D.flagPole(ctx, x, y, alto, kind, t, w, h, 1); }, { x: x, y: y });
   }
   // Humo en bocanadas planas
   function humo(E, x, y, tam, col, fase) {
@@ -477,7 +599,7 @@
         ink(ctx, 1, 'rgba(42,26,16,0.5)');
       }
       ctx.globalAlpha = 1;
-    });
+    }, { x: x, y: y });
   }
   // Vecino en una azotea: medio cuerpo tras el pretil, con sombrero. `alza`: 0 quieto, 1 brazo arriba
   function figuraVecino(ctx, x, yy, tipo, alza) {
@@ -498,8 +620,8 @@
     function pinta(ctx, t) {
       figuraVecino(ctx, x, y + Math.sin(t * 2.6 + fase * 7) * 0.6, tipo, Math.max(0, Math.sin(t * 2.1 + fase * 9) - 0.55) * 2.2);
     }
-    if (mueve) E.vivo(pinta);
-    else E.item(1000, function (c) { pinta(c, fase * 20); });
+    if (mueve) E.vivo(pinta, { x: x, y: y, solo: true });
+    else E.item(1000, function (c) { pinta(c, fase * 20); }, { sobre: { x: x, y: y, solo: true } });
   }
   /* La azotea armada (La Defensa): casa baja junto a la calle, con su colgadura, el montón de
    * piedras y la olla al fuego. Los vecinos y lo que tiran los dibuja js/clima.js. (x, y) es
@@ -513,7 +635,7 @@
       [[21, -3], [27, -3], [24, -7]].forEach(function (p) { ovalo(c, x + p[0], y + p[1], 3.6, 3, PIEDRA[1], 1); });
       ovalo(c, x - 24, y - 1, 7, 2.6, '#e8702a', 0.9);                                  // brasas
       ovalo(c, x - 24, y - 6, 6, 5, NEGRO[1], 1.2); ovalo(c, x - 24, y - 10, 5.4, 2, '#6d9ca8', 1);
-    });
+    }, { hito: true });
   }
   // Fogón apagado: el cerco de piedras con los leños. De noche lo enciende js/clima.js
   function fogon(E, x, y) {
@@ -523,7 +645,7 @@
       ovalo(c, x, y, 12, 5.4, MADERA[2], 1.2);
       palo(c, x - 8, y + 1, x + 7, y - 4, 2.6, MADERA[1]); palo(c, x + 8, y + 1, x - 7, y - 4, 2.6, MADERA[0]);
       for (var i = 0; i < 7; i++) { var a = i / 7 * TAU + 0.2; ovalo(c, x + Math.cos(a) * 11.5, y + Math.sin(a) * 5.4, 2.8, 2.1, PIEDRA[1], 1); }
-    });
+    }, { hito: true });
   }
 
   // Cartel de pergamino con el nombre del lugar, como los del mapa de campaña
@@ -534,7 +656,7 @@
       D.rr(c, x - w / 2 + 2, y - 8, w, 19, 4); c.fillStyle = 'rgba(30,20,10,0.25)'; c.fill();
       D.rr(c, x - w / 2, y - 10, w, 19, 4); fill(c, PERG[0], 1.4);
       D.text(c, texto, x, y + 4.5, 13, D.INK, 'center', true);
-    });
+    }, { cartel: true });
     E.reservar(x - 56, y - 12, x + 56, y + 11);
   }
 
@@ -588,7 +710,8 @@
 
   /* ---------------- el campo de las afueras ---------------- */
   function pasto(c, x, y, col) {
-    raya(c, [x - 3, y - 5, x - 1.6, y, x, y - 8, x + 1.6, y, x + 3, y - 5], 1.3, col || '#7d9146');
+    var k = GRANDE;
+    raya(c, [x - 3 * k, y - 5 * k, x - 1.6 * k, y, x, y - 8 * k, x + 1.6 * k, y, x + 3 * k, y - 5 * k], 1.3 * k, col || '#7d9146');
   }
   function tuna(c, x, y, s) {
     sombra(c, x + 3, y + 1, 9 * s, 3 * s);
@@ -632,7 +755,7 @@
     palo(c, x + 7, top, x + w - 7, top, 2.6, MADERA[2]);
   }
   function vaca(E, x, y, cara, pelo, fase) {
-    E.item(y, function (c) {
+    var cuerpo = E.item(y, function (c) {
       var t = [[CUERO, null], [NEGRO, CAL[0]], [CAL, CUERO[1]], [MADERA, null]][pelo % 4];
       c.save(); c.translate(x, y); c.scale(cara, 1);
       sombra(c, 2, 1, 18, 5);
@@ -655,7 +778,7 @@
       raya(ctx, [hx - 4, hy - 7, hx - 2, hy - 3, hx + 2, hy - 3, hx + 4, hy - 7], 2.8);
       raya(ctx, [hx - 4, hy - 7, hx - 2, hy - 3, hx + 2, hy - 3, hx + 4, hy - 7], 1.2, CAL[1]);
       ctx.fillStyle = INK; ctx.fillRect(hx + cara * 2 - 0.7, hy - 1.4, 1.5, 1.8);
-    });
+    }, cuerpo);
   }
   // Corral de palo a pique: postes juntos, atados arriba. `puerta`: tramo abierto en el frente
   function corral(E, x0, y0, x1, y1, puerta) {
@@ -664,14 +787,14 @@
       D.rr(c, x0, y0, x1 - x0, y1 - y0, 16); fill(c, BOLSA[2]); ink(c, 1.2, 'rgba(95,61,29,0.6)');
       var r = TD.rng(31), i;
       for (i = 0; i < 70; i++) { var px = x0 + 10 + r() * (x1 - x0 - 20), py = y0 + 8 + r() * (y1 - y0 - 16); ovalo(c, px, py, 3 + r() * 4, 1.4, i % 2 ? MADERA[0] : BOLSA[1]); }
-    });
+    }, { fijo: true });
     function poste(x, y, alto) {
-      E.item(y, function (c) { sombra(c, x + 3, y, 5, 2); palo(c, x, y, x, y - alto, 4.2, MADERA[1]); raya(c, [x - 1.1, y - 2, x - 1.1, y - alto + 1], 1.1, MADERA[0]); });
+      E.item(y, function (c) { sombra(c, x + 3, y, 5, 2); palo(c, x, y, x, y - alto, 4.2, MADERA[1]); raya(c, [x - 1.1, y - 2, x - 1.1, y - alto + 1], 1.1, MADERA[0]); }, { fijo: true });
     }
     function tramo(ax, ay, bx, by) {
       var n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 10)), i;
       for (i = 0; i <= n; i++) poste(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, 17 + rnd() * 5);
-      E.item(Math.max(ay, by) + 0.5, function (c) { raya(c, [ax, ay - 11, bx, by - 11], 2.6); raya(c, [ax, ay - 11, bx, by - 11], 1.1, CUERO[0]); });
+      E.item(Math.max(ay, by) + 0.5, function (c) { raya(c, [ax, ay - 11, bx, by - 11], 2.6); raya(c, [ax, ay - 11, bx, by - 11], 1.1, CUERO[0]); }, { fijo: true });
     }
     tramo(x0, y0, x1, y0); tramo(x0, y0 + 10, x0, y1); tramo(x1, y0 + 10, x1, y1);
     if (puerta) { tramo(x0 + 10, y1, puerta[0], y1); tramo(puerta[1], y1, x1 - 10, y1); }
@@ -693,13 +816,14 @@
     for (var i = 0; i < 130; i++) ovalo(c, 1022 + E.rnd() * 180, 204 + E.rnd() * 256, 2.2, 1.2, i % 2 ? BOLSA[2] : BOLSA[1]);
     rio(E, c, [1222, -20, 1232, 90, 1220, 190, 1236, 300, 1232, 400, 1262, 452, 1330, 470], [1262, 330]);
     E.reservar(1012, 40, 1214, 470);
-    E.item(166, function (c) { fuerte(c, 1062, 76, 118, 62); });
-    E.item(306, function (c) { cabildo(c, 1042, 306); });
-    E.item(420, function (c) { recova(c, 1026, 420, 172); });
+    E.item(166, function (c) { fuerte(c, 1062, 76, 118, 62); }, { hito: true });
+    E.item(306, function (c) { cabildo(c, 1042, 306); }, { hito: true });
+    E.item(420, function (c) { recova(c, 1026, 420, 172); }, { hito: true });
     E.item(448, function (c) { barril(c, 1036, 448); barril(c, 1050, 452); carreta(c, 1160, 456, true); });
-    bandera(E, 1121, 108, 40, 'es', 24, 15);
+    var gr = E.z.decorado > 1;
+    bandera(E, gr ? 1160 : 1121, 108, gr ? 34 : 40, 'es', 24, 15);
     cartel(E, 1112, 325, 'Plaza Mayor');
-    cartel(E, 1122, 58, 'El Fuerte');
+    cartel(E, gr ? 1100 : 1122, 58, 'El Fuerte');
     damero(E, c, { fuera: enPlaza, teja: 0.34 });
     humo(E, 118, 70, 5, PIEDRA[0], 0.1); humo(E, 812, 70, 4.5, PIEDRA[0], 0.6); humo(E, 520, 470, 4.5, PIEDRA[0], 0.35);
     return {
@@ -746,7 +870,7 @@
       var o = Math.sin(t * 3) * 2;
       poli(ctx, [640, 471, 668, 475 + o, 658, 480 + o * 0.6, 668, 486 + o, 640, 487], PUNZO[1], 1.2);
       raya(ctx, [641, 479, 660, 480 + o * 0.7], 2, CAL[0]);
-    });
+    }, { x: 640, y: 524, solo: true });
     humo(E, 552, 492, 4.5, PIEDRA[0], 0.7);
     cartel(E, 578, 588, 'Pulpería');
     E.item(586, function (c) { carreta(c, 418, 586, true); });
@@ -795,6 +919,7 @@
     }
     for (i = 0; i < 420; i++) {
       x = rnd() * W; y = 56 + rnd() * 580;
+      if (i % 3 && GRANDE > 1) continue;                    // en celular, menos y más grandes
       if (E.libre(x - 4, y - 8, x + 4, y + 1, 30)) pasto(c, x, y, i % 2 ? '#7d9146' : '#8f9a4e');
     }
     return { calle: { borde: '#8c7046', relleno: '#d2b47c', piedra: 240 }, claro: '#c9a36b' };
@@ -812,10 +937,10 @@
     rio(E, c, [1224, -20, 1236, 90, 1226, 170, 1262, 222, 1330, 236], null);
     E.reservar(1010, 40, 1216, 256);
     E.reservar(944, 450, 1130, 614);
-    E.item(188, function (c) { cabildo(c, 1036, 188); });
-    E.item(251, function (c) { recova(c, 1030, 251, 164); });
+    E.item(188, function (c) { cabildo(c, 1036, 188); }, { hito: true });
+    E.item(251, function (c) { recova(c, 1030, 251, 164); }, { hito: true });
     bandera(E, 1026, 150, 40, 'es', 22, 14);
-    E.item(606, function (c) { santoDomingo(c, 964, 606); });
+    E.item(606, function (c) { santoDomingo(c, 964, 606); }, { hito: true });
     bandera(E, 956, 560, 52, 'es', 20, 13);
     cartel(E, 1170, 66, 'Plaza Mayor');
     cartel(E, 884, 592, 'Santo Domingo');
@@ -848,11 +973,17 @@
   function pintar(E, c, escena) {
     var capa = document.createElement('canvas'), s = c.canvas.width / W;
     c.lineCap = 'round'; c.lineJoin = 'round';
+    GRANDE = E.z.decorado;
     var r = escena(E, c);
+    GRANDE = 1;
+    E.todas = E.items;
+    if (E.z !== LISO) recomponer(E);
     E.g.slots.forEach(function (sl) {                    // el descampado donde se levanta la torre
       // el mismo centro que el cerco de piedras, y angosto para que la calle no lo muerda
-      ovalo(c, sl.x, sl.y, 40, 22, r.claro); ink(c, 1, 'rgba(95,61,29,0.45)');
-      ovalo(c, sl.x, sl.y, 33, 17.5, 'rgba(255,245,210,0.18)');
+      var z = E.z.tropa, ry = 22 * z;
+      if (z > 1 && E.g.waterY != null) ry = Math.min(ry, D.CLIFF_Y - 2 - sl.y);         // sin pisar la barranca
+      ovalo(c, sl.x, sl.y, 40 * z, ry, r.claro); ink(c, 1, 'rgba(95,61,29,0.45)');
+      ovalo(c, sl.x, sl.y, 33 * z, ry * 17.5 / 22, 'rgba(255,245,210,0.18)');
     });
     calles(c, E, r.calle);
     if (r.despues) r.despues(c);
@@ -860,7 +991,7 @@
     capa.width = c.canvas.width; capa.height = c.canvas.height;
     var x = capa.getContext('2d');
     x.setTransform(s, 0, 0, s, 0, 0); x.lineCap = 'round'; x.lineJoin = 'round';
-    E.items.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(x); });
+    E.items.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { x.save(); lupa(x, o); o.f(x); x.restore(); });
     x.globalCompositeOperation = 'source-atop';
     x.fillStyle = r.velo || 'rgba(189,157,102,0.24)'; x.fillRect(0, 0, W, H);
     c.drawImage(capa, 0, 0, W, H);
@@ -888,19 +1019,19 @@
     crear: function (g) {
       var escena = ESCENAS[g.lvl.escena];
       if (!escena) return null;
-      var lienzo = null, escala = 0, vivos = [];
+      var lienzo = null, escala = 0, chico = null, hecha = null, vivos = [];
       return {
         draw: function (ctx, t) {
           var m = ctx.getTransform(), s = TD.clamp(Math.abs(m.a) || 1, 0.5, 2), i;
-          if (!lienzo || Math.abs(s - escala) > 0.001) {
-            escala = s;
+          if (!lienzo || Math.abs(s - escala) > 0.001 || chico !== TD.View.compact) {
+            escala = s; chico = TD.View.compact;
             lienzo = lienzo || document.createElement('canvas');
             lienzo.width = Math.round(W * s); lienzo.height = Math.round(H * s);
             var c = lienzo.getContext('2d');
             c.setTransform(lienzo.width / W, 0, 0, lienzo.height / H, 0, 0);
             var E = new Escena(g);                       // la misma semilla: siempre sale igual
             pintar(E, c, escena);
-            vivos = E.vivos;
+            vivos = E.vivos; hecha = E;
           }
           // píxel a píxel: re-escalar una imagen de este tamaño en cada cuadro cuesta caro
           if (Math.abs(m.a - escala) < 0.001) {
@@ -910,8 +1041,19 @@
           } else ctx.drawImage(lienzo, 0, 0, W, H);
           ctx.save();
           ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          for (i = 0; i < vivos.length; i++) vivos[i](ctx, t);
+          for (i = 0; i < vivos.length; i++) {
+            if (vivos[i].k > 1 || vivos[i].dy) { ctx.save(); lupa(ctx, vivos[i]); vivos[i].f(ctx, t); ctx.restore(); }
+            else vivos[i].f(ctx, t);
+          }
           ctx.restore();
+        },
+        // Para lo que js/clima.js dibuja sobre una pieza de la escena (vecinos, fogones): la agranda igual
+        acompanar: function (ctx, x, y) {
+          var v = {};
+          if (!hecha || hecha.z === LISO) return true;
+          if (!hecha.acompanar(v, { x: x, y: y })) return false;
+          lupa(ctx, v);
+          return true;
         }
       };
     }
