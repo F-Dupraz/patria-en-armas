@@ -1,6 +1,7 @@
 /* ============================================================
- * tutorial.js — bienvenida (primera vez que se abre el juego) y
- * tutorial guiado del nivel 1.
+ * tutorial.js — bienvenida (primera vez que se abre el juego),
+ * tutorial guiado del nivel 1 y, al volver al mapa, los avisos de
+ * ficha histórica, condecoraciones, dificultad y sonido.
  *
  *   carteles ▣  frenan el juego y esperan un botón
  *   pasos    ▷  un globo arriba y una flecha: el jugador hace la acción
@@ -40,6 +41,7 @@
     UI.tut = null; T.top = 0;
     if (UI.modal === 'tut') UI.modal = null;
     TD.Save.data.tutorialDone = true;
+    TD.Save.data.tourPending = true; UI.tour = 0;             // faltan los avisos del mapa
     TD.Save.save();
   };
 
@@ -348,7 +350,7 @@
     listo: {
       title: '¡Ya sabés jugar!', ok: '¡A pelear!',
       art: function (ctx, g, mx, y) { ficha(ctx, mx - 55, y + 2, 110, 124, TD.flagFor(g.lvl)); },
-      text: function () { return 'Las próximas oleadas llegan solas; si las llamás antes, ganás oro extra. Y después de pelear, leé la ficha histórica en el mapa: es la historia real de esta batalla.'; }
+      text: function () { return 'Las próximas oleadas llegan solas; si las llamás antes, ganás oro extra. Ganá, y en el mapa te muestro dónde leer la ficha histórica: la historia real de esta batalla.'; }
     }
   };
 
@@ -366,6 +368,100 @@
     }
     if (tu.shown !== 'listo') UI.button(ctx, x + 36, y + h - 74, 200, 52, 'Saltar tutorial', T.end, { size: 18 });
     UI.button(ctx, x + w - 366, y + h - 74, 330, 52, b.ok, T.next, { primary: true, size: 23 });
+  };
+
+  /* ---------------- avisos del mapa ---------------- */
+  // Cada uno ilumina un botón real (r, lo pasa ui.js). Tocarlo hace lo suyo y el recorrido
+  // sigue al volver. `sale`: ese botón cambia de pantalla.
+  var TOUR = [
+    {
+      r: 'ficha', sale: true, title: 'La ficha histórica',
+      art: function (ctx, mx, y) { ficha(ctx, mx - 34, y - 36, 68, 76, TD.flagFor(TD.LEVELS[0])); },
+      text: function () { return 'Lo más importante del juego: la historia real de cada batalla. Tocá «Ver ficha histórica» para leer la que acabás de pelear.'; }
+    },
+    {
+      r: 'logros', sale: true, title: 'Condecoraciones',
+      art: function (ctx, mx, y) {
+        for (var i = 0; i < 3; i++) TD.Logros.medal(ctx, mx + (i - 1) * 92, y + 12, 1.1, i, 'granada', true);
+      },
+      text: function () { return 'Hay ' + TD.Logros.total().total + ' para ganar: de bronce, de plata y de oro. ¡El desafío es conseguirlas todas!'; }
+    },
+    {
+      r: 'diff', title: 'La dificultad',
+      art: function (ctx, mx, y) {
+        TD.DIFF_KEYS.forEach(function (key, n) {
+          var x = mx + (n - 1) * 120;
+          D.diffIcon(ctx, key, x, y - 12, 1.1, false);
+          D.text(ctx, TD.DIFFS[key].name, x, y + 44, 18, D.INK, 'center', true);
+        });
+      },
+      text: function () { return 'La podés cambiar cuando quieras, incluso en plena batalla. Si un nivel se pone bravo, bajala; si te sobra, subila.'; }
+    },
+    {
+      r: 'ajustes', title: 'Música y sonido',
+      art: function (ctx, mx, y) {
+        [K.musicIcon, K.soundIcon].forEach(function (icon, n) {
+          ctx.save(); ctx.translate(mx + (n ? 60 : -60), y); ctx.scale(3, 3); icon(ctx, 0, 0, true); ctx.restore();
+        });
+      },
+      text: function () { return 'En Ajustes subís, bajás o silenciás la música y los efectos de sonido, cada uno por separado.'; }
+    }
+  ];
+
+  T.touring = function () { return TD.UI.screen === 'map' && !!TD.Save.data.tourPending; };
+
+  T.tourEnd = function () {
+    var UI = TD.UI;
+    UI.tour = 0; UI.tourLeft = false;
+    TD.Save.data.tourPending = false; TD.Save.save();
+    UI.mapSel = Math.min(TD.LEVELS.length - 1, Math.max(0, TD.Save.data.unlocked - 1));
+  };
+
+  T.tourNext = function () {
+    if (++TD.UI.tour >= TOUR.length) T.tourEnd();
+  };
+
+  T.drawTour = function (ctx, L) {
+    var UI = TD.UI, step = TOUR[UI.tour], r = L.r[step.r], p = 6, w, h, x, y, mx, i, z, act = null, s;
+    if (!r) return;
+    for (i = UI.zones.length - 1; i >= 0 && !act; i--) {          // la acción del botón iluminado
+      z = UI.zones[i];
+      if (Math.abs(z.x - r.x) < 1 && Math.abs(z.y - r.y) < 1) act = z.cb;
+    }
+    ctx.fillStyle = 'rgba(30,20,10,0.68)';
+    ctx.beginPath(); ctx.rect(0, 0, L.W, L.H); ctx.rect(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2);
+    ctx.fill('evenodd');
+    UI.zones.length = 0;
+    UI.zone(0, 0, L.W, L.H, null);
+    UI.zone(r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, act && function () {
+      if (step.sale) { UI.tourLeft = true; act(); }                // avanza cuando ya se fue del mapa
+      else { T.tourNext(); act(); }
+    });
+    pulse(ctx, r);
+
+    var cx = r.x + r.w / 2, up = r.y < L.H / 2;
+    w = up ? 600 : Math.min(600, r.x - 36);
+    s = step.text();
+    D.font(ctx, 21, false);
+    h = 250 + lines(ctx, s, w - 48) * 27;                          // crece con el texto: no pisa los botones
+    if (up) {                                                      // botón de arriba: el cartel va debajo
+      x = TD.clamp(cx - w / 2, 12, L.W - w - 12); y = r.y + r.h + 52;
+      ctx.save(); ctx.translate(cx, r.y + r.h + 10); ctx.scale(1, -1); arrow(ctx, 0, 0); ctx.restore();
+    } else {                                                       // botón de la ficha: el cartel va al costado
+      x = r.x - 24 - w; y = Math.min(L.H - h - 12, r.y + r.h - h);
+      arrow(ctx, cx, r.y - 10);
+    }
+    mx = x + w / 2;
+    K.panel(ctx, x, y, w, h);
+    K.title(ctx, step.title, mx, y + 36, 26, K.T.azul, w - 70);
+    step.art(ctx, mx, y + 106);
+    D.wrap(ctx, s, mx, y + 180, w - 48, 27, 21, D.INK, 'center');
+    for (i = 0; i < TOUR.length; i++) {
+      ctx.beginPath(); ctx.arc(mx - 33 + i * 22, y + h - 76, 6, 0, TAU);
+      ctx.fillStyle = i === UI.tour ? D.INK : 'rgba(59,42,26,0.25)'; ctx.fill();
+    }
+    UI.button(ctx, x + 22, y + h - 62, 170, 48, 'Saltar avisos', T.tourEnd, { size: 17 });
+    UI.button(ctx, x + w - 242, y + h - 62, 220, 48, UI.tour === TOUR.length - 1 ? '¡Entendido!' : 'Siguiente', T.tourNext, { primary: true, size: 22 });
   };
 
   /* ---------------- bienvenida ---------------- */
