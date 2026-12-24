@@ -64,8 +64,9 @@
   }
   // ¿El botón es oscuro? Entonces lo que va encima se escribe en blanco con contorno
   S.dark = function (o) { return !!o && !o.disabled && !o.active && !!(o.primary || o.danger); };
-  // Los botones anchos de casaca llevan un botón de bronce en cada punta
-  S.studs = function (w, h, o) { return S.dark(o) && w >= 170 && h >= 34; };
+  // Los botones anchos de casaca llevan un botón de bronce en cada punta, salvo que se pida
+  // studs: false (texto alineado a la izquierda: los remaches le quedarían debajo)
+  S.studs = function (w, h, o) { return S.dark(o) && o.studs !== false && w >= 170 && h >= 34; };
 
   S.button = function (ctx, x, y, w, h, hov, o) {
     o = o || {};

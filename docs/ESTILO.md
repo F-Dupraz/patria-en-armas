@@ -240,7 +240,7 @@ dibujan por código en `js/skin.js` (`TD.Skin`); `js/ui.js` solo las usa.
 
 ```
  botón ─┬─ pergamino          común
-        ├─ azul casaca        principal (con galón de oro y tachas si entra)
+        ├─ azul casaca        principal (con galón de oro; tachas si entra y el rótulo va centrado)
         ├─ punzó              peligro (vender, confirmar borrado)
         ├─ celeste + filo oro elegido
         └─ pergamino apagado  deshabilitado (plano, sin brillo)

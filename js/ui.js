@@ -1170,12 +1170,12 @@
   // Habilidad de la torre con la rama completa
   function abilityButton(ctx, tw, x, y, w, h) {
     var ready = tw.abilityReady(), hv = UI.hover(x, y, w, h);
-    K.button(ctx, x, y, w, h, hv && ready, { disabled: !ready, primary: ready });
+    K.button(ctx, x, y, w, h, hv && ready, { disabled: !ready, primary: ready, studs: false });
     var ink = ready ? D.BLANCO : D.INK2, sub = ready ? D.PARCH : D.INK2;
     var msg = ready ? tw.def.ability.desc : (tw.disT > 0 ? 'Torre fuera de combate' : 'Lista en ' + Math.ceil(tw.abCd) + ' s');
     if (C) {
-      fit(ctx, tw.def.ability.name, x + 10, y + 21, w - 20, 15, ink, 'left', true);
-      wrapMax(ctx, msg, x + 10, y + 38, w - 18, 14, 12, sub, Math.max(1, Math.floor((h - 30) / 14)));
+      fit(ctx, tw.def.ability.name, x + 14, y + 22, w - 28, 15, ink, 'left', true);
+      wrapMax(ctx, msg, x + 14, y + 39, w - 26, 14, 12, sub, Math.max(1, Math.floor((h - 30) / 14)));
     } else {
       fit(ctx, tw.def.ability.name + '  [Q]', x + 12, y + 24, w - 24, 17, ink, 'left', true);
       D.wrap(ctx, msg, x + 12, y + 42, w - 20, 14, 12, sub, 'left');
