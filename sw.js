@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v33';
+var CACHE = 'patria-en-armas-v34';
 
 // La música va aparte para no volver a bajarla con cada versión. Se descarga TODA al abrir el juego
 // por primera vez, se haya escuchado o no: tiene que sonar sin conexión. Si cambia un tema sin cambiar

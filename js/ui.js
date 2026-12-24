@@ -18,7 +18,7 @@
     screen: 'menu', t: 0, zones: [], mx: -999, my: -999,
     game: null, modal: null, modalT: 0, starSnd: 0, winSnd: false, settings: false, drag: null,
     mapSel: 0, encyTab: 0, encySel: 0, confirmReset: 0,
-    tut: null, welcome: false, heroBack: 'menu',
+    tut: null, welcome: false, tour: 0, tourLeft: false, heroBack: 'menu',
     logTab: 0, logBack: 'menu', logNew: {}, logFocus: null,
     heroSel: -1, logPage: 0, iosHelp: false, creditos: false,     // solo para el diseño compacto / instalación
     infoKey: '', infoT: 0
@@ -244,7 +244,8 @@
     UI.t += dt; UI.modalT += dt;
     syncView();
     TD.Juice.updateFade(dt);
-    TD.Logros.espera = finalBatalla(UI.game);
+    TD.Logros.espera = finalBatalla(UI.game) || TD.Tutorial.touring();     // las medallas esperan a los avisos
+    if (UI.tourLeft && UI.screen !== 'map') { UI.tourLeft = false; TD.Tutorial.tourNext(); }
     TD.Logros.update(dt);
     if (UI.confirmReset > 0) UI.confirmReset -= dt;
     var g = UI.game;
@@ -617,6 +618,8 @@
     }
   }
 
+  var MR = { ficha: null, logros: null, diff: null, ajustes: null };   // botones que señalan los avisos del mapa
+
   function drawMap(ctx) {
     var i, S = TD.Save.data, t = UI.t;
     K.backdrop(ctx, W, H);
@@ -624,6 +627,8 @@
     UI.button(ctx, 40, 34, 110, 38, '← Menú', function () { UI.go('menu'); }, { size: 16 });
     UI.button(ctx, 160, 34, 230, 38, 'Héroe: ' + TD.HEROES[heroKey()].name, function () { UI.heroBack = 'map'; UI.go('hero'); }, { size: 16 });
     UI.button(ctx, 400, 34, 150, 38, 'Enciclopedia', function () { UI.go('ency'); }, { size: 16 });
+    MR.diff = { x: 724, y: 34, w: 208, h: 38 }; MR.logros = { x: 940, y: 34, w: 104, h: 38 };
+    MR.ajustes = { x: 1052, y: 34, w: 94, h: 38 }; MR.ficha = null;
     diffChip(ctx, 724, 34, 208, 38, 'Dificultad: ', 16);
     var lc = TD.Logros.total();
     UI.button(ctx, 940, 34, 104, 38, '', function () { UI.openLogros('map'); });
@@ -675,6 +680,7 @@
       UI.button(ctx, px + 50, py + ph - 140, pw - 100, 56, 'Bloqueado', null, { disabled: true, size: 22 });
       D.text(ctx, 'Ganá la batalla anterior para desbloquearla.', px + pw / 2, py + ph - 62, 14, D.INK2, 'center', false, true);
     }
+    MR.ficha = { x: px + 50, y: py + ph - 48, w: pw - 100, h: 32 };
     UI.button(ctx, px + 50, py + ph - 48, pw - 100, 32, 'Ver ficha histórica', function () { UI.encyTab = 0; UI.encySel = UI.mapSel; UI.go('ency'); }, { size: 14 });
   }
 
@@ -1606,6 +1612,10 @@
         if (nx) fit(ctx, (TD.allUpgrades(g.idx + 1) ? 'Próxima batalla, arsenal completo: ' : 'En la próxima batalla se habilitan: ') + nx, W / 2, y + 358, w - 60, 16, '#2f5f8f', 'center', true);
       }
       var bw = 170, bx = x + 32;
+      if (g.idx === 0 && TD.Save.data.tourPending) {          // recién hecho el tutorial: al mapa, a ver lo que falta
+        UI.button(ctx, W / 2 - 170, y + h - 76, 340, 48, 'Volver al mapa', function () { UI.mapSel = 0; UI.go('map'); }, { primary: true, size: 22 });
+        return;
+      }
       UI.button(ctx, bx, y + h - 76, bw, 48, 'Mapa', function () { UI.mapSel = Math.min(TD.LEVELS.length - 1, g.idx + 1); UI.go('map'); }, { size: 18 });
       UI.button(ctx, bx + bw + 12, y + h - 76, bw, 48, 'Reintentar', function () { UI.startLevel(g.idx); }, { size: 18 });
       if (g.idx < TD.LEVELS.length - 1) {
@@ -1810,12 +1820,16 @@
     UI.button(ctx, x, iy, 88, bh, '← Menú', function () { UI.go('menu'); }, { size: 14 }); x += 94;
     UI.button(ctx, x, iy, 160, bh, 'Héroe: ' + TD.HEROES[heroKey()].name, function () { UI.heroBack = 'map'; UI.go('hero'); }, { size: 14 }); x += 166;
     UI.button(ctx, x, iy, 112, bh, 'Enciclopedia', function () { UI.go('ency'); }, { size: 14 }); x += 118;
+    MR.ficha = null;
+    MR.diff = { x: x, y: iy, w: 138, h: bh };
     diffChip(ctx, x, iy, 138, bh, '', 14); x += 144;
+    MR.logros = { x: x, y: iy, w: 90, h: bh };
     UI.button(ctx, x, iy, 90, bh, '', function () { UI.openLogros('map'); });
     TD.Logros.medal(ctx, x + 18, iy + bh / 2 + 6, 0.32, 2, 'granada', true);
     D.text(ctx, lc.got + ' / ' + lc.total, x + 33, iy + bh / 2 + 5, 14, D.INK, 'left', true);
     if (lc.fresh) badge(ctx, x + 86, iy + 4, lc.fresh);
     x += 96;
+    MR.ajustes = { x: x, y: iy, w: 80, h: bh };
     UI.button(ctx, x, iy, 80, bh, 'Ajustes', function () { UI.settings = true; }, { size: 14 });
     // estrellas: pegadas al margen derecho del marco, no al borde de la pantalla
     var stTxt = TD.Save.totalStars() + ' / ' + (TD.LEVELS.length * 3);
@@ -1878,6 +1892,7 @@
       UI.button(ctx, px + 20, py + ph - 100, pw - 40, 50, 'Bloqueado', null, { disabled: true, size: 20 });
       fit(ctx, 'Ganá la batalla anterior para desbloquearla.', mx, py + ph - 110, pw - 40, 13, D.INK2, 'center', false, true);
     }
+    MR.ficha = { x: px + 20, y: py + ph - 42, w: pw - 40, h: 32 };
     UI.button(ctx, px + 20, py + ph - 42, pw - 40, 32, 'Ver ficha histórica', function () { UI.encyTab = 0; UI.encySel = UI.mapSel; UI.go('ency'); }, { size: 14 });
   }
 
@@ -2112,6 +2127,7 @@
     syncView();
     TF.s = 1; TF.x = 0; TF.y = 0;
     if (UI.screen !== 'game') soltarFoto();
+    if (TD.Tutorial.touring()) UI.mapSel = 0;                 // los avisos hablan de la batalla del tutorial
     switch (UI.screen) {
       case 'menu': if (C) drawMenuC(ctx); else drawMenu(ctx); break;
       case 'hero': if (C) drawHeroSelectC(ctx); else drawHeroSelect(ctx); break;
@@ -2121,6 +2137,7 @@
       case 'game': drawGame(ctx); break;
     }
     if (UI.welcome && UI.screen === 'menu') TD.Tutorial.drawWelcome(ctx, { W: W, H: H, C: C });
+    if (TD.Tutorial.touring()) TD.Tutorial.drawTour(ctx, { W: W, H: H, r: MR });
     if (UI.settings) drawSettings(ctx);
     if (UI.creditos) drawCreditos(ctx);
     if (UI.iosHelp) drawIosHelp(ctx);
@@ -2167,6 +2184,7 @@
     if (UI.creditos) { if (k === 'Escape' || k === 'Enter') UI.creditos = false; return; }
     if (UI.settings) { if (k === 'Escape' || k === 'Enter') UI.settings = false; return; }
     if (UI.welcome && UI.screen === 'menu') { if (k === 'Escape' || k === 'Enter') TD.Tutorial.closeWelcome(); return; }
+    if (TD.Tutorial.touring()) { if (k === 'Enter' || k === ' ') TD.Tutorial.tourNext(); else if (k === 'Escape') TD.Tutorial.tourEnd(); return; }
     if (UI.screen !== 'game' || !g) {
       if (k === 'Escape') {
         if (UI.screen === 'hero') UI.go(UI.heroBack);

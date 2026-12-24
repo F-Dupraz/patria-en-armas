@@ -13,6 +13,9 @@ Quienes probaron el juego no sabían jugar: el género no es conocido por todos.
 - **Tutorial del nivel 1** (`js/tutorial.js`): carteles que frenan el juego (misión, oro, estrellas,
   habilidad) y pasos con flecha donde el jugador hace la acción (construir, llamar, mover al héroe, usar
   la habilidad). Las mejoras de torres no se explican, a propósito.
+- **Victoria del tutorial:** el único botón es «Volver al mapa», y ahí salen cuatro avisos (ficha histórica,
+  condecoraciones, dificultad y sonido) iluminando cada botón. Guardado: `tourPending`. Mientras duran,
+  las medallas esperan.
 - **Oleadas retenidas:** mientras `g.hold` tiene texto no corre el reloj ni se puede llamar. La 2 sale al
   terminar la lección del héroe y la 3, al usar la habilidad. Solo pasa con el tutorial: el balance no cambia.
 - **Letra:** 20 a 23 unidades (antes 14), para que se lea en el celular.

@@ -204,7 +204,7 @@
   var KEY = 'patria_en_armas_v1';
 
   function defaults() {
-    return { unlocked: 1, stars: {}, hero: null, sound: true, music: true, sfxVol: 1, musicVol: 1, tutorialDone: false, welcomeSeen: false, shake: true, nums: true, diff: 'normal', medals: {}, starsD: {}, ach: {}, stat: {}, endless: { best: 0, kills: 0, hero: null, runs: 0 } };
+    return { unlocked: 1, stars: {}, hero: null, sound: true, music: true, sfxVol: 1, musicVol: 1, tutorialDone: false, welcomeSeen: false, tourPending: false, shake: true, nums: true, diff: 'normal', medals: {}, starsD: {}, ach: {}, stat: {}, endless: { best: 0, kills: 0, hero: null, runs: 0 } };
   }
 
   TD.Save = {
@@ -225,6 +225,7 @@
         if (typeof o.musicVol === 'number' && o.musicVol >= 0 && o.musicVol <= 1) d.musicVol = o.musicVol;
         if (typeof o.tutorialDone === 'boolean') d.tutorialDone = o.tutorialDone;
         if (typeof o.welcomeSeen === 'boolean') d.welcomeSeen = o.welcomeSeen;
+        if (typeof o.tourPending === 'boolean') d.tourPending = o.tourPending;
         if (typeof o.shake === 'boolean') d.shake = o.shake;
         if (typeof o.nums === 'boolean') d.nums = o.nums;
         if (o.diff === 'facil' || o.diff === 'normal' || o.diff === 'dificil') d.diff = o.diff;
