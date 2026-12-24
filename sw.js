@@ -10,7 +10,7 @@
  * ============================================================ */
 'use strict';
 
-var CACHE = 'patria-en-armas-v32';
+var CACHE = 'patria-en-armas-v33';
 
 // La música va aparte para no volver a bajarla con cada versión. Se descarga TODA al abrir el juego
 // por primera vez, se haya escuchado o no: tiene que sonar sin conexión. Si cambia un tema sin cambiar
@@ -60,6 +60,7 @@ var ARCHIVOS = [
   'js/clima.js',
   'js/game.js',
   'js/ui.js',
+  'js/tutorial.js',
   'js/main.js',
   'img/sanmartin.png',
   'img/sanmartin-retrato.png',

@@ -18,7 +18,7 @@
     screen: 'menu', t: 0, zones: [], mx: -999, my: -999,
     game: null, modal: null, modalT: 0, starSnd: 0, winSnd: false, settings: false, drag: null,
     mapSel: 0, encyTab: 0, encySel: 0, confirmReset: 0,
-    tut: null, heroBack: 'menu',
+    tut: null, welcome: false, heroBack: 'menu',
     logTab: 0, logBack: 'menu', logNew: {}, logFocus: null,
     heroSel: -1, logPage: 0, iosHelp: false, creditos: false,     // solo para el diseño compacto / instalación
     infoKey: '', infoT: 0
@@ -88,6 +88,8 @@
     UI.zone(0, 0, W, H, null);       // el modal bloquea los clics de abajo
   }
 
+  UI.dim = dim;
+
   function heroKey() { return TD.Save.data.hero || 'sanmartin'; }
 
   /* ---------------- navegación ---------------- */
@@ -123,7 +125,7 @@
     UI.game = new TD.Game(idx, heroKey());
     UI.screen = 'game'; UI.infoKey = '';
     UI.modal = 'brief'; UI.modalT = 0;
-    UI.tut = (TD.levelDef(idx).tutorial && !TD.Save.data.tutorialDone) ? { step: 0, t: 0 } : null;
+    UI.tut = (TD.levelDef(idx).tutorial && !TD.Save.data.tutorialDone) ? TD.Tutorial.create() : null;
   }
 
   // Cambia la dificultad (también en plena batalla: rige desde ese mismo instante)
@@ -251,88 +253,13 @@
     var wt = worldLayout();
     UI.infoT += dt;
     g.mx = (UI.mx - wt.ox) / wt.f; g.my = (UI.my - wt.oy) / wt.f;
-    if (!UI.modal) {
+    if (!UI.modal && !(UI.tut && UI.tut.freeze)) {
       g.update(dt);
       if (g.hero.pendingUps > 0 && g.state === 'running') { UI.modal = 'levelup'; UI.modalT = 0; }
     }
     if ((g.state === 'won' || g.state === 'lost') && UI.modal !== 'end') { UI.modal = 'end'; UI.modalT = 0; UI.starSnd = 0; UI.winSnd = false; }
-    if (UI.tut && !UI.modal) updateTutorial(dt, g);
+    if (UI.tut && !UI.modal) TD.Tutorial.update(dt, g);
   };
-
-  /* ---------------- tutorial (nivel 1) ---------------- */
-  var TUT = [
-    'Tocá un solar vacío (los círculos de piedra con banderín) para elegir dónde construir.',
-    'Ahora elegí una torre en la barra de abajo. Los Tiradores (tecla 3) son un buen comienzo.',
-    'Si te alcanza el oro, construí otra defensa. Después tocá «Llamar oleada» (o Espacio) para empezar.',
-    'Cada enemigo abatido da oro: usalo para levantar más defensas. Las mejoras de las torres se habilitan desde la próxima batalla.',
-    'Podés adelantar la próxima oleada para ganar oro extra. Tocá a tu héroe y después el mapa para moverlo. P o Esc pausan.'
-  ];
-
-  // Mismo recorrido para pantalla táctil chica: sin teclas y con la bandeja de torres
-  var TUT_C = [
-    'Tocá un solar vacío (los círculos de piedra con banderín) para elegir dónde construir.',
-    'Ahora elegí una torre en la bandeja que se abre al tocar un solar. Los Tiradores son un buen comienzo.',
-    'Si te alcanza el oro, construí otra defensa. Después tocá «Llamar oleada», arriba, para empezar.',
-    'Cada enemigo abatido da oro: usalo para levantar más defensas. Las mejoras de las torres se habilitan desde la próxima batalla.',
-    'Podés adelantar la próxima oleada para ganar oro extra. Tocá a tu héroe y después el mapa para moverlo.'
-  ];
-
-  function updateTutorial(dt, g) {
-    var tu = UI.tut, i, up = false;
-    tu.t += dt;
-    for (i = 0; i < g.towers.length; i++) if (g.towers[i].level > 0) up = true;
-    if (tu.step === 0 && ((g.sel && g.sel.slot) || g.towers.length > 0 || g.armed)) { tu.step = 1; tu.t = 0; }
-    if (tu.step === 1 && g.towers.length > 0) { tu.step = 2; tu.t = 0; }
-    if (tu.step <= 2 && g.waveIdx >= 1) { tu.step = 3; tu.t = 0; }
-    if (tu.step === 3 && (up || g.waveIdx >= 3)) { tu.step = 4; tu.t = 0; }
-    if (tu.step === 4 && tu.t > 14) endTutorial();
-  }
-
-  function endTutorial() {
-    UI.tut = null;
-    TD.Save.data.tutorialDone = true;
-    TD.Save.save();
-  }
-
-  function arrow(ctx, x, y) {
-    var b = Math.sin(UI.t * 6) * 5;
-    ctx.beginPath();
-    ctx.moveTo(x, y + b); ctx.lineTo(x - 15, y - 19 + b); ctx.lineTo(x - 6, y - 19 + b); ctx.lineTo(x - 6, y - 37 + b);
-    ctx.lineTo(x + 6, y - 37 + b); ctx.lineTo(x + 6, y - 19 + b); ctx.lineTo(x + 15, y - 19 + b);
-    ctx.closePath();
-    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.fillStyle = D.GOLD; ctx.fill();
-    ctx.fillStyle = '#f7dc8a'; ctx.fillRect(x - 4.5, y - 35 + b, 3, 16);
-  }
-
-  // Recuadro dorado que late alrededor de un botón (tutorial en diseño compacto)
-  function pulseRect(ctx, r) {
-    if (!r) return;
-    var k = 3 + (Math.sin(UI.t * 6) + 1) * 2.5;
-    ctx.strokeStyle = D.GOLD; ctx.lineWidth = 4;
-    D.rr(ctx, r.x - k, r.y - k, r.w + k * 2, r.h + k * 2, 8 + k); ctx.stroke();
-  }
-
-  function drawTutorial(ctx, g) {
-    var tu = UI.tut, x = 300, y = 54, w = 680, h = 62, wt = WT;
-    if (C) {
-      // arriba, bajo la barra; si la bandeja subió, abajo a la derecha del héroe
-      var x0 = CHERO.x + CHERO.w + 8, x1 = W - 8;
-      w = Math.min(640, x1 - x0); x = (W - w) / 2; y = CT + 6;
-      if (sheetKind(g) && sheetTop(g, wt)) { x = (x0 + x1 - w) / 2; y = H - h - 8; }
-    }
-    K.panel(ctx, x, y, w, h, { alpha: 0.97 });
-    D.text(ctx, 'Instrucción ' + (tu.step + 1) + ' de ' + TUT.length, x + 16, y + 20, 12, D.INK2, 'left', true);
-    wrapMax(ctx, (C ? TUT_C : TUT)[tu.step], x + 16, y + 38, w - (C ? 76 : 70), 17, 14, D.INK, 2);
-    if (C) UI.button(ctx, x + w - 52, y + 8, 44, 40, '×', endTutorial, { size: 22 });
-    else UI.button(ctx, x + w - 44, y + 8, 34, 26, '×', endTutorial, { size: 18 });
-    // las flechas del mapa se ubican pasando por la transformación del mundo
-    var c0 = TD.corrido(tu.step === 3 ? g.towers[0] : g.slots[0]);
-    if ((tu.step === 0 || (C && tu.step === 1 && !CR.pick)) && g.slots.length) arrow(ctx, wt.ox + (g.slots[0].x + c0.x) * wt.f, wt.oy + (g.slots[0].y + c0.y - 30 * V.zoom) * wt.f);
-    else if (tu.step === 1) { if (C) pulseRect(ctx, CR.pick); else arrow(ctx, 232 + 2 * 184 + 89, TD.BAR_Y); }
-    else if (tu.step === 2) { if (C) pulseRect(ctx, CR.wave); else arrow(ctx, 1126, TD.BAR_Y); }
-    else if (tu.step === 3 && g.towers.length) arrow(ctx, wt.ox + (g.towers[0].x + c0.x) * wt.f, wt.oy + (g.towers[0].y + c0.y - 96 * TD.zoomDe(g.towers[0])) * wt.f);
-  }
 
   /* ================================================================
    *                             MENÚ
@@ -382,6 +309,7 @@
     K.label(ctx, sub, mx, subY + subSize * 0.34 - 1, w - 20, subSize, D.INK2, 'center', false, true);
   }
 
+  UI.play = play;
   function play() { if (TD.Save.data.hero) UI.go('map'); else { UI.heroBack = 'menu'; UI.go('hero'); } }
   function resetProgress() {
     if (UI.confirmReset > 0) { TD.Save.reset(); TD.Audio.sync(); TD.Logros.init(); UI.confirmReset = 0; }
@@ -431,6 +359,8 @@
     if (TD.Rig.ready(HERO_FIG)) HERO_FIG.s = s * (look.kind === 'cav' ? 0.95 : 0.8) * Math.min(1, 56 / (look.hBar || 56));
     return HERO_FIG;
   }
+
+  UI.heroFig = heroFig;
 
   // Muestra el sablazo en los menús
   function heroDemo(o, on, t) {
@@ -1147,8 +1077,10 @@
   function drawHUD(ctx, g) {
     var lvl = g.lvl, BY = TD.BAR_Y;
 
+    CR.wave = CR.pick = CR.portrait = CR.ability = null;
+
     // --- marcadores de entrada (llaman la oleada) ---
-    if (g.canCall() && !UI.modal) entryMarkers(ctx, g, 1, 24);
+    if (g.canCall() && !g.hold && !UI.modal) entryMarkers(ctx, g, 1, 24);
 
     // --- barra superior ---
     K.woodBar(ctx, 0, 0, W, TD.TOP_H, 1);
@@ -1170,7 +1102,7 @@
     if (g.boss && !g.boss.dead && !g.boss.gone) bossBar(ctx, g, W / 2, 52, 440);
 
     // --- cartel ---
-    if (g.banner && !UI.modal) drawBanner(ctx, g, W / 2, UI.tut ? 124 : (g.boss ? 98 : 62), 900, 22);
+    if (g.banner && !UI.modal) drawBanner(ctx, g, W / 2, (g.boss ? 98 : 62) + (UI.tut ? TD.Tutorial.top : 0), 900, 22);
 
     // --- franja de información ---
     var info = infoText(g), sel = g.sel;
@@ -1191,6 +1123,8 @@
     K.bar(ctx, 88, BY + 24, 126, 10, h.dead ? 0 : h.hp / h.maxHp, D.CELESTE);
     K.bar(ctx, 88, BY + 36, 126, 6, heroXp(h), D.GOLD);
     var hReady = !h.dead && h.abCd <= 0;
+    CR.portrait = { x: 12, y: BY + 6, w: 68, h: 68 };
+    CR.ability = { x: 88, y: BY + 46, w: 126, h: 29 };
     UI.button(ctx, 88, BY + 46, 126, 29, hReady ? h.def.ability.name + ' [H]' : (h.dead ? 'Caído' : Math.ceil(h.abCd) + ' s'), function () { h.useAbility(); }, { size: 12, disabled: !hReady, primary: hReady });
     if (!h.dead && h.abCd > 0) cooldownOverlay(ctx, 88, BY + 46, 126, 29, h.abCd / h.abilityCd());
 
@@ -1217,7 +1151,10 @@
       x += 124;
       UI.button(ctx, x, cy, 40, ch, '×', function () { g.sel = null; g.mode = null; }, { size: 20 });
     } else {
-      TD.TOWER_KEYS.forEach(function (key, n) { towerButton(ctx, g, key, n, cx + n * 184, cy, 178, ch); });
+      TD.TOWER_KEYS.forEach(function (key, n) {
+        if (key === 'tiradores') CR.pick = { x: cx + n * 184, y: cy, w: 178, h: ch };
+        towerButton(ctx, g, key, n, cx + n * 184, cy, 178, ch);
+      });
     }
 
     // llamar oleada
@@ -1242,6 +1179,8 @@
   }
 
   function waveButton(ctx, g, x, y, w, h) {
+    CR.wave = { x: x, y: y, w: w, h: h };
+    if (g.hold) { UI.button(ctx, x, y, w, h, g.hold, null, { disabled: true, size: 19 }); return; }
     if (!g.canCall()) {
       UI.button(ctx, x, y, w, h, C ? 'Última oleada' : 'Última oleada en curso', null, { disabled: true, size: C ? 15 : 17 });
       return;
@@ -1262,7 +1201,7 @@
 
   /* ---------------- HUD compacto (celular) ---------------- */
   var CHERO = { x: 8, w: 196, h: 68 };     // tarjeta del héroe, abajo a la izquierda
-  var CR = { wave: null, pick: null };   // recuadros que señala el tutorial
+  var CR = { wave: null, pick: null, portrait: null, ability: null };   // recuadros que señala el tutorial
 
   function towerButtonC(ctx, g, key, x, y, w, h) {
     var def = TD.TOWERS[key], can = g.gold >= def.cost, hov = UI.hover(x, y, w, h);
@@ -1290,6 +1229,7 @@
   // Llamar la oleada desde la barra superior: dos renglones cortos
   function waveButtonC(ctx, g, x, y, w, h) {
     CR.wave = { x: x, y: y, w: w, h: h };
+    if (g.hold) { UI.button(ctx, x, y, w, h, g.hold, null, { disabled: true, size: 17 }); return; }
     if (!g.canCall()) {
       UI.button(ctx, x, y, w, h, 'Última oleada en curso', null, { disabled: true, size: 15 });
       return;
@@ -1389,10 +1329,10 @@
 
   function drawHUDC(ctx, g, wt) {
     var mid = W / 2, kind = UI.modal ? null : sheetKind(g), top = !!kind && sheetTop(g, wt), low = !!kind && !top;
-    CR.wave = CR.pick = null;
+    CR.wave = CR.pick = CR.portrait = CR.ability = null;
 
     // --- marcadores de entrada, sobre el mundo y agrandados para el dedo ---
-    if (g.canCall() && !UI.modal) {
+    if (g.canCall() && !g.hold && !UI.modal) {
       var mk = TD.clamp(0.95 / wt.f, 1, 1.7);
       push(ctx, wt.f, wt.ox, wt.oy);
       entryMarkers(ctx, g, mk, 26 * mk, function (ex, ey, r) { return dodgeY(wt, kind, top, ex, ey, r); });
@@ -1418,7 +1358,7 @@
     // --- jefe y cartel, centrados sobre el mapa ---
     var boss = g.boss && !g.boss.dead && !g.boss.gone, ty = CT + 6 + (top ? CSH + 4 : 0);
     if (boss) { bossBar(ctx, g, mid, ty, Math.min(420, W - 24)); ty += 40; }
-    if (g.banner && !UI.modal) drawBanner(ctx, g, mid, ty + (UI.tut && !top ? 70 : 2), W - 40, 19);
+    if (g.banner && !UI.modal) drawBanner(ctx, g, mid, ty + (UI.tut && !top ? TD.Tutorial.top : 0) + 2, W - 40, 19);
 
     if (low) { drawSheet(ctx, g, kind, top); return; }
 
@@ -1432,6 +1372,8 @@
     K.bar(ctx, bx, hy + 7, hw, 10, h.dead ? 0 : h.hp / h.maxHp, D.CELESTE);
     K.bar(ctx, bx, hy + 19, hw, 6, heroXp(h), D.GOLD);
     var hReady = !h.dead && h.abCd <= 0;
+    CR.portrait = { x: hx + 6, y: hy + 5, w: 58, h: 58 };
+    CR.ability = { x: bx, y: hy + 27, w: hw, h: 35 };
     UI.button(ctx, bx, hy + 27, hw, 35, hReady ? h.def.ability.name : (h.dead ? 'Caído' : Math.ceil(h.abCd) + ' s'), function () { h.useAbility(); }, { size: 14, disabled: !hReady, primary: hReady });
     if (!h.dead && h.abCd > 0) cooldownOverlay(ctx, bx, hy + 27, hw, 35, h.abCd / h.abilityCd());
 
@@ -1737,6 +1679,11 @@
     ctx.restore();
   }
 
+  function tutLayout(g, wt) {
+    var kind = C ? sheetKind(g) : null;
+    return { W: W, H: H, C: C, wt: wt, ct: CT, hero: CHERO, sheet: kind, sheetTop: !!kind && sheetTop(g, wt), r: CR };
+  }
+
   function drawGame(ctx) {
     var g = UI.game;
     if (!g) return;
@@ -1762,7 +1709,7 @@
     push(ctx, wt.f, wt.ox, wt.oy);
     J.drawOverlay(ctx, g);
     pop(ctx);
-    if (UI.tut && !UI.modal) drawTutorial(ctx, g);
+    if (UI.tut && !UI.modal) TD.Tutorial.draw(ctx, g, tutLayout(g, wt));
     if (UI.modal) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, UI.modalT / 0.16);      // los paneles aparecen con un fundido corto
@@ -1770,6 +1717,7 @@
       else if (UI.modal === 'pause') drawPause(ctx, g);
       else if (UI.modal === 'levelup') drawLevelUp(ctx, g);
       else if (UI.modal === 'end') drawEnd(ctx, g);
+      else if (UI.modal === 'tut' && UI.tut) TD.Tutorial.drawCard(ctx, g, tutLayout(g, wt));
       ctx.restore();
     }
   }
@@ -2172,6 +2120,7 @@
       case 'logros': if (C) drawLogrosC(ctx); else drawLogros(ctx); break;
       case 'game': drawGame(ctx); break;
     }
+    if (UI.welcome && UI.screen === 'menu') TD.Tutorial.drawWelcome(ctx, { W: W, H: H, C: C });
     if (UI.settings) drawSettings(ctx);
     if (UI.creditos) drawCreditos(ctx);
     if (UI.iosHelp) drawIosHelp(ctx);
@@ -2201,7 +2150,7 @@
         return;
       }
     }
-    if (UI.screen === 'game' && UI.game && !UI.modal && !UI.settings) {
+    if (UI.screen === 'game' && UI.game && !UI.modal && !UI.settings && !(UI.tut && UI.tut.freeze)) {
       var wt = worldLayout();
       if (C && (x < wt.ax || x > wt.ax + wt.aw || y < wt.ay || y > wt.ay + wt.ah)) return;
       // con el dedo se perdona la puntería: el radio de toque nunca baja de unos 24 px reales
@@ -2217,6 +2166,7 @@
     if (UI.iosHelp) { if (k === 'Escape' || k === 'Enter') UI.iosHelp = false; return; }
     if (UI.creditos) { if (k === 'Escape' || k === 'Enter') UI.creditos = false; return; }
     if (UI.settings) { if (k === 'Escape' || k === 'Enter') UI.settings = false; return; }
+    if (UI.welcome && UI.screen === 'menu') { if (k === 'Escape' || k === 'Enter') TD.Tutorial.closeWelcome(); return; }
     if (UI.screen !== 'game' || !g) {
       if (k === 'Escape') {
         if (UI.screen === 'hero') UI.go(UI.heroBack);
@@ -2229,6 +2179,7 @@
       return;
     }
     if (UI.modal === 'brief') { if (k === 'Enter' || k === ' ') UI.modal = null; return; }
+    if (UI.modal === 'tut') { if (k === 'Enter' || k === ' ') TD.Tutorial.next(); return; }
     if (UI.modal === 'levelup') {
       if (k === '1' || k === '2' || k === '3') { if (g.hero.choose(+k - 1) && g.hero.pendingUps <= 0) UI.modal = null; }
       return;
@@ -2255,5 +2206,7 @@
     TD.Audio.sync();
     TD.Logros.init();
     UI.mapSel = Math.min(TD.LEVELS.length - 1, Math.max(0, TD.Save.data.unlocked - 1));
+    // bienvenida: solo la primera vez, a quien todavía no jugó nada
+    UI.welcome = !TD.Save.data.welcomeSeen && !TD.Save.data.tutorialDone && !TD.Save.totalStars();
   };
 })();
