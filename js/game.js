@@ -72,6 +72,7 @@
     this.stats = { sold: 0, leaked: 0, navalLeaked: 0, heroDeaths: 0, early: 0, built: 0, kills: 0, maxTowers: 0,
       types: {}, abil: 0, heroKills: 0, peakGold: 0, spent: 0 };      // tipos de torre construidos, habilidades, bajas del héroe, oro máximo en mano y oro gastado (condecoraciones)
     this.sel = null; this.mode = null; this.armed = null;
+    this.hold = null;               // texto mientras el tutorial retiene las oleadas
     this.banner = null; this.endT = 0; this.result = null;
     this.mx = -999; this.my = -999;
     this.boss = null; this.bossBreach = null;
@@ -339,7 +340,7 @@
   };
 
   Game.prototype.callWave = function (auto) {
-    if (!this.canCall()) return false;
+    if (!this.canCall() || (this.hold && !auto)) return false;
     var i, total = 0, dur = 0, wv = this.lvl.waves[this.waveIdx], g;
     if (this.endless) {
       // la oleada nueva trae su propia dificultad; los enemigos que ya están conservan su vida
@@ -456,7 +457,7 @@
     if (this.banner) { this.banner.t += dt; if (this.banner.t >= this.banner.dur) this.banner = null; }
 
     // oleadas automáticas
-    if (this.state === 'running' && this.waveIdx < this.lvl.waves.length) {
+    if (this.state === 'running' && !this.hold && this.waveIdx < this.lvl.waves.length) {
       this.nextTimer -= dt;
       if (this.nextTimer <= 0) this.callWave(true);
     }

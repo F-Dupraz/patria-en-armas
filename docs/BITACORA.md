@@ -4,6 +4,21 @@ Decisiones que no se ven leyendo el código. Lo más nuevo, arriba.
 
 ---
 
+## 2026-12-24 · Tutorial guiado y bienvenida
+
+Quienes probaron el juego no sabían jugar: el género no es conocido por todos.
+
+- **Bienvenida** (solo la primera vez, a quien no tiene progreso): presenta la ficha histórica, el motivo
+  del juego. Guardado: `welcomeSeen`.
+- **Tutorial del nivel 1** (`js/tutorial.js`): carteles que frenan el juego (misión, oro, estrellas,
+  habilidad) y pasos con flecha donde el jugador hace la acción (construir, llamar, mover al héroe, usar
+  la habilidad). Las mejoras de torres no se explican, a propósito.
+- **Oleadas retenidas:** mientras `g.hold` tiene texto no corre el reloj ni se puede llamar. La 2 sale al
+  terminar la lección del héroe y la 3, al usar la habilidad. Solo pasa con el tutorial: el balance no cambia.
+- **Letra:** 20 a 23 unidades (antes 14), para que se lea en el celular.
+
+Para volver a verlo: menú → «Borrar progreso» y recargar.
+
 ## 2026-12-22 · Música y efectos grabados
 
 El juego pasa del sonido sintetizado a grabaciones: 5 temas originales y los 32 efectos (56 archivos con
