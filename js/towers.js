@@ -18,7 +18,7 @@
     // seguimiento del blanco y estado de los que atienden la torre (para animarlos)
     this.castT = 0; this.cheerT = 0; this.buildT = 0;              // solo visuales
     this.tgt = null; this.scanT = 0; this.since = 9; this.lastRate = 1; this.aimL = 0.3; this.aimU = 0; this.reload = -1;
-    this.maxHp = 140; this.hp = 140; this.disT = 0; this.buffT = 0; this.abCd = 0;
+    this.maxHp = 140; this.hp = 140; this.disT = 0; this.abCd = 0;
     this.soldiers = [];
     this.rally = null;
     // punto del camino terrestre más cercano (para reunión, montonera, etc.)
@@ -184,7 +184,6 @@
     if (this.cheerT > 0) this.cheerT -= dt;
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 3.2);
-    if (this.buffT > 0) this.buffT -= dt;
     if (this.abCd > 0) { this.abCd -= dt; if (this.abCd <= 0 && this.level >= 3) TD.Audio.play('ready'); }
     if (this.disT > 0) {
       this.disT -= dt;
@@ -208,7 +207,7 @@
 
     this.cd -= dt;
     if (this.cd > 0) return;
-    var rate = st.rate * (this.buffT > 0 ? 0.7 : 1);
+    var rate = st.rate;
     var tg;
     if (this.key === 'tiradores') {
       tg = this.pickTargets(st.targets, st.range, false, false);
@@ -288,7 +287,7 @@
     this.face = e.x >= this.x ? 1 : -1;
     var H = 44 + (this.branch === 0 ? this.level * 3 : 0);
     this.aimL = Math.atan2(e.cy() - (this.y - H - 18), Math.abs(e.x - this.x) + 1);
-    this.aimU = 1; this.tgt = e; this.since = 0; this.lastRate = st.rate * (this.buffT > 0 ? 0.7 : 1);
+    this.aimU = 1; this.tgt = e; this.since = 0; this.lastRate = st.rate;
     var m = this.muzzle(this.shots);
     var crit = st.crit > 0 && Math.random() < st.crit;
     var dmg = st.dmg * (crit ? st.critMult : 1);
@@ -311,7 +310,7 @@
     this.aim = Math.atan2(p.y - 14 - sy, p.x - sx);
     this.face = p.x >= sx ? 1 : -1;
     this.recoil = 1; this.shots++;
-    this.tgt = e; this.since = 0; this.lastRate = st.rate * (this.buffT > 0 ? 0.7 : 1);
+    this.tgt = e; this.since = 0; this.lastRate = st.rate;
     var mx = sx + Math.cos(this.aim) * 24, my = sy + Math.sin(this.aim) * 24;
     g.addFx(TD.ancla({ k: 'flash', x: mx, y: my, ang: this.aim, dur: 0.12, s: 1.8 }, this));
     g.addFx(TD.ancla({ k: 'smoke', x: mx, y: my, dur: 0.8, r: 6, grow: 12, rise: 14 }, this));

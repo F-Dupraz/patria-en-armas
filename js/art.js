@@ -1017,6 +1017,14 @@
     }
     ctx.drawImage(cv, CANON.x, CANON.y, CANON.w, CANON.h);
   }
+  // Cañón de campaña suelto (la salva de Belgrano): el de bronce, apuntando a `a`
+  D.fieldCannon = function (ctx, x, y, a, recoil) {
+    var m = ctx.getTransform(), res = Math.ceil(Math.sqrt(m.a * m.a + m.b * m.b) * 4) / 4;
+    ctx.save();
+    ctx.translate(x, y);
+    cannon(ctx, { recoil: recoil }, true, 0, 1, a, false, res);
+    ctx.restore();
+  };
   function paintCannon(ctx, rec, pat, b, L, a, dis) {
     var hx = Math.cos(a), hy = Math.sin(a) * 0.55;
     var ox = -hx * rec * 5, oy = -hy * rec * 5;
@@ -1222,10 +1230,6 @@
         ctx.fill(); ctx.stroke();
       }
     }
-    if (tw.buffT > 0) {
-      ctx.strokeStyle = 'rgba(116,172,223,0.8)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(x, y + 4, 30 + Math.sin(tw.anim * 6) * 2, 12, 0, 0, TAU); ctx.stroke();
-    }
     if (tw.disT > 0) {
       var top = Math.max(y - D.towerTop(tw), techo(tw) + 14);     // que no quede bajo el HUD
       D.hpBar(ctx, x, top, 34, 1 - tw.disT / 5, '#9a9a9a');
@@ -1237,7 +1241,7 @@
 
   // Vista previa de torre (para la enciclopedia o botones)
   D.towerPreview = function (ctx, key, branch, level, x, y, s, t) {
-    var fake = { x: 0, y: 0, key: key, branch: branch, level: level, anim: t || 0, aim: -0.4, face: 1, recoil: 0, shots: 0, disT: 0, buffT: 0, hp: 1, maxHp: 1 };
+    var fake = { x: 0, y: 0, key: key, branch: branch, level: level, anim: t || 0, aim: -0.4, face: 1, recoil: 0, shots: 0, disT: 0, hp: 1, maxHp: 1 };
     if (key === 'tiradores') s *= 0.9;          // con el penacho, a tamaño pleno se metería en el renglón de arriba
     if (key === 'gauchos') s *= 0.9;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);

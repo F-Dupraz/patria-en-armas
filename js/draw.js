@@ -1337,6 +1337,54 @@
           gauchoFx(ctx, GUEMES_GAUCHOS, f.x + Math.cos(a) * f.r * 0.8, f.y + Math.sin(a) * f.r * 0.5, Math.atan2(Math.cos(a) * 0.5, -Math.sin(a) * 0.8));
         }
         break;
+      case 'zona':
+        // adónde van a caer los cañonazos: el radio de verdad, a rayas y girando despacio
+        ctx.globalAlpha = Math.min(1, f.t / 0.15, (f.dur - f.t) / 0.25);
+        ctx.fillStyle = 'rgba(207,43,43,0.12)';
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.7, 0, 0, TAU); ctx.fill();
+        ctx.setLineDash([12, 8]); ctx.lineDashOffset = -f.t * 30;
+        ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = D.BLANCO; ctx.lineWidth = 1.8; ctx.stroke();
+        break;
+      case 'bateria':
+        var rec = 0, tt;
+        for (i = 0; i < f.tiros.length; i++) { tt = f.t - f.tiros[i]; if (tt >= 0 && tt < 0.25) rec = 1 - tt / 0.25; }
+        ctx.globalAlpha = Math.min(1, f.t / 0.08, (f.dur - f.t) / 0.3);
+        D.shadow(ctx, f.x, f.y + 2, 17, 6);
+        D.fieldCannon(ctx, f.x, f.y, f.ang, rec);
+        if (rec > 0.4) {                                     // fogonazo y humo en la boca
+          var mx = f.x + Math.cos(f.ang) * 26, my = f.y - 20 + Math.sin(f.ang) * 14;
+          ctx.fillStyle = '#efe9da'; ctx.globalAlpha *= 0.85;
+          ctx.beginPath(); ctx.arc(mx, my - 3, 9 - 5 * rec + 4, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#ff9b2f'; ctx.globalAlpha = rec;
+          ctx.beginPath(); ctx.arc(mx, my, 7 * rec, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#fff2b0';
+          ctx.beginPath(); ctx.arc(mx, my, 4 * rec, 0, TAU); ctx.fill();
+        }
+        break;
+      case 'salva':
+        // las balas en el aire, en comba, con su sombra que se agranda al caer y la estela de humo
+        for (i = 0; i < f.balas.length; i++) {
+          var bl = f.balas[i], q = (f.t - bl.t0) / (bl.t1 - bl.t0);
+          if (q < 0 || q >= 1) continue;
+          var vx = f.ox + (bl.x - f.ox) * q, vy = f.oy + (bl.y - f.oy) * q - 150 * 4 * q * (1 - q);
+          ctx.fillStyle = 'rgba(30,20,10,0.3)';
+          ctx.beginPath(); ctx.ellipse(f.ox + (bl.x - f.ox) * q, f.oy + 20 + (bl.y - f.oy - 20) * q, 2 + 5 * q, 1 + 2.5 * q, 0, 0, TAU); ctx.fill();
+          ctx.save();
+          window.TD.lupa(ctx, vx, vy, window.TD.View.zoom);
+          for (var h2 = 3; h2 > 0; h2--) {
+            var qq = q - h2 * 0.05;
+            if (qq < 0) continue;
+            ctx.fillStyle = 'rgba(239,233,218,' + (0.7 - h2 * 0.18) + ')';
+            ctx.beginPath(); ctx.arc(f.ox + (bl.x - f.ox) * qq, f.oy + (bl.y - f.oy) * qq - 150 * 4 * qq * (1 - qq), 4.5 - h2 * 0.7, 0, TAU); ctx.fill();
+          }
+          ctx.fillStyle = '#2a2a30'; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(vx, vy, 4.4, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#6a6a70';
+          ctx.beginPath(); ctx.arc(vx - 1.4, vy - 1.4, 1.6, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+        break;
       case 'heal':
         ctx.globalAlpha = 1 - p;
         ctx.fillStyle = '#58b24a';
@@ -1346,16 +1394,6 @@
         ctx.globalAlpha = 1 - p;
         ctx.strokeStyle = D.CELESTE; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(f.x, f.y, 16 * (1 - p) + 4, (16 * (1 - p) + 4) * 0.6, 0, 0, TAU); ctx.stroke();
-        break;
-      case 'flag':
-        ctx.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1;
-        var rise = Math.min(1, p * 5);
-        ctx.strokeStyle = 'rgba(116,172,223,0.35)'; ctx.lineWidth = 2;
-        for (i = 0; i < 8; i++) {
-          a = i * TAU / 8 + f.t * 0.6;
-          ctx.beginPath(); ctx.moveTo(f.x + Math.cos(a) * 20, f.y - 30 + Math.sin(a) * 14); ctx.lineTo(f.x + Math.cos(a) * 46, f.y - 30 + Math.sin(a) * 30); ctx.stroke();
-        }
-        D.flagPole(ctx, f.x + 12, f.y, 52 * rise, D.natFlag(), f.t, 30, 20, 1);
         break;
       case 'puff':
         ctx.globalAlpha = (1 - p) * 0.7;

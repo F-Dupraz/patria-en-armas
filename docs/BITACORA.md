@@ -4,6 +4,17 @@ Decisiones que no se ven leyendo el código. Lo más nuevo, arriba.
 
 ---
 
+## 2026-12-30 · Belgrano pasa a atacar
+
+«Jurar la bandera» (apurar torres y curar) se usaba poco: con las mismas estrategias, el bot con
+Belgrano quedaba muy atrás de San Martín y Güemes. Ahora es la **Salva de artillería**.
+
+- **Números:** 3 andanadas de 42 (perforante), radio 100, apunta hasta 260 u, recarga 23 s. Sin aturdir
+  ni frenar: por eso pega más por enemigo que las otras dos.
+- **Sin nadie a tiro no se gasta.**
+- **Medición** (Normal, 8 plantillas × 25 semillas, victorias en niveles 3 y 4): San Martín 41 y 27 %,
+  Güemes 28 y 34 %, Belgrano 36 y 29 % (antes 7 y 0 %). En Resistencia los tres llegan a unas 45 a 55 oleadas.
+
 ## 2026-12-24 · Tutorial guiado y bienvenida
 
 Quienes probaron el juego no sabían jugar: el género no es conocido por todos.
