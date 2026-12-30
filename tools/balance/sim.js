@@ -5,6 +5,8 @@
  *   node sim.js search <dif> [gens] [niveles]  busca la mejor estrategia de cada nivel
  *   node sim.js limit <dif> [gens] [niveles]   multiplica la vida de esa dificultad hasta que
  *                                              el buscador deja de ganar: el «techo» del nivel
+ *   node sim.js rate [difs] [gens] [niveles]   % de partidas con 3 estrellas de la mejor estrategia
+ *                                              (por defecto normal,dificil; el mínimo es 5 % en Normal)
  *   node sim.js show <dif> <nivel>             repite la mejor estrategia guardada, con detalle
  *
  * Niveles: índices desde 0 separados por coma (ej. 8,9,11). Variables de entorno:
@@ -181,7 +183,35 @@ async function main() {
   const levels = (process.argv[5] || process.env.LEVELS || '0,1,2,3,4,5,6,7,8,9,10,11').split(',').map(Number);
   const t0 = Date.now();
 
-  if (mode === 'base') {
+  if (mode === 'rate') {
+    // busca en varias tiradas, se queda con la estrategia que más 3 estrellas saca y mide su tasa
+    const diffs = (process.argv[3] || 'normal,dificil').split(','), gens = +(process.argv[4] || 60);
+    const MIN = 0.05, N = 1000, RUNS = 8;
+    const seeds = function (from, n) { return Array.from({ length: n }, function (_, i) { return from + i; }); };
+    const three = function (e) { return e.rr.filter(function (r) { return r.stars === 3; }).length; };
+    const better = function (a, b) { return three(b) - three(a) || b.wins - a.wins; };
+    process.env.STARFIT = '1';
+    for (const L of levels) {
+      let prev = null;   // la dificultad siguiente arranca desde la mejor de la anterior
+      for (const d of diffs) {
+        let champ = null;
+        // al menos 3 tiradas; sigue hasta RUNS mientras la campeona no saque el doble del mínimo
+        for (let s = 1; s <= RUNS && !(s > 3 && three(champ) >= 2 * MIN * 60); s++) {
+          const g = (await search(L, d, gens, champ ? champ.g : prev, s * 97)).best.g;
+          const vars = [g.early, null, 0, 2, 5, 10, 99].map(function (e) { return Object.assign(clone(g), { early: e }); });
+          const tries = await evalGenomes(L, d, champ ? vars.concat(champ.g) : vars, seeds(100, 60));
+          champ = tries.sort(better)[0];
+        }
+        // semillas que no se usaron ni para buscar ni para elegir
+        const res = (await evalGenomes(L, d, [champ.g], seeds(100000, N)))[0];
+        const rate = three(res) / N, ok = rate >= MIN;
+        prev = res.g;
+        console.log((L + 1 + ' ' + info[L].name).padEnd(30) + d.padEnd(9) + '3★ ' + (100 * rate).toFixed(1).padStart(5) + ' % | gana ' +
+          (100 * res.wins / N).toFixed(1).padStart(5) + ' % | ' + res.g.hero + ', llama con ≤ ' + res.g.early + ' enemigos | ' + (ok ? 'PASA' : 'NO PASA'));
+        if (!ok && d === 'normal') process.exitCode = 1;
+      }
+    }
+  } else if (mode === 'base') {
     const diffs = (process.argv[3] || 'facil,normal,dificil').split(',');
     console.log('nivel'.padEnd(30) + diffs.map(function (d) { return d.padEnd(34); }).join(''));
     for (const L of levels) {
