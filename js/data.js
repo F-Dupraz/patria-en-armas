@@ -309,7 +309,7 @@
     },
     belgrano: {
       name: 'Belgrano', title: 'Jefe del Ejército del Norte',
-      bio: 'Abogado devenido general y creador de la bandera. Pelea menos, pero vuelve mejores a todos los demás.',
+      bio: 'Abogado devenido general y creador de la bandera. Pelea menos con el sable, pero su artillería barre columnas desde lejos.',
       hp: 340, dmg: 18, rate: 1.0, spd: 80, armor: 0.1, type: 'cont', regen: 4,
       look: { kind: 'inf', coat: '#27457d', pants: '#f1ecdc', hat: 'bicorne', trim: '#f6f2e4', plume: '#f6f2e4', weapon: 'sable', s: 1.3, epaulettes: true, sash: '#74acdf', rig: 'belgrano', hBar: 64 },
       epochs: [
@@ -317,11 +317,12 @@
         { s: 'part', t: 'Solo en Tucumán (1812)' },
         { s: 'no',   t: 'Murió en 1820' }
       ],
-      ability: { name: 'Jurar la bandera', cd: 28, desc: 'Las torres cercanas disparan más rápido y tus soldados se curan.' },
+      // reach: hasta dónde apunta · r: radio de la zona · dmg: daño de cada una de las tres andanadas
+      ability: { name: 'Salva de artillería', cd: 23, reach: 260, r: 100, dmg: 42, desc: 'Tres andanadas de cañón sobre el grupo enemigo más apretado a su alcance.' },
       tree: [
         { name: 'Constancia', desc: '+25 % de vida y más regeneración.' },
         { name: 'Instrucción', desc: '+25 % de daño y golpea más rápido.' },
-        { name: 'Bandera', desc: 'El juramento dura +30 % y vuelve antes.' }
+        { name: 'Cañones', desc: 'La salva pega +30 % y vuelve antes.' }
       ]
     },
     guemes: {

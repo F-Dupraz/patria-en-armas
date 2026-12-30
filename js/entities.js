@@ -738,10 +738,76 @@
     Soldier.prototype.update.call(this, dt);
   };
 
+  /* Salva de Belgrano: el enemigo a tiro que está en el centro del grupo más apretado (los
+   * grandes pesan más), o null si no hay nadie */
+  Hero.prototype.salvaTarget = function () {
+    var a = this.def.ability, es = this.g.enemies, best = null, bs = 0, i, j, e, o, s;
+    for (i = 0; i < es.length; i++) {
+      e = es[i];
+      if (e.dead || e.gone || e.def.naval || e.x < 0 || e.x > TD.W || TD.dist(this.x, this.y, e.x, e.y) >= a.reach) continue;
+      s = e.d / e.path.length * 0.5;                   // a igualdad, el más avanzado
+      for (j = 0; j < es.length; j++) {
+        o = es[j];
+        if (!o.dead && !o.gone && !o.def.naval && TD.dist(e.x, e.y, o.x, o.y) < a.r) s += o.def.boss ? 4 : o.def.elite ? 2 : 1;
+      }
+      if (s > bs) { bs = s; best = e; }
+    }
+    return best;
+  };
+
+  // Los cañonazos: cada andanada truena, vuela SALVA.vuelo segundos y pega en toda la zona
+  var SALVA = { primera: 0.55, entre: 0.32, vuelo: 0.45, n: 3 };
+  Hero.prototype.salva = function (tg) {
+    var g = this.g, a = this.def.ability, pow = this.pow, i, v;
+    var p = g.predict(tg, SALVA.primera + SALVA.entre);      // adonde va a estar a mitad de la salva
+    var cx = p.x, cy = p.y, face = cx < this.x ? -1 : 1;
+    var ox = this.x - face * 30, oy = this.y + 4;             // la batería, detrás de Belgrano
+    var tiros = [], balas = [], fin = SALVA.primera + SALVA.entre * (SALVA.n - 1);
+    this.face = face;
+    function andanada(v) {
+      var at = SALVA.primera + SALVA.entre * v, caen = [], n;
+      tiros.push(at - SALVA.vuelo);
+      for (n = 0; n < 4; n++) {                               // dónde cae cada bala (solo dibujo)
+        var ang = v * 0.8 + n * TAU / 4, d = a.r * (n % 2 ? 0.72 : 0.38);
+        var b = { x: cx + Math.cos(ang) * d, y: cy + Math.sin(ang) * d * 0.7, t0: at - SALVA.vuelo + n * 0.02, t1: at + n * 0.02 };
+        balas.push(b); caen.push(b);
+      }
+      g.addFx({ k: 'mecha', x: ox, y: oy, at: at - SALVA.vuelo, dur: at - SALVA.vuelo + 0.01, cb: function () { TD.Audio.play('cannon'); g.kick(0.08); } });
+      g.addFx({ k: 'andanada', x: cx, y: cy, at: at, dur: at + 0.01, cb: function () {
+        var j, e;
+        for (j = 0; j < g.enemies.length; j++) {
+          e = g.enemies[j];
+          if (e.dead || e.gone || e.def.naval || TD.dist(cx, cy, e.x, e.y) >= a.r) continue;
+          e.damage(a.dmg * pow, 'perf', { hero: true, aoe: true });
+        }
+        for (j = 0; j < caen.length; j++) {
+          g.addFx({ k: 'boom', x: caen[j].x, y: caen[j].y - 4, r: 30, dur: 0.42 });
+          g.addFx({ k: 'dust', x: caen[j].x, y: caen[j].y, r: 28, dur: 0.6, seed: j * 1.7 });
+          J.explosion(g, caen[j].x, caen[j].y, 26, false, false);
+        }
+        g.addFx({ k: 'shock', x: cx, y: cy, r: a.r, dur: 0.35 });
+        TD.Audio.play('boom');
+        g.kick(0.2);
+      } });
+    }
+    for (v = 0; v < SALVA.n; v++) andanada(v);
+    g.addFx({ k: 'zona', x: cx, y: cy, r: a.r, dur: fin + 0.25, ground: true });
+    for (i = -1; i <= 1; i += 2) {
+      g.addFx(TD.ancla({ k: 'bateria', x: ox + (i > 0 ? -face * 8 : face * 6), y: oy + i * 12, ang: Math.atan2(cy - oy, cx - ox), tiros: tiros, dur: fin + 0.6, ground: true }, this));
+    }
+    g.addFx({ k: 'salva', x: cx, y: cy, ox: ox + face * 18, oy: oy - 20, balas: balas, dur: fin + 0.1 });
+  };
+
   Hero.prototype.useAbility = function () {
-    var g = this.g, i, e, n = 0;
+    var g = this.g, i, e, n = 0, tg = null;
     if (this.dead || this.abCd > 0) return false;
     var x = this.x, y = this.y, pow = this.pow;
+    // los cañones no se gastan al aire
+    if (this.key === 'belgrano' && !(tg = this.salvaTarget())) {
+      g.addText(x, y - 78, 'No hay enemigos a tiro', '#ffffff', 14, this);
+      TD.Audio.play('deny');
+      return false;
+    }
     if (this.key === 'sanmartin') {
       for (i = 0; i < g.enemies.length; i++) {
         e = g.enemies[i];
@@ -753,16 +819,8 @@
       g.kick(0.35); g.hitStop(0.06);
       g.addText(x, y - Math.max(60, this.topH() + 14), '¡Carga de granaderos!', '#ffffff', 16, this);
     } else if (this.key === 'belgrano') {
-      for (i = 0; i < g.towers.length; i++) {
-        if (TD.dist(x, y, g.towers[i].x, g.towers[i].y) < 260) g.towers[i].buffT = 8 * pow;
-      }
-      for (i = 0; i < g.soldiers.length; i++) {
-        var s = g.soldiers[i];
-        if (!s.dead && TD.dist(x, y, s.x, s.y) < 260) { s.hp = Math.min(s.maxHp, s.hp + s.maxHp * 0.6); g.addFx(TD.ancla({ k: 'heal', x: s.x, y: s.y - 30, dur: 0.8 }, s)); }
-      }
-      g.addFx(TD.ancla({ k: 'flag', x: x, y: y, dur: 2.2 }, this));
-      g.addFx({ k: 'ring', x: x, y: y, r: 260, color: D.CELESTE, dur: 0.9, w: 4 });
-      g.addText(x, y - 78, '¡Jurar la bandera!', '#ffffff', 16, this);
+      this.salva(tg);
+      g.addText(x, y - 78, '¡Salva de artillería!', '#ffffff', 16, this);
     } else {
       for (i = 0; i < g.enemies.length; i++) {
         e = g.enemies[i];

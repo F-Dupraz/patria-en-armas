@@ -345,7 +345,7 @@
         K.label(ctx, g.hero.def.ability.name, mx + 90, y + 78, 250, 22, D.BLANCO, 'center', true);
         caption(ctx, 'abajo, junto a su retrato', mx + 90, y + 126);
       },
-      text: function (g) { return g.hero.def.ability.desc + ' Después de usarla tarda ' + Math.round(g.hero.abilityCd()) + ' segundos en recargarse: guardala para cuando tengas enemigos encima.'; }
+      text: function (g) { return g.hero.def.ability.desc + ' Después de usarla tarda ' + Math.round(g.hero.abilityCd()) + ' segundos en recargarse: guardala para cuando tengas enemigos cerca.'; }
     },
     listo: {
       title: '¡Ya sabés jugar!', ok: '¡A pelear!',

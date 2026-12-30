@@ -445,6 +445,20 @@ unos 80 ms después. El arco del golpe tiene que completarse al final de la anti
 
 Tiradores, Gauchos y Artillería ya tienen todos estos estados; el Cuartel, todavía no.
 
+### Salva de artillería (Belgrano)
+
+Habilidad del héroe: tres andanadas sobre el grupo enemigo más apretado. El daño cae cuando las
+balas tocan el piso. Todo por código, con efectos de `js/draw.js`:
+
+```
+ bateria ×2 (cañones de campaña detrás de Belgrano) ── salva (balas en comba, sombra y estela)
+                                                              │
+ zona (círculo a rayas: el radio real) ◄──────────────────────┘  boom · polvo · cráter por bala
+```
+
+- El cañón es el de bronce de la Artillería (`D.fieldCannon`, en `js/art.js`). Sin dotación.
+- `zona` muestra un alcance real: no se agranda con la lupa. Los cañones y las balas, sí.
+
 ### Cuartel (Patricios y Granaderos)
 
 Edificio por código (`towerGranaderos` en `js/art.js`): casa colonial encalada, contorno de tinta

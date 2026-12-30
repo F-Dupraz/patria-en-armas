@@ -154,7 +154,10 @@
       if (!h.dead && h.abCd <= 0) {
         if (h.key === 'sanmartin') { if (near(g, h.x, h.y, 120, land) >= 3 || near(g, h.x, h.y, 120, big) >= 1) h.useAbility(); }
         else if (h.key === 'guemes') { if (near(g, h.x, h.y, 165, land) >= 4 || near(g, h.x, h.y, 165, big) >= 1) h.useAbility(); }
-        else if (g.enemies.length >= 5) h.useAbility();
+        else {                                          // Belgrano: la salva, con un grupo o un grande a tiro
+          var q = h.salvaTarget();
+          if (q && (near(g, q.x, q.y, 100, land) >= 3 || near(g, q.x, q.y, 100, big) >= 1)) h.useAbility();
+        }
       }
       for (i = 0; i < g.towers.length; i++) {
         tw = g.towers[i];
